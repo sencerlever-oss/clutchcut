@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clutchcut : tes lives coupés en clips verticaux</title>
+<meta name="description" content="Clutchcut repère tes meilleurs moments dans ta VOD et les monte en vertical avec ta cam. Gratuit, sur ton PC.">
+<link rel="icon" href="icone.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("cc_theme")||"dark"}catch(e){}</script>
+<style>
+@font-face{font-family:Geist;src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--fond:#0a0b10;--surf:#13151d;--surf2:#191c27;--trait:#272b3a;--txt:#eef0f8;--doux:#9da3b8;--or:#5b7cff;--or-h:#7a94ff;--sur:#fff;--ecran:#0b0c11;color-scheme:dark;
+ --bord:clamp(18px,5vw,96px);--expo:cubic-bezier(.16,1,.3,1)}
+html[data-theme=light]{--fond:#eee3d1;--surf:#f8f1e5;--surf2:#f2e8d8;--trait:#dccbae;--txt:#2b1d12;--doux:#6a5443;--or:#8b5130;--or-h:#6f3d21;--sur:#fff8ee;--ecran:#2b1d12;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--fond);color:var(--txt);font:17px/1.55 Geist,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{margin:0;letter-spacing:-.03em;line-height:1.08;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(36px,4.6vw,72px)}
+h2{font-size:clamp(30px,3.1vw,52px);margin-bottom:12px}
+p{margin:0;color:var(--doux);max-width:54ch}
+header{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:28px;padding:14px var(--bord);background:var(--fond);border-bottom:1px solid var(--trait)}
+.marque{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;letter-spacing:-.02em;text-decoration:none}
+.marque img{width:34px;height:34px}
+header nav{display:flex;gap:24px;font-size:15px}
+header nav a{text-decoration:none;color:var(--doux)}header nav a:hover{color:var(--txt)}
+.droite{margin-left:auto;display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;border-radius:14px;border:0;font:600 15px Geist,system-ui,sans-serif;background:var(--or);color:var(--sur);text-decoration:none;cursor:pointer;transition:transform .16s ease-out,background .2s}
+.btn:hover{background:var(--or-h)}.btn:active{transform:scale(.97)}
+.btn.sec{background:var(--surf);color:var(--txt);box-shadow:inset 0 0 0 1px var(--trait)}
+.btn.gros{min-height:54px;padding:0 28px;font-size:17px;border-radius:12px}
+section,.hero{padding:clamp(72px,11vh,140px) var(--bord) 0}
+.hero{padding-top:clamp(40px,8vh,88px);text-align:center}
+.hero p{font-size:19px;text-wrap:balance;margin:16px auto 26px}
+#clips{padding-top:clamp(40px,7vh,72px)}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.hero small{display:block;margin-top:14px;color:var(--doux);font-size:14px}
+.clips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:36px}
+figure{margin:0}
+figure video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:22px;background:var(--ecran)}
+figcaption{margin-top:12px;font-weight:700}figcaption span{display:block;font-weight:400;font-size:14px;color:var(--doux)}
+.marche{margin:clamp(72px,11vh,140px) 0 0;padding:clamp(56px,9vh,110px) var(--bord);background:var(--txt);color:var(--fond);border-radius:44px}
+.marche p{color:var(--fond);opacity:.75}
+ol{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+ol li{border-top:2px solid color-mix(in srgb,var(--fond) 22%,transparent);padding-top:18px}
+ol b{display:block;font-size:clamp(22px,2vw,30px);letter-spacing:-.02em;margin-bottom:8px}
+ol b i{font-style:normal;opacity:.45;margin-right:10px}
+.marche h3{font-size:clamp(24px,2.2vw,36px);margin-top:clamp(56px,8vh,96px)}
+.savoir{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:30px}
+.savoir div{background:var(--surf);border:1px solid var(--trait);border-radius:20px;padding:26px 28px}
+.savoir h3{font-size:23px;margin-bottom:8px;letter-spacing:-.02em}
+.fin{margin:clamp(72px,11vh,140px) var(--bord) 0;padding:clamp(40px,6vw,84px);border-radius:40px;background:var(--or);color:#fff;display:flex;flex-wrap:wrap;gap:28px;align-items:end;justify-content:space-between}
+.fin h2{margin:0}.fin .btn{background:#fff;color:#14161f}
+footer{padding:48px var(--bord);font-size:13px;color:var(--doux)}footer p{max-width:100ch}
+:focus-visible{outline:2px solid var(--or);outline-offset:4px}
+@media(max-width:1000px){.clips,ol{grid-template-columns:repeat(2,minmax(0,1fr))}header nav{display:none}}
+@media(max-width:640px){.savoir,ol{grid-template-columns:1fr}.clips{gap:12px}.marque span{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+.champ{display:flex;gap:10px;width:min(640px,100%);margin:0 auto;padding:8px;border-radius:18px;background:var(--surf);box-shadow:inset 0 0 0 1px var(--trait)}
+.champ:focus-within{box-shadow:inset 0 0 0 2px var(--or)}
+.champ input{flex:1;min-width:0;padding:0 14px;border:0;outline:0;background:none;color:var(--txt);font:500 17px Geist,system-ui,sans-serif}
+.champ input::placeholder{color:var(--doux)}
+.hero .err{margin:12px auto 0;font-size:15px;color:var(--txt)}
+.ouvre{width:min(640px,100%);margin:20px auto 0;padding:20px 22px;border-radius:18px;text-align:left;background:var(--surf);box-shadow:inset 0 0 0 1px var(--trait)}
+.ouvre p{margin:6px 0 0;font-size:15px;color:var(--doux);text-wrap:pretty}
+#ouvre-2{margin-top:18px;padding-top:18px;border-top:1px solid var(--trait)}
+.ouvre .actions{justify-content:flex-start;margin-top:16px}
+[hidden]{display:none!important}
+@media(max-width:560px){.champ{flex-direction:column}.champ input{min-height:50px}}
+</style>
+</head>
+<body>
+<header>
+ <a class="marque" href="#"><img src="icone.svg" alt=""><span>clutchcut</span></a>
+ <nav><a href="#clips">Les clips</a><a href="#marche">Comment ça marche</a><a href="#savoir">À savoir</a></nav>
+ <div class="droite"><button type="button" class="btn sec" id="theme" aria-label="Changer de thème">Thème</button><button type="button" class="btn" data-ouvrir>Ouvrir l'app</button></div>
+</header>
+<main>
+<div class="hero">
+ <h1>Transforme tes lives en clips verticaux</h1>
+  <p>Colle le lien de ta VOD. Clutchcut repère tes meilleurs moments et les monte avec ta cam et les sous-titres.</p>
+  <form class="champ" id="champ"><input id="vod" type="url" inputmode="url" autocomplete="off" placeholder="Lien d'une VOD Twitch ou YouTube" aria-label="Lien de la VOD" aria-describedby="vod-err"><button class="btn gros">Faire mes clips</button></form>
+  <p class="err" id="vod-err" role="alert" hidden></p>
+  <small id="premiere">Gratuit. Première fois ? <a href="https://github.com/sencerlever-oss/clutchcut/releases/latest/download/Clutchcut-Setup.exe">Installe l'app</a> (Windows 10 et 11, 46 Mo).</small>
+  <div class="ouvre" id="ouvre" role="status" hidden>
+   <div id="ouvre-1"><b>Clutchcut s'ouvre sur ton PC</b><p>Si le navigateur demande l'autorisation, clique sur « Ouvrir ». Le premier lancement prend quelques secondes.</p></div>
+   <div id="ouvre-2" hidden><b>Rien ne s'est ouvert ?</b><p>Installe l'app une fois sur ton PC, ouvre-la, puis reviens ici. Ton lien reste enregistré.</p><div class="actions"><a class="btn" href="https://github.com/sencerlever-oss/clutchcut/releases/latest/download/Clutchcut-Setup.exe">Télécharger pour Windows</a><button type="button" class="btn sec" data-ouvrir>Réessayer</button></div></div>
+  </div>
+</div>
+
+<section id="clips">
+ <h2>Des clips tirés de vrais lives</h2>
+ <p>Quatre clips montés avec Clutchcut, un par jeu.</p>
+ <div class="clips">
+  <figure><video src="media/valorant.mp4" poster="media/valorant.jpg" muted loop playsinline preload="none"></video><figcaption>Valorant<span>Extrait d'un live de Jetix</span></figcaption></figure>
+  <figure><video src="media/cs2.mp4" poster="media/cs2.jpg" muted loop playsinline preload="none"></video><figcaption>Counter-Strike 2<span>Extrait d'un live d'Oqald</span></figcaption></figure>
+  <figure><video src="media/rl.mp4" poster="media/rl.jpg" muted loop playsinline preload="none"></video><figcaption>Rocket League (bêta)<span>Extrait d'un live de Dralii</span></figcaption></figure>
+  <figure><video src="media/lol.mp4" poster="media/lol.jpg" muted loop playsinline preload="none"></video><figcaption>League of Legends (bêta)<span>Extrait d'un live de Hiro</span></figcaption></figure>
+ </div>
+</section>
+
+<section class="marche" id="marche">
+ <h2>Comment ça marche</h2>
+ <p>Tu colles un lien, tu choisis, c'est prêt.</p>
+ <ol>
+  <li><b><i>1</i>Colle</b><p>Un lien Twitch ou YouTube, ou glisse un fichier vidéo.</p></li>
+  <li><b><i>2</i>Laisse faire</b><p>Il repère ta cam, ton rang, tes kills et ce que tu dis.</p></li>
+  <li><b><i>3</i>Retouche</b><p>Titre, durée, sons, sous-titres : tout se change dans le studio.</p></li>
+  <li><b><i>4</i>Publie</b><p>Sur YouTube, TikTok, Instagram et Facebook, une fois tes comptes reliés.</p></li>
+ </ol>
+ <h3>L'installer sur ton PC</h3>
+ <ol>
+  <li><b><i>1</i>Télécharge</b><p><a href="https://github.com/sencerlever-oss/clutchcut/releases/latest/download/Clutchcut-Setup.exe">Télécharge l'installeur</a> : tu reçois <strong>Clutchcut-Setup.exe</strong>. À faire une seule fois.</p></li>
+  <li><b><i>2</i>Installe</b><p>Double-clique dessus puis clique sur « Installer ». Il faut internet et quelques minutes.</p></li>
+  <li><b><i>3</i>Ouvre</b><p>Clique sur « Ouvrir », ou sur l'icône « Clutchcut » de ton Bureau. L'app s'ouvre dans ton navigateur.</p></li>
+  <li><b><i>4</i>Reviens ici</b><p>Colle ta VOD en haut de cette page : l'app s'ouvre avec ton lien. Garde la fenêtre noire ouverte pendant le montage.</p></li>
+ </ol>
+</section>
+
+<section id="plus">
+ <h2>Ce que fait l'app</h2>
+ <div class="savoir">
+  <div><h3>Mode automatique</h3><p>Donne ta chaîne Twitch ou YouTube. Chaque nouvelle VOD est montée toute seule, tant que l'app est ouverte sur ton PC.</p></div>
+  <div><h3>Tu vois tout en direct</h3><p>L'image analysée, ce que tu dis, une barre par étape, le temps restant et toute ta VOD avec les actions trouvées.</p></div>
+  <div><h3>Autant de clips que tu veux</h3><p>Choisis un nombre de clips par VOD, ou laisse l'app garder seulement les bons moments.</p></div>
+  <div><h3>Demande à l'IA</h3><p>« Coupe 3 secondes au début », « grossis les sous-titres » : elle refait le clip. Il faut ta clé Gemini, gratuite.</p></div>
+  <div><h3>Tu gardes la place</h3><p>Supprime les VOD téléchargées ou les clips dont tu ne veux plus, depuis l'app.</p></div>
+  <div><h3>Tu valides avant</h3><p>Les clips attendent dans une liste : tu gardes ou tu jettes. Seuls les clips gardés sont publiés.</p></div>
+  <div><h3>Publication programmée</h3><p>Choisis tes heures, par exemple 18 h : un clip part à chaque fois, tant que l'app est ouverte.</p></div>
+  <div><h3>Prévenu sur ton téléphone</h3><p>Une notification quand tes clips sont prêts, avec l'application gratuite ntfy.</p></div>
+  <div><h3>Avec Windows, si tu veux</h3><p>Coche la case et l'app s'ouvre quand tu allumes ton PC.</p></div>
+ </div>
+</section>
+
+<section id="savoir">
+ <h2>Avant de commencer</h2>
+ <div class="savoir">
+  <div><h3>Ta vidéo reste chez toi</h3><p>Tout est calculé sur ton PC. Aucune VOD n'est envoyée à ce site.</p></div>
+  <div><h3>Pas de limite de taille</h3><p>Il faut seulement de la place sur le disque, environ deux fois la taille du fichier que tu glisses.</p></div>
+  <div><h3>Ce qu'il faut</h3><p>Windows 10 ou 11 et environ 3 Go libres. Une carte NVIDIA n'est pas obligatoire, elle rend l'analyse plus rapide.</p></div>
+  <div><h3>L'IA est en option</h3><p>Avec ta propre clé gratuite, elle choisit mieux les moments. Sans clé, l'app fonctionne quand même.</p></div>
+  <div><h3>Windows peut demander confirmation</h3><p>L'installeur n'est pas signé. Si un écran bleu apparaît, clique sur « Informations complémentaires » puis « Exécuter quand même ».</p></div>
+  <div><h3>Toujours à jour</h3><p>L'app installe les nouvelles versions toute seule. Si une version est obligatoire, il faut la mettre à jour pour refaire des clips.</p></div>
+  <div><h3>Version d'essai</h3><p>Rocket League et League of Legends sont encore en bêta. Les sons « mèmes » et les musiques ne sont pas fournis.</p></div>
+ </div>
+</section>
+
+<div class="fin"><h2>Essaie avec ta dernière VOD</h2><a class="btn gros" href="#champ" id="fin">Coller mon lien</a></div>
+</main>
+<footer><p>Les images montrent des extraits de lives de Jetix, Oqald, Dralii et Hiro, montés à titre de démonstration. Ces streamers ne sont ni partenaires ni sponsors de Clutchcut. Retrait sur simple demande. Les noms et logos des jeux appartiennent à leurs éditeurs.</p></footer>
+<script>
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('cc_theme',n)}catch(e){}};
+// le site n'envoie rien : il ouvre l'app installée sur le PC (clutchcut://), qui fait tout le travail
+const $=i=>document.getElementById(i),VOD=/^https:\/\/(www\.|m\.)?(twitch\.tv|youtube\.com|youtu\.be)\/[\w\-.\/?=&%]{1,300}$/;
+const windows=/Windows/.test(navigator.userAgent);let attente=0;
+try{$('vod').value=localStorage.getItem('cc_vod')||''}catch(e){}
+function dire(t){$('vod-err').textContent=t;$('vod-err').hidden=!t}
+function ouvrir(){
+ let v=$('vod').value.trim();if(v&&!/^https?:/.test(v))v='https://'+v;v=v.replace(/^http:/,'https:');
+ if(v&&!VOD.test(v)){dire('Ce lien ne vient pas de Twitch ou de YouTube. Copie l\'adresse de la VOD, puis colle-la ici.');$('vod').focus();return}
+ dire('');try{localStorage.setItem('cc_vod',v)}catch(e){}
+ if(!windows){dire('Clutchcut fait les clips sur un PC Windows. Ouvre cette page sur ton PC.');return}
+ $('ouvre').hidden=$('ouvre-1').hidden=false;$('ouvre-2').hidden=true;$('ouvre').scrollIntoView({block:'nearest'});
+ let f=$('lanceur');if(!f){f=document.createElement('iframe');f.id='lanceur';f.hidden=true;document.body.append(f)}
+ f.src='clutchcut://ouvrir'+(v?'?vod='+encodeURIComponent(v):'');
+ clearTimeout(attente);attente=setTimeout(()=>{$('ouvre-2').hidden=false},7000);
+}
+$('champ').onsubmit=e=>{e.preventDefault();if(!$('vod').value.trim()){dire('Colle d\'abord le lien de ta VOD.');$('vod').focus();return}ouvrir()};
+document.querySelectorAll('[data-ouvrir]').forEach(b=>b.onclick=ouvrir);
+$('fin').onclick=e=>{e.preventDefault();$('champ').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('vod').focus({preventScroll:true})};
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const vu=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&!calme?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.25});
+document.querySelectorAll('video').forEach(v=>{vu.observe(v);v.onclick=()=>v.paused?v.play():v.pause()});
+</script>
+</body>
+</html>
