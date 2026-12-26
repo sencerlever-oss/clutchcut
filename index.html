@@ -1,177 +1,554 @@
-<!doctype html>
-<html lang="fr" data-theme="dark">
+<!DOCTYPE html>
+<html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clutchcut : tes lives coupés en clips verticaux</title>
 <meta name="description" content="Clutchcut repère tes meilleurs moments dans ta VOD et les monte en vertical avec ta cam. Gratuit, sur ton PC.">
 <link rel="icon" href="icone.svg">
+<meta name="theme-color" content="#eef1f1">
+<link rel="preload" href="static/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("cc_theme")||"dark"}catch(e){}</script>
+<link rel="stylesheet" href="static/app.css?v=20261223t">
+<link rel="stylesheet" href="static/da.css?v=20261226c">
+<link rel="stylesheet" href="static/da2.css?v=20261224b">
+<link rel="stylesheet" href="static/stats.css?v=6">
 <style>
-@font-face{font-family:Geist;src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{--fond:#0a0b10;--surf:#13151d;--surf2:#191c27;--trait:#272b3a;--txt:#eef0f8;--doux:#9da3b8;--or:#5b7cff;--or-h:#7a94ff;--sur:#fff;--ecran:#0b0c11;color-scheme:dark;
- --bord:clamp(18px,5vw,96px);--expo:cubic-bezier(.16,1,.3,1)}
-html[data-theme=light]{--fond:#eee3d1;--surf:#f8f1e5;--surf2:#f2e8d8;--trait:#dccbae;--txt:#2b1d12;--doux:#6a5443;--or:#8b5130;--or-h:#6f3d21;--sur:#fff8ee;--ecran:#2b1d12;color-scheme:light}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{margin:0;background:var(--fond);color:var(--txt);font:17px/1.55 Geist,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-h1,h2,h3{margin:0;letter-spacing:-.03em;line-height:1.08;font-weight:600;text-wrap:balance}
-h1{font-size:clamp(36px,4.6vw,72px)}
-h2{font-size:clamp(30px,3.1vw,52px);margin-bottom:12px}
-p{margin:0;color:var(--doux);max-width:54ch}
-header{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:28px;padding:14px var(--bord);background:var(--fond);border-bottom:1px solid var(--trait)}
-.marque{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;letter-spacing:-.02em;text-decoration:none}
-.marque img{width:34px;height:34px}
-header nav{display:flex;gap:24px;font-size:15px}
-header nav a{text-decoration:none;color:var(--doux)}header nav a:hover{color:var(--txt)}
-.droite{margin-left:auto;display:flex;gap:10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;border-radius:14px;border:0;font:600 15px Geist,system-ui,sans-serif;background:var(--or);color:var(--sur);text-decoration:none;cursor:pointer;transition:transform .16s ease-out,background .2s}
-.btn:hover{background:var(--or-h)}.btn:active{transform:scale(.97)}
-.btn.sec{background:var(--surf);color:var(--txt);box-shadow:inset 0 0 0 1px var(--trait)}
-.btn.gros{min-height:54px;padding:0 28px;font-size:17px;border-radius:12px}
-section,.hero{padding:clamp(72px,11vh,140px) var(--bord) 0}
-.hero{padding-top:clamp(40px,8vh,88px);text-align:center}
-.hero p{font-size:19px;text-wrap:balance;margin:16px auto 26px}
-#clips{padding-top:clamp(40px,7vh,72px)}
-.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
-.hero small{display:block;margin-top:14px;color:var(--doux);font-size:14px}
-.clips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:36px}
-figure{margin:0}
-figure video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:22px;background:var(--ecran)}
-figcaption{margin-top:12px;font-weight:700}figcaption span{display:block;font-weight:400;font-size:14px;color:var(--doux)}
-.marche{margin:clamp(72px,11vh,140px) 0 0;padding:clamp(56px,9vh,110px) var(--bord);background:var(--txt);color:var(--fond);border-radius:44px}
-.marche p{color:var(--fond);opacity:.75}
-ol{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
-ol li{border-top:2px solid color-mix(in srgb,var(--fond) 22%,transparent);padding-top:18px}
-ol b{display:block;font-size:clamp(22px,2vw,30px);letter-spacing:-.02em;margin-bottom:8px}
-ol b i{font-style:normal;opacity:.45;margin-right:10px}
-.marche h3{font-size:clamp(24px,2.2vw,36px);margin-top:clamp(56px,8vh,96px)}
-.savoir{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:30px}
-.savoir div{background:var(--surf);border:1px solid var(--trait);border-radius:20px;padding:26px 28px}
-.savoir h3{font-size:23px;margin-bottom:8px;letter-spacing:-.02em}
-.fin{margin:clamp(72px,11vh,140px) var(--bord) 0;padding:clamp(40px,6vw,84px);border-radius:40px;background:var(--or);color:#fff;display:flex;flex-wrap:wrap;gap:28px;align-items:end;justify-content:space-between}
-.fin h2{margin:0}.fin .btn{background:#fff;color:#14161f}
-footer{padding:48px var(--bord);font-size:13px;color:var(--doux)}footer p{max-width:100ch}
-:focus-visible{outline:2px solid var(--or);outline-offset:4px}
-@media(max-width:1000px){.clips,ol{grid-template-columns:repeat(2,minmax(0,1fr))}header nav{display:none}}
-@media(max-width:640px){.savoir,ol{grid-template-columns:1fr}.clips{gap:12px}.marque span{display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
-.champ{display:flex;gap:10px;width:min(640px,100%);margin:0 auto;padding:8px;border-radius:18px;background:var(--surf);box-shadow:inset 0 0 0 1px var(--trait)}
-.champ:focus-within{box-shadow:inset 0 0 0 2px var(--or)}
-.champ input{flex:1;min-width:0;padding:0 14px;border:0;outline:0;background:none;color:var(--txt);font:500 17px Geist,system-ui,sans-serif}
-.champ input::placeholder{color:var(--doux)}
-.hero .err{margin:12px auto 0;font-size:15px;color:var(--txt)}
-.ouvre{width:min(640px,100%);margin:20px auto 0;padding:20px 22px;border-radius:18px;text-align:left;background:var(--surf);box-shadow:inset 0 0 0 1px var(--trait)}
-.ouvre p{margin:6px 0 0;font-size:15px;color:var(--doux);text-wrap:pretty}
-#ouvre-2{margin-top:18px;padding-top:18px;border-top:1px solid var(--trait)}
-.ouvre .actions{justify-content:flex-start;margin-top:16px}
-[hidden]{display:none!important}
-@media(max-width:560px){.champ{flex-direction:column}.champ input{min-height:50px}}
+.vl-opts{display:flex;flex-wrap:wrap;gap:14px 22px;margin:14px 0;align-items:center}
+.vl-opts label{display:flex;align-items:center;gap:8px}
+.vl-opts input[type=number]{width:90px}
+.vl-opts input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--or)}
+@media(max-width:1520px){#barre nav button svg{display:none}#barre nav button{padding-inline:10px}}
+.hdroite{flex:none}#barre nav{min-width:0}
+@media(max-width:1180px){#barre{gap:10px;padding:0 10px}#barre .mot{display:none}#barre nav{gap:0}#barre nav button{padding-inline:7px;font-size:12.5px}.hdroite{gap:6px}}
+@media(max-width:900px){#barre nav{overflow-x:auto;scrollbar-width:none;padding-bottom:6px}}
+.etapes-d summary{cursor:pointer;padding:8px 4px;color:var(--doux)}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.styles button,.styles button:hover{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;height:auto;border-radius:14px;background:var(--surf)!important;color:var(--txt)!important;box-shadow:inset 0 0 0 1px var(--trait)}
+.styles button.on{box-shadow:inset 0 0 0 3px var(--or)}
+.st-ecran{position:relative;display:block;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--ecran,#111) url(static/img/m-val.jpg) center/cover;container-type:inline-size}
+.st-ecran em{position:absolute;left:4%;right:4%;bottom:22%;font-style:normal;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;line-height:1.05;text-align:center}
+.styles small{color:var(--doux);font-weight:400;white-space:normal}
+.pourquoi{display:block;font-size:12px;color:var(--doux);margin:2px 0 8px}
+.job .vign video,.job .vign img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.job .vign.anim{width:40px;height:62px;overflow:hidden}
+#cam-dlg{width:min(900px,94vw);border:1px solid var(--trait);border-radius:18px;background:var(--surf);color:var(--txt);padding:22px}
+#cam-dlg::backdrop{background:rgba(0,0,0,.6)}
+.cam-scene{position:relative;margin:12px 0;touch-action:none;cursor:crosshair;user-select:none;min-height:120px;background:var(--surf3);border-radius:10px}
+.cam-scene img{display:block;width:100%;pointer-events:none;border-radius:10px}
+.cam-rect{position:absolute;border:3px solid var(--or);background:color-mix(in srgb,var(--or) 20%,transparent);font:600 12px system-ui;color:#fff;text-shadow:0 0 4px #000;padding:2px 4px;box-sizing:border-box;pointer-events:none}
+.cam-rect.rang{border-color:#2fbf71;background:rgba(47,191,113,.2)}
+.vl-ligne{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--trait)}
+.vl-ligne>div{flex:1;min-width:0}.vl-ligne video{width:68px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;flex:none}.vl-ligne b{display:block}.vl-ligne.off{opacity:.6}
+#ic-dlg{width:min(520px,92vw);border:1px solid var(--trait);border-radius:18px;background:var(--surf);color:var(--txt);padding:24px}
+#ic-dlg textarea{width:100%;box-sizing:border-box}
+#ic-dlg::backdrop{background:rgba(0,0,0,.55)}
+#vclips .clip .btns{flex-wrap:wrap;gap:6px}
+.vod{background:var(--surf);border-radius:18px;padding:18px 22px;box-shadow:inset 0 0 0 1px var(--trait)}
+.vod p{margin:8px 0 0}
+.vod-tete{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.vod .barre-p.grande{height:10px}
+.vod-barre{position:relative;height:46px;margin-top:18px;border-radius:10px;background:var(--surf3);overflow:hidden}
+.vod-barre>*{position:absolute;top:0;bottom:0}
+.vod-barre .lu{left:0;background:color-mix(in srgb,var(--or) 22%,transparent)}
+.vod-barre .pris{background:var(--or);opacity:.75;border-radius:3px}
+.vod-barre .kill{width:2px;background:#2fbf71;top:6px;bottom:6px}
+.vod-barre .mort{width:2px;background:#e5484d;top:28px;bottom:6px}
+.vod-barre em{width:2px;background:var(--txt);transition:left .6s}
+.vod-legende{display:flex;gap:16px;margin-top:6px;font-size:12px;color:var(--doux)}
+.vod-legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--or)}
+.vod-legende .leg-kill::before{background:#2fbf71}.vod-legende .leg-mort::before{background:#e5484d}
+.etapes-l li{grid-template-columns:26px minmax(0,1fr) auto 46px}
+.etapes-l .barre-p{margin-top:6px;max-width:none}
+.etapes-l .et-pct{font:500 12.5px var(--t-mono);text-align:right;color:var(--doux)}
+.barre-p.vague i{animation:vague 1.4s ease-in-out infinite alternate}
+@keyframes vague{to{transform:translateX(230%)}}
 </style>
 </head>
 <body>
-<header>
- <a class="marque" href="#"><img src="icone.svg" alt=""><span>clutchcut</span></a>
- <nav><a href="#clips">Les clips</a><a href="#marche">Comment ça marche</a><a href="#savoir">À savoir</a></nav>
- <div class="droite"><button type="button" class="btn sec" id="theme" aria-label="Changer de thème">Thème</button><button type="button" class="btn" data-ouvrir>Ouvrir l'app</button></div>
+<div id="fond" aria-hidden="true"><svg class="formes" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"><path class="c3"/><path class="c1"/><path class="c2"/></svg></div>
+<div id="toast" role="status" aria-live="polite"><i><svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke-width:3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span></span></div>
+<dialog id="pubdlg"><h2>Publier ce clip</h2><p class="doux">Choisis les réseaux, ajuste la légende, c'est parti.</p><div class="reseaux" id="pubres"></div><textarea id="publeg" placeholder="Légende du clip…"></textarea><div class="ligne-btn"><button id="pubgo">Publier</button><button class="sec" id="pubnon">Annuler</button></div></dialog>
+<div id="app">
+<header id="barre">
+ <div class="marque" title="Clutchcut"><span class="mlogo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="f" width="48" height="48" rx="13"/><path class="c" d="M33 13H21a8 8 0 0 0-8 8v6a8 8 0 0 0 8 8h12"/><path class="b" d="M24 17.5 36 24 24 30.5z"/></svg></span><span class="mot"><span>clutchcut</span></span></div>
+ <nav><button data-p="accueil" class="on"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Accueil</button><button data-p="clips"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M8 5l2 4M13 5l2 4M18 5l2 4"/></svg>Projets</button><button data-p="histo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Publiés</button><button data-p="stats"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Stats</button><button data-p="auto"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg>Auto</button><button data-p="guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5M12 17h.01"/></svg>Guide</button><button data-p="actus"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="15" height="16" rx="2"/><path d="M18 8h3v10a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4"/></svg>Actus</button><button data-p="ia"><svg viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>Connexions</button><button data-p="reglages"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Réglages</button><span class="curseur-nav"></span></nav>
+ <div class="hdroite"><a class="rs" href="https://www.instagram.com/benji.lrh/" target="_blank" rel="noopener" aria-label="Mon Instagram" title="Instagram : benji.lrh"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg></a><a class="rs" href="https://x.com/Sl00zen" target="_blank" rel="noopener" aria-label="Mon Twitter / X" title="X : @Sl00zen"><svg viewBox="0 0 24 24" class="plein"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9L17.8 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5z"/></svg></a><button type="button" class="rs" aria-label="Copier mon Discord" title="Discord : Sloozen_ (clic pour copier)" onclick="navigator.clipboard.writeText('Sloozen_').then(()=>{this.classList.add('copie');setTimeout(()=>this.classList.remove('copie'),1500)})"><svg viewBox="0 0 24 24"><path d="M8 6.5c-1.6.2-2.800.7-3.6 1.2C2.9 10.6 2.3 13.800 2.6 17c1.5 1.1 3 1.800 4.500 2.200l1.100-1.800M16 6.500c1.6.2 2.800.7 3.6 1.200 1.500 2.900 2.100 6.100 1.800 9.300-1.500 1.100-3 1.800-4.500 2.200l-1.100-1.800M7 16.500c3.2 1.400 6.800 1.400 10 0M8 7.500c2.6-.7 5.400-.7 8 0"/><circle cx="9" cy="12.500" r="1.300"/><circle cx="15" cy="12.500" r="1.300"/></svg></button><button id="theme" type="button" class="sec" aria-label="Changer de thème" title="Mode sombre / clair"><svg class="soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lune" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button><button id="lang" type="button" class="sec" aria-label="Language">EN</button><button class="etatia" id="etatia" type="button"></button></div>
 </header>
 <main>
-<div class="hero">
- <h1>Transforme tes lives en clips verticaux</h1>
-  <p>Colle le lien de ta VOD. Clutchcut repère tes meilleurs moments et les monte avec ta cam et les sous-titres.</p>
-  <form class="champ" id="champ"><input id="vod" type="url" inputmode="url" autocomplete="off" placeholder="Lien d'une VOD Twitch ou YouTube" aria-label="Lien de la VOD" aria-describedby="vod-err"><button class="btn gros">Faire mes clips</button></form>
-  <p class="err" id="vod-err" role="alert" hidden></p>
-  <small id="premiere">Gratuit. Première fois ? <a href="https://github.com/sencerlever-oss/clutchcut/releases/latest/download/Clutchcut-Setup.exe">Installe l'app</a> (Windows 10 et 11, 46 Mo).</small>
-  <div class="ouvre" id="ouvre" role="status" hidden>
-   <div id="ouvre-1"><b>Clutchcut s'ouvre sur ton PC</b><p>Si le navigateur demande l'autorisation, clique sur « Ouvrir ». Le premier lancement prend quelques secondes.</p></div>
-   <div id="ouvre-2" hidden><b>Rien ne s'est ouvert ?</b><p>Installe l'app une fois sur ton PC, ouvre-la, puis reviens ici. Ton lien reste enregistré.</p><div class="actions"><a class="btn" href="https://github.com/sencerlever-oss/clutchcut/releases/latest/download/Clutchcut-Setup.exe">Télécharger pour Windows</a><button type="button" class="btn sec" data-ouvrir>Réessayer</button></div></div>
+<section id="p-accueil" class="page">
+<div class="k">
+ <div class="k-hero">
+  <div><h1>Transforme tes lives en clips verticaux</h1>
+   <p>Colle le lien de ta VOD. Clutchcut repère tes meilleurs moments et les monte avec ta cam et les sous-titres.</p>
+   <div class="k-champ"><input id="k-src-lien" placeholder="Lien d'une VOD Twitch ou YouTube" aria-label="Lien de la VOD"><button type="button" id="k-go">Analyser</button></div></div>
+  <div><canvas id="k-large" class="k-anim" role="img" aria-label="Clutchcut repère la caméra et les kills sur ta VOD, puis les place dans un clip vertical"></canvas>
+   <video id="k-src" src="static/img/hero-jetix.mp4" muted loop playsinline preload="auto" hidden></video>
+   <div class="k-leg"><span id="k-etape">Clutchcut lit ta VOD.</span><div class="k-jeux-l" id="k-logos"></div></div></div>
+ </div>
+ <div class="k-sec" id="k-pasad"><h2>Comment ça marche</h2><p>Tu colles un lien, tu choisis, c'est prêt.</p>
+  <ol class="k-pas"><li><b>1</b><h3>Importer</h3><p>Un lien Twitch, YouTube ou un fichier.</p></li><li><b>2</b><h3>Analyser</h3><p>Kills, buts et moments forts sont repérés.</p></li><li><b>3</b><h3>Monter</h3><p>Sous-titres, effets et coupe dans le studio.</p></li><li><b>4</b><h3>Publier</h3><p>Sur tes réseaux, à la main ou en automatique.</p></li></ol>
+  <p style="margin-top:22px"><button type="button" class="sec" id="k-voir">Revoir les étapes</button></p></div>
+ <div class="k-sec" id="k-jeux"><h2>Les jeux pris en charge</h2><p>Chaque jeu a sa propre détection. Clique sur un clip pour le voir avec le son, ou sur le nom du jeu pour créer les tiens.</p><div class="k-jg" id="k-jg"></div></div>
+ <div class="k-sec" id="k-reseaux"><h2>Publie sur tes réseaux</h2><p>Avec ta légende, et tout est gardé dans l'Historique.</p><div class="k-res" id="k-res"></div></div>
+ <div class="k-fin"><h2>Essaie avec ta dernière VOD</h2><p>Les clips arrivent pendant que tu fais autre chose.</p><button type="button" id="k-fin">Commencer</button></div>
+</div>
+</section>
+
+<section id="p-guide" class="page cache">
+ <div class="gd">
+  <div class="gd-tete">
+   <h1>Comment ça marche</h1>
+   <p>De ta VOD de plusieurs heures à des clips prêts à poster : ce que fait Clutchcut, étape par étape, et ce que tu peux retoucher.</p>
+   <nav class="gd-nav"><a href="#g1">1 · Coller</a><a href="#g2">2 · Repérer</a><a href="#g3">3 · Monter</a><a href="#g4">4 · Retoucher</a><a href="#g5">5 · Publier</a><a href="#g6">Questions</a></nav>
   </div>
+
+  <div class="gd-s" id="g1"><div class="gd-t"><span class="gd-n">1</span><h2>Tu colles ta VOD</h2>
+   <p>Un lien Twitch ou YouTube, ou un fichier glissé dans l'app. Tu choisis ton jeu : Counter-Strike 2, Valorant, League of Legends ou Rocket League. Rien d'autre à régler pour commencer.</p>
+   <ul class="gd-l"><li>Les VODs de plusieurs heures sont acceptées.</li><li>Pour un fichier, tu peux ajouter le lien de la VOD Twitch afin de reprendre son chat.</li><li>Tout reste sur ton PC.</li></ul></div>
+   <div class="gd-v"><div class="mk-champ"><span class="mk-ic"></span><span class="mk-txt">twitch.tv/videos/2964236151</span><b>Créer</b></div><div class="mk-chips" id="mk-chips"></div></div></div>
+
+  <div class="gd-s inv" id="g2"><div class="gd-t"><span class="gd-n">2</span><h2>L'app repère les meilleurs moments</h2>
+   <p>Elle lit la VOD en entier et cherche ce qui vaut un clip, avec la méthode propre à ton jeu.</p>
+   <div class="gd-jeux" id="gd-jeux"></div>
+   <p class="gd-p">Elle écoute aussi ta voix et le chat Twitch. Si tu as relié une IA, elle choisit les moments les plus forts, repère les anecdotes que tu racontes et corrige les sous-titres. Sans IA, les clips sont choisis seulement sur les kills.</p></div>
+   <div class="gd-v"><div class="mk-det"><div class="mk-onde"></div><i style="left:12%"></i><i style="left:31%"></i><i style="left:47%" class="gros"></i><i style="left:68%"></i><i style="left:84%" class="gros"></i><div class="mk-balai"></div><div class="mk-lg"><span>kill</span><span>moment fort</span></div></div></div></div>
+
+  <div class="gd-s" id="g3"><div class="gd-t"><span class="gd-n">3</span><h2>Le montage se fait tout seul</h2>
+   <p>Chaque clip sort au format vertical, prêt pour TikTok, Reels et Shorts.</p>
+   <ul class="gd-l"><li>Ta cam en haut, le jeu en dessous, cadré serré sur le viseur.</li><li>Aucun zoom ni ralenti : l'image reste nette.</li><li>Sous-titres mot par mot, titre animé, sons au bon moment.</li><li>Plusieurs kills proches sont réunis en une seule compilation.</li></ul></div>
+   <div class="gd-v"><div class="mk-tel"><div class="mk-cam"></div><div class="mk-jeu" style="background-image:url(static/img/g-cs2.jpg)"></div><span class="mk-sub">double kill</span><b class="an a1">ta cam</b><b class="an a2">le jeu, cadré serré</b><b class="an a3">sous-titres</b></div></div></div>
+
+  <div class="gd-s inv" id="g4"><div class="gd-t"><span class="gd-n">4</span><h2>Tu retouches, sans rien de compliqué</h2>
+   <p>Ouvre un clip dans le studio. Tout est sur une timeline : tu glisses un effet, tu changes le titre, tu raccourcis le clip. L'aperçu se met à jour tout de suite.</p>
+   <ul class="gd-l"><li>Animations de texte avec aperçu du rendu (Pop, Rebond, Néon, Glitch…).</li><li>Banque de sons et de mèmes à glisser sur la piste.</li><li>Un morceau de clip se déplace, se coupe ou se supprime.</li></ul></div>
+   <div class="gd-v"><div class="mk-studio"><div class="mk-lib"><b>Animations</b><span>Pop</span><span>Rebond</span><span class="on">Néon</span><span>Glitch</span></div><div class="mk-pv"><div class="mk-pt">GG</div></div><div class="mk-tl"><u class="v" style="left:3%;width:52%"></u><u class="v" style="left:57%;width:40%"></u><u class="s" style="left:10%;width:30%"></u><u class="t drag" style="left:22%;width:16%"></u><div class="mk-tt"></div></div></div></div></div>
+
+  <div class="gd-s" id="g5"><div class="gd-t"><span class="gd-n">5</span><h2>Tu publies en un clic</h2>
+   <p>Sur chaque clip, un bouton par réseau : YouTube, TikTok, Instagram, Facebook. Tu ajustes la légende et tu envoies. Chaque publication est gardée dans l'Historique, avec sa date et son heure.</p>
+   <p class="gd-p">Les réseaux se relient une fois dans Connexions, avec un tutoriel pas à pas pour chacun.</p>
+   <button type="button" class="sec" id="gd-cx">Ouvrir Connexions</button></div>
+   <div class="gd-v"><div class="mk-pub"><b>Publier ce clip</b><div class="mk-res" id="mk-res"></div><div class="mk-leg">Quel ace, streamer !</div><span class="mk-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Publié sur 4 réseaux</span></div></div></div>
+
+  <div class="gd-s col" id="g6"><div class="gd-t"><h2>Questions fréquentes</h2>
+   <details><summary>Faut-il une clé IA ?</summary><p>Non. Sans IA, l'app choisit les clips sur les kills. Avec une clé Google Gemini gratuite, elle choisit aussi les moments forts, repère les anecdotes et corrige les sous-titres.</p></details>
+   <details><summary>Combien de temps prend un traitement ?</summary><p>Ça dépend de la durée de la VOD et de ton PC. Tu suis l'avancement en direct dans Projets : étape en cours, temps écoulé et étapes restantes.</p></details>
+   <details><summary>Où sont mes vidéos ?</summary><p>Sur ton PC, dans le dossier de l'app. Rien n'est envoyé nulle part tant que tu ne publies pas toi-même.</p></details>
+   <details><summary>Je peux tout modifier ?</summary><p>Oui : titres, effets, sons, durée, découpage. Tu peux aussi refaire un clip entier depuis le studio.</p></details>
+   <details><summary>Quels jeux sont gérés ?</summary><p>Counter-Strike 2 et Valorant en priorité, League of Legends et Rocket League en bêta. Pour un autre jeu, l'app repère les moments forts au son.</p></details>
+    <details><summary>Qui a fait les objets 3D en fond ?</summary><p><a href="https://sketchfab.com/3d-models/409c8845a8034f92b860fdff752dc2dc" target="_blank" rel="noopener">AKM | Free Lowpoly</a> par Vlasov Daniil, <a href="https://sketchfab.com/3d-models/5e2f001d6e6245bcacf2b1e2de8892f4" target="_blank" rel="noopener">Low-Poly L118A1</a> par TastyTony, <a href="https://sketchfab.com/3d-models/dfd7606f189a413681305a39b8841ce8" target="_blank" rel="noopener">Karambit</a> par Diamonddogkz, <a href="https://sketchfab.com/3d-models/cab0464cbbc44e249c458604e25463c5" target="_blank" rel="noopener">C4 Explosive</a> par ByapY, <a href="https://sketchfab.com/3d-models/46343925ad0e47cf927e66da7953c372" target="_blank" rel="noopener">M18 Smoke Grenade</a> par Vanillatography, <a href="https://sketchfab.com/3d-models/8c1bec6e9c1448a58a5007b1f21c8d21" target="_blank" rel="noopener">Octane | Rocket League</a> par Víctor Hernández, <a href="https://sketchfab.com/3d-models/887b833002d444d892d4bf542eb0629a" target="_blank" rel="noopener">Rocket League - Ball</a> par ROCKET LABS, <a href="https://sketchfab.com/3d-models/7b4d046a63a34e8dbe6d9fef79565c1d" target="_blank" rel="noopener">Valorant Spike</a> par Revilo, <a href="https://sketchfab.com/3d-models/a7e5e9e9e36b497fb86530aa33b4a68a" target="_blank" rel="noopener">Kazegiri</a> par Reynard 3D. Modèles sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, allégés. Les couleurs des armes sont faites par Clutchcut.</p></details></div></div>
+ </div>
+</section>
+
+<section id="p-clips" class="cache">
+ <aside class="bac">
+  <div class="nouveau" id="depot">
+   <div class="champ-lien" id="champsource"><span class="plateforme" id="plateforme"></span><input id="source" placeholder="Lien d'une VOD Twitch ou YouTube…"><button id="go" title="Créer les clips">Créer</button></div>
+   <div class="jeux" id="jeuxchips"></div><select id="jeu" class="cache"></select>
+   <label class="depose"><input type="file" id="fichier" accept="video/*"><b>Glisse une vidéo ici</b><span>ou clique pour choisir un fichier <em id="envoi"></em></span></label>
+   <details class="plus"><summary>Chat Twitch pour un fichier</summary><input id="lienchat" placeholder="Lien de la VOD Twitch"><input id="debutchat" placeholder="Début du fichier dans la VOD, ex. 20:00"></details>
+  </div>
+  <div class="liste"><p class="titre-bac">Projets</p><div id="jobs"></div></div>
+ </aside>
+ <div class="media" id="vue">
+  <div class="mhead"><h1 id="vtitre">Tes clips</h1><p id="vinfo">Ouvre un projet à gauche pour voir ses clips.</p></div>
+  <div id="vclips"><div class="accueil"><h2>Des clips prêts à poster, sans monter</h2><p class="doux">Colle le lien de ta VOD : l'IA repère les meilleurs moments, ajoute sous-titres, killfeed et effets. Tu retouches, tu publies.</p>
+   <ol class="etapes"><li><svg class="vis" viewBox="0 0 160 100" aria-hidden="true"><rect x="18" y="34" width="124" height="32" rx="10" fill="#fff" stroke="#c8cdda"/><rect x="26" y="42" width="16" height="16" rx="4" fill="#9146ff"/><rect x="48" y="46" width="62" height="8" rx="4" fill="#e0e3eb"/><rect x="112" y="40" width="24" height="20" rx="7" fill="var(--or)"/><path d="M120 50h8m-3-3 3 3-3 3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M96 70l12 14 3-9 9-3z" fill="#14161f"/></svg><div class="txt"><span class="n">1</span><b>Colle</b><span class="d">un lien Twitch ou YouTube, ou glisse un fichier</span></div></li><li><svg class="vis" viewBox="0 0 160 100" aria-hidden="true"><rect x="14" y="22" width="132" height="56" rx="8" fill="#14161f"/><path d="M14 70h132" stroke="#2e323d"/><rect x="22" y="58" width="36" height="8" rx="3" fill="#2b2d72"/><rect x="62" y="58" width="50" height="8" rx="3" fill="#1d3a4a"/><rect x="116" y="58" width="22" height="8" rx="3" fill="#163a2c"/><rect x="26" y="30" width="108" height="22" rx="4" fill="#252831"/><path d="M52 30v22M96 30v22" stroke="#f5a524" stroke-width="2"/><path d="M52 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="var(--or)"/><path d="M110 12l1.5 3.5L115 17l-3.5 1.5L110 22l-1.5-3.5L105 17l3.5-1.5z" fill="var(--or)"/></svg><div class="txt"><span class="n">2</span><b>Laisse faire</b><span class="d">kills, cam, sous-titres et sons arrivent seuls</span></div></li><li><svg class="vis" viewBox="0 0 160 100" aria-hidden="true"><rect x="52" y="8" width="56" height="62" rx="7" fill="#14161f"/><rect x="58" y="14" width="44" height="50" rx="4" fill="#252831"/><text x="80" y="42" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="11" fill="#ffd700">GG</text><rect x="12" y="76" width="136" height="16" rx="5" fill="#252831"/><rect x="18" y="80" width="40" height="8" rx="3" fill="#2b2d72"/><rect x="62" y="80" width="34" height="8" rx="3" fill="#1d3a4a"/><rect x="100" y="80" width="12" height="8" rx="3" fill="#163a2c"/><path d="M96 74v20" stroke="#f5a524" stroke-width="2"/><circle cx="26" cy="30" r="9" fill="#fff" stroke="#c8cdda"/><path d="M22 30h8M26 26v8" stroke="var(--or)" stroke-width="2" stroke-linecap="round"/><path d="M128 30l-8 6 6 1-2 7 8-8-6-1z" fill="var(--or)"/></svg><div class="txt"><span class="n">3</span><b>Retouche</b><span class="d">timeline, animations, titre, durée : tout au glisser-déposer</span></div></li><li><svg class="vis" viewBox="0 0 160 100" aria-hidden="true"><rect x="56" y="6" width="48" height="60" rx="8" fill="#14161f"/><path d="M74 28v16l13-8z" fill="#fff"/><g><circle cx="26" cy="30" r="12" fill="#fff" stroke="#e0e3eb"/><path d="M20 26.5h12v7H20z" fill="#ff0033"/><path d="M24.5 28.2v3.6l3.2-1.8z" fill="#fff"/><circle cx="134" cy="30" r="12" fill="#fff" stroke="#e0e3eb"/><path d="M137 22v9.5a3 3 0 1 1-3-3" stroke="#14161f" stroke-width="2.2" fill="none"/><circle cx="26" cy="68" r="12" fill="#fff" stroke="#e0e3eb"/><rect x="19" y="61" width="14" height="14" rx="4" fill="none" stroke="#d62976" stroke-width="2"/><circle cx="26" cy="68" r="3" fill="none" stroke="#d62976" stroke-width="2"/><circle cx="134" cy="68" r="12" fill="#fff" stroke="#e0e3eb"/><path d="M137 62h-3a3 3 0 0 0-3 3v10M129 69h8" stroke="#1877f2" stroke-width="2.4" fill="none"/></g><path d="M40 36l12 6M120 36l-12 6M40 62l12-6M120 62l-12-6" stroke="#c8cdda" stroke-dasharray="2 3"/></svg><div class="txt"><span class="n">4</span><b>Publie</b><span class="d">YouTube, TikTok, Instagram, Facebook en un clic</span></div></li></ol></div></div>
+ </div>
+</section>
+
+<section id="p-refs" class="page cache">
+ <div class="ptete" data-p="refs"><span class="ptete-art"><svg viewBox="0 0 64 64"><path d="M16 8h32v48l-16-11-16 11z"/><path d="M26 22l12 7-12 7z"/></svg></span><h1>Références</h1><p>Les TikTok dont l'IA copie le montage, et les mèmes qu'elle peut placer.</p></div>
+ <div class="refbarre">
+  <div class="champ-lien"><input id="refurl" placeholder="Colle le lien d'un TikTok dont tu aimes le montage"><button id="refajout">Ajouter</button></div>
+  <label class="depose petit"><input type="file" id="memefic" accept="video/*"><b>Ajouter un mème</b><span>vidéo courte, nommée par ce qu'elle montre</span></label><button id="memeajout" class="cache">Envoyer</button>
+ </div>
+ <p id="refetat" class="doux"></p>
+ <div class="grille-memes" id="memes"></div>
+ <div id="refs"></div>
+</section>
+
+<section id="p-actus" class="page cache">
+ <div class="ptete" data-p="actus"><span class="ptete-art"><svg viewBox="0 0 64 64"><rect x="8" y="12" width="38" height="42" rx="5"/><path d="M46 22h10v24a6 6 0 0 1-6 6M16 24h22M16 33h22M16 42h12"/></svg></span><h1>Actus</h1><p>Patchs, esport et annonces de tes jeux. Clique un article pour le lire.</p></div>
+ <div id="actusjeux"></div>
+ <div id="actus"></div>
+</section>
+
+<section id="p-histo" class="page cache">
+ <div class="ptete" data-p="histo"><span class="ptete-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24"/><path d="M32 17v16l10 7"/></svg></span><h1>Publiés</h1><p>Chaque clip publié, avec la date, l'heure, le réseau et le résultat.</p></div>
+ <div class="histo" id="histo"></div>
+</section>
+
+<section id="p-stats" class="page cache">
+ <div class="ptete" data-p="stats"><span class="ptete-art"><svg viewBox="0 0 64 64"><path d="M10 54V30M26 54V12M42 54V36M56 54V22"/></svg></span><h1>Stats</h1><p>Ce que Clutchcut a produit, et ce que tes clips font une fois publiés.</p></div>
+ <div id="stats"></div>
+</section>
+<section id="p-ia" class="page cache">
+ <div class="ptete" data-p="ia"><span class="ptete-art"><svg viewBox="0 0 64 64"><path d="M24 18V6M40 18V6M18 18h28v12a14 14 0 0 1-28 0zM32 44v14"/></svg></span><h1>Connexions</h1><p>Branche l'IA et tes comptes une fois, l'app fait le reste toute seule.</p></div>
+ <div class="cnx">
+  <div class="bloc-cnx">
+   <h2>Intelligence artificielle</h2>
+   <p class="doux">Elle choisit les meilleurs moments, corrige les sous-titres et place les effets. Tu peux enregistrer une clé par service : si l'un est plein, le suivant prend le relais.</p>
+   <div class="fournisseurs" id="fournisseurs"></div>
+   <select data-s="ia_fournisseur" class="cache"><option value="gemini">gemini</option><option value="openai">openai</option><option value="anthropic">anthropic</option></select>
+   <div class="tuto" id="tutoia"></div>
+   <div class="champ-lien"><input id="iacle" type="password" placeholder="Colle ta clé ici…" autocomplete="off" spellcheck="false"><button id="sauvia">Enregistrer</button></div>
+   <input data-s="ia_modele" class="cache">
+   <p class="doux" id="iaetat"></p>
+  </div>
+  <div class="bloc-cnx" id="cles">
+   <h2>Publication automatique</h2>
+   <p class="doux">Chaque clip part tout seul sur tes comptes. Choisis un réseau pour voir comment le relier :</p>
+   <div class="fournisseurs" id="reseaux"></div>
+   <div class="tuto" id="tutores"></div>
+   <div id="champsres"></div>
+   <div class="cache">
+    <input data-s="youtube_client_id"><input data-s="youtube_client_secret"><input data-s="tiktok_client_key"><input data-s="tiktok_client_secret"><input data-s="mot_de_passe">
+    <select data-s="tiktok_mode"><option value="brouillon">brouillon</option><option value="direct">direct</option></select>
+   </div>
+   <button id="sauvcles" class="cache">Enregistrer les clés</button>
+   <p class="doux" id="etatcomptes"></p>
+  </div>
+  <div class="bloc-cnx large">
+   <h2>Demander un changement à l'IA</h2>
+   <p class="doux">Écris ce que tu veux changer dans le montage, l'IA propose et tu valides.</p>
+   <div class="idees" id="idees"></div>
+   <textarea id="demande" rows="2" placeholder="Ex. : mets 6 secondes avant chaque kill"></textarea>
+   <div class="ligne-btn"><button id="demander">Proposer</button><button class="sec" id="annuler">Annuler la dernière modif</button></div>
+   <div id="prop" class="cache"><p id="pexp"></p><pre id="pjson"></pre><button id="appliquer">Appliquer</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="p-auto" class="page cache">
+ <div class="ptete" data-p="auto"><span class="ptete-art"><svg viewBox="0 0 64 64"><path d="M54 32a22 22 0 1 1-6.5-15.6M54 8v12H42"/></svg></span><h1>Automatique</h1><p>Suis une chaîne : chaque nouvelle VOD est montée toute seule, tant que l'app est ouverte.</p></div>
+ <div class="cnx">
+  <div class="bloc-cnx large">
+   <h2>Suivre une chaîne</h2>
+   <div class="champ-lien"><input id="vl-lien" placeholder="Pseudo Twitch, ou lien d'une chaîne YouTube" autocomplete="off" spellcheck="false"><button id="vl-ajouter">Suivre</button></div>
+   <div class="vl-opts"><label>Jeu <select id="vl-jeu"></select></label><label><input id="vl-fun" type="checkbox"> Avec des clips fun</label><label><input id="vl-mini" type="checkbox"> Avec les mini-jeux</label><label>Clips par VOD <input id="vl-nb" type="number" min="0" max="40" placeholder="auto"></label>
+   <label><input id="vl-derniere" type="checkbox"> Monter aussi la dernière VOD maintenant</label><label><input id="vl-publier" type="checkbox"> Publier les clips tout seuls</label></div>
+   <p class="doux" id="vl-etat">La chaîne est vérifiée toutes les 30 minutes. Une VOD est prise une fois le live terminé, donc compte jusqu'à une heure après.</p>
+  </div>
+  <div class="bloc-cnx large"><h2>Chaînes suivies</h2><div id="vl-liste"></div><div class="ligne-btn"><button class="sec" id="vl-verifier">Vérifier maintenant</button></div></div>
+  <div class="bloc-cnx large"><h2>Publication des clips</h2>
+   <div class="vl-opts"><label>Quand <select id="pg-mode"><option value="direct">Tout de suite après le montage</option><option value="programme">Aux heures choisies, un clip à la fois</option><option value="valider">Après que je les ai validés</option></select></label>
+   <label>Heures <input id="pg-heures" placeholder="18:00, 21:00"></label></div>
+   <p class="doux">« Tout de suite » et « Aux heures choisies » publient seulement si la publication automatique est activée. Les comptes se relient dans Connexions. L'app doit être ouverte à l'heure prévue.</p>
+   <div id="pg-liste"></div></div>
+  <div class="bloc-cnx large"><h2>Notification sur ton téléphone</h2>
+   <div class="vl-opts"><label><input id="pg-notif" type="checkbox"> Me prévenir quand les clips sont prêts</label><button class="sec" id="pg-essai">Envoyer un essai</button></div>
+   <p class="doux" id="pg-sujet"></p></div>
+  <div class="bloc-cnx large"><h2>Ouverture avec Windows</h2>
+   <div class="vl-opts"><label><input id="pg-demarrage" type="checkbox"> Ouvrir Clutchcut quand j'allume mon PC</label></div>
+   <p class="doux">La fenêtre reste réduite. Utile pour le mode automatique et les publications programmées.</p></div>
+  <div class="bloc-cnx large"><h2>Place sur ton PC</h2><p class="doux" id="st-etat"></p><div class="ligne-btn"><button class="sec" id="st-vider">Supprimer les VOD</button></div></div>
+ </div>
+</section>
+
+<dialog id="ic-dlg"><h2>Demander à l'IA</h2><p class="doux">Ex. : coupe 3 secondes au début, grossis les sous-titres, change le titre.</p>
+ <textarea id="ic-demande" rows="3"></textarea><p id="ic-etat" class="doux"></p><div class="ligne-btn"><button id="ic-go" type="button">Retoucher</button><button id="ic-fermer" type="button" class="sec">Fermer</button></div></dialog>
+
+<dialog id="cam-dlg"><h2>Placer ma cam, mon rang et mon kill feed</h2>
+ <p class="doux">Choisis une image de ton live, puis trace un rectangle à la souris autour de ta cam, et un autre autour de ton rang si tu veux l'afficher.</p>
+ <div class="vl-opts"><label>Une VOD déjà analysée <select id="cam-projet"></select></label><label>ou une vidéo / capture de ton PC <input id="cam-fichier" type="file" accept="video/*,image/*"></label></div>
+ <div class="vl-opts"><label>Moment <input id="cam-temps" type="range" min="0" max="100" value="30"></label><div class="chips"><button type="button" data-zone="facecam" class="on">Ma cam</button><button type="button" data-zone="rang_zone">Mon rang</button><button type="button" data-zone="killfeed_zone">Mon kill feed</button></div></div>
+ <div class="cam-scene" id="cam-scene"><img id="cam-img" alt=""></div><p class="doux" id="cam-etat"></p>
+ <div class="ligne-btn"><button type="button" id="cam-ok">Enregistrer</button><button type="button" class="sec" id="cam-auto">Trouver la cam automatiquement</button><button type="button" class="sec" id="cam-rien">Pas de cam</button><button type="button" class="sec" id="cam-sansrang">Retirer rang et kill feed</button><button type="button" class="sec" id="cam-fermer">Fermer</button></div></dialog>
+
+<section id="p-reglages" class="page cache">
+ <div class="ptete" data-p="reglages"><span class="ptete-art"><svg viewBox="0 0 64 64"><path d="M8 20h30M50 20h6M8 44h12M32 44h24"/><circle cx="44" cy="20" r="6"/><circle cx="26" cy="44" r="6"/></svg></span><h1>Réglages</h1><p>Le montage par défaut de tous tes clips. Chaque clic est enregistré tout de suite.</p></div>
+ <div class="cnx"><div class="bloc-cnx large"><h2>Style de montage</h2><p class="doux">Un clic règle les sous-titres, les effets et les sons. Tu peux ensuite ajuster en dessous.</p><div class="styles" id="styles"></div>
+  <div class="ligne-btn"><button type="button" class="sec" id="cam-ouvrir">Placer ma cam, mon rang et mon kill feed à la souris</button></div></div></div>
+ <div class="cnx"><div class="bloc-cnx large"><h2>Mises à jour</h2><p class="doux" id="maj-etat" role="status"></p><label class="maj-l"><input type="checkbox" id="maj-auto"> Installer les nouvelles versions toutes seules. Tes clips, tes réglages et tes clés ne bougent pas.</label>
+  <div class="ligne-btn"><button type="button" class="sec" id="maj-chercher">Vérifier maintenant</button><button type="button" id="maj-installer" hidden>Installer maintenant</button></div></div></div>
+ <div class="regs"><div id="onglets"></div><div id="reg"></div></div>
+ <span id="sauve" class="cache"></span><button id="sauver" class="cache"></button>
+</section>
+</main>
 </div>
 
-<section id="clips">
- <h2>Des clips tirés de vrais lives</h2>
- <p>Quatre clips montés avec Clutchcut, un par jeu.</p>
- <div class="clips">
-  <figure><video src="media/valorant.mp4" poster="media/valorant.jpg" muted loop playsinline preload="none"></video><figcaption>Valorant<span>Extrait d'un live de Jetix</span></figcaption></figure>
-  <figure><video src="media/cs2.mp4" poster="media/cs2.jpg" muted loop playsinline preload="none"></video><figcaption>Counter-Strike 2<span>Extrait d'un live d'Oqald</span></figcaption></figure>
-  <figure><video src="media/rl.mp4" poster="media/rl.jpg" muted loop playsinline preload="none"></video><figcaption>Rocket League (bêta)<span>Extrait d'un live de Dralii</span></figcaption></figure>
-  <figure><video src="media/lol.mp4" poster="media/lol.jpg" muted loop playsinline preload="none"></video><figcaption>League of Legends (bêta)<span>Extrait d'un live de Hiro</span></figcaption></figure>
+<div id="studio" class="cache">
+ <div class="stop">
+  <button class="ico" onclick="fermerStudio()" title="Retour aux projets"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <b id="stitre"></b>
+  <span id="setat"></span>
+  <button class="sec" onclick="studioAnnuler()" title="Ctrl+Z">Annuler</button>
+  <button id="sexport" onclick="studioExporter()">Exporter</button>
  </div>
-</section>
-
-<section class="marche" id="marche">
- <h2>Comment ça marche</h2>
- <p>Tu colles un lien, tu choisis, c'est prêt.</p>
- <ol>
-  <li><b><i>1</i>Colle</b><p>Un lien Twitch ou YouTube, ou glisse un fichier vidéo.</p></li>
-  <li><b><i>2</i>Laisse faire</b><p>Il repère ta cam, ton rang, tes kills et ce que tu dis.</p></li>
-  <li><b><i>3</i>Retouche</b><p>Titre, durée, sons, sous-titres : tout se change dans le studio.</p></li>
-  <li><b><i>4</i>Publie</b><p>Sur YouTube, TikTok, Instagram et Facebook, une fois tes comptes reliés.</p></li>
- </ol>
- <h3>L'installer sur ton PC</h3>
- <ol>
-  <li><b><i>1</i>Télécharge</b><p><a href="https://github.com/sencerlever-oss/clutchcut/releases/latest/download/Clutchcut-Setup.exe">Télécharge l'installeur</a> : tu reçois <strong>Clutchcut-Setup.exe</strong>. À faire une seule fois.</p></li>
-  <li><b><i>2</i>Installe</b><p>Double-clique dessus puis clique sur « Installer ». Il faut internet et quelques minutes.</p></li>
-  <li><b><i>3</i>Ouvre</b><p>Clique sur « Ouvrir », ou sur l'icône « Clutchcut » de ton Bureau. L'app s'ouvre dans ton navigateur.</p></li>
-  <li><b><i>4</i>Reviens ici</b><p>Colle ta VOD en haut de cette page : l'app s'ouvre avec ton lien. Garde la fenêtre noire ouverte pendant le montage.</p></li>
- </ol>
-</section>
-
-<section id="plus">
- <h2>Ce que fait l'app</h2>
- <div class="savoir">
-  <div><h3>Mode automatique</h3><p>Donne ta chaîne Twitch ou YouTube. Chaque nouvelle VOD est montée toute seule, tant que l'app est ouverte sur ton PC.</p></div>
-  <div><h3>Tu vois tout en direct</h3><p>L'image analysée, ce que tu dis, une barre par étape, le temps restant et toute ta VOD avec les actions trouvées.</p></div>
-  <div><h3>Autant de clips que tu veux</h3><p>Choisis un nombre de clips par VOD, ou laisse l'app garder seulement les bons moments.</p></div>
-  <div><h3>Demande à l'IA</h3><p>« Coupe 3 secondes au début », « grossis les sous-titres » : elle refait le clip. Il faut ta clé Gemini, gratuite.</p></div>
-  <div><h3>Tu gardes la place</h3><p>Supprime les VOD téléchargées ou les clips dont tu ne veux plus, depuis l'app.</p></div>
-  <div><h3>Tu valides avant</h3><p>Les clips attendent dans une liste : tu gardes ou tu jettes. Seuls les clips gardés sont publiés.</p></div>
-  <div><h3>Publication programmée</h3><p>Choisis tes heures, par exemple 18 h : un clip part à chaque fois, tant que l'app est ouverte.</p></div>
-  <div><h3>Prévenu sur ton téléphone</h3><p>Une notification quand tes clips sont prêts, avec l'application gratuite ntfy.</p></div>
-  <div><h3>Avec Windows, si tu veux</h3><p>Coche la case et l'app s'ouvre quand tu allumes ton PC.</p></div>
+ <div class="smain">
+  <aside class="slib"><div class="slibong" id="slibong"></div><div id="slib"></div></aside>
+  <div class="sprev">
+   <div class="scadre"><video id="svid" playsinline onclick="studioPlay()"></video><div id="scalque"></div></div>
+   <div class="sctrl">
+    <button class="ico" onclick="studioDebut()" title="Début"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5l-9 7 9 7z"/></svg></button>
+    <button class="ico" onclick="studioSaut(-2)" title="−2 s"><svg viewBox="0 0 24 24"><path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/></svg></button>
+    <button id="splay" onclick="studioPlay()" title="Espace"></button>
+    <button class="ico" onclick="studioSaut(2)" title="+2 s"><svg viewBox="0 0 24 24"><path d="M13 6l7 6-7 6zM4 6l7 6-7 6z"/></svg></button>
+    <span id="stemps"></span>
+   </div>
+  </div>
+  <aside class="sinsp" id="sinsp"></aside>
  </div>
-</section>
-
-<section id="savoir">
- <h2>Avant de commencer</h2>
- <div class="savoir">
-  <div><h3>Ta vidéo reste chez toi</h3><p>Tout est calculé sur ton PC. Aucune VOD n'est envoyée à ce site.</p></div>
-  <div><h3>Pas de limite de taille</h3><p>Il faut seulement de la place sur le disque, environ deux fois la taille du fichier que tu glisses.</p></div>
-  <div><h3>Ce qu'il faut</h3><p>Windows 10 ou 11 et environ 3 Go libres. Une carte NVIDIA n'est pas obligatoire, elle rend l'analyse plus rapide.</p></div>
-  <div><h3>L'IA est en option</h3><p>Avec ta propre clé gratuite, elle choisit mieux les moments. Sans clé, l'app fonctionne quand même.</p></div>
-  <div><h3>Windows peut demander confirmation</h3><p>L'installeur n'est pas signé. Si un écran bleu apparaît, clique sur « Informations complémentaires » puis « Exécuter quand même ».</p></div>
-  <div><h3>Toujours à jour</h3><p>L'app installe les nouvelles versions toute seule. Si une version est obligatoire, il faut la mettre à jour pour refaire des clips.</p></div>
-  <div><h3>Version d'essai</h3><p>Rocket League et League of Legends sont encore en bêta. Les sons « mèmes » et les musiques ne sont pas fournis.</p></div>
+ <div class="sbas">
+  <div class="sbarre"><span>Glisse un effet sur une piste · déplace les morceaux pour changer l'ordre · clique un bloc pour le régler</span>
+   <button class="ico" onclick="studioZoom(-1)" title="Dézoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+   <button class="ico" onclick="studioZoom(1)" title="Zoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+  <div id="stl"></div>
  </div>
-</section>
-
-<div class="fin"><h2>Essaie avec ta dernière VOD</h2><a class="btn gros" href="#champ" id="fin">Coller mon lien</a></div>
-</main>
-<footer><p>Les images montrent des extraits de lives de Jetix, Oqald, Dralii et Hiro, montés à titre de démonstration. Ces streamers ne sont ni partenaires ni sponsors de Clutchcut. Retrait sur simple demande. Les noms et logos des jeux appartiennent à leurs éditeurs.</p></footer>
+</div>
+<script>window.CC_VERSION="1.1.0";window.CC_ETAT={"jobs": [], "config": {"jeu": "valorant", "avant_kill": 4.0, "apres_kill": 3.0, "ecart_action": 8.0, "ecart_manche": 30.0, "ecart_partie": 420.0, "duree_min": 12.0, "duree_max": 60.0, "duree_clip_min": 28.0, "style_sous_titres": "pop", "tag_twitch": true, "position_tag": 0.8, "bruitage_debut": true, "volume_bruitage": 0.6, "photos_joueurs": true, "flicks_prioritaires": true, "bruitages_situation": true, "sons": {}, "anim_sous_titres": true, "anim_killfeed": true, "jours_edition": 7, "killfeed_vectoriel": false, "killfeed_captures": true, "effets_ia": true, "effets_max": 2, "histoires": true, "faceit": true, "pseudo_killfeed": "", "killfeed_persistant": true, "faux_chat": false, "clips_action": true, "clips_manche": true, "compilations": true, "moments_forts_son": true, "max_moments_son": 8, "sous_titres": true, "langue": "fr", "modele_whisper": "auto", "position_sous_titres": 0.045, "taille_sous_titres": 96, "compteur_kills": false, "compteur_discret": false, "pop_intro": true, "son_intro": false, "sous_titres_ia": true, "sons_valides": [], "son_lufs": -14.0, "position_compteur": 0.68, "killfeed_incruste": true, "largeur_killfeed": 0.42, "titre_en_haut": false, "duree_titre": 3.0, "taille_titre": 54, "marge_titre": 170, "marge_hud_jeu": 120, "sans_echauffement": true, "largeur_faceit": 280, "position_faceit": "cam", "hauteur_ligne_kill": 54, "largeur_max_kill": 430, "faceit_seul": true, "gros_rounds": true, "gros_round_kills": 4, "style_round": "classique", "un_clip_par_game": true, "bruitages_auto": true, "duree_max_game": 80, "zoom_parole": true, "chat_reel": true, "chat_defile": false, "lectures_chat": true, "nom_streamer": "", "max_clips": 8, "score_min": 3.5, "juge_ia": true, "replay_dernier_kill": false, "facecam": "auto", "cadrage": "serre", "zoom_cam_reaction": false, "style_titre": "carte", "coupes_dynamiques": true, "reconnaissance_moves": true, "max_buts_video": 40, "confiance_move": 85, "hauteur_cam_zoom": 0.55, "zoom_kill": false, "clip_seul_si_mort_min_kills": 4, "hauteur_cam_large": 0.4, "anecdotes": true, "max_anecdotes": 2, "hauteur_cam": 0.36, "zoom_jeu": 1.0, "police": "Segoe UI Black", "police_sous_titres": "Poppins Black", "couleur_mot": "", "faceit_x": null, "faceit_y": null, "kill_x": null, "kill_y": null, "couleur_texte": "&H00FFFFFF", "couleur_kill": "&H0000D7FF", "publication_auto": false, "publier_sur": [], "titre_modele": "{titre} sur {jeu} #shorts #{tag}"}, "jeux": {"valorant": "Valorant", "cs2": "Counter-Strike 2", "lol": "League of Legends (bêta)", "rocketleague": "Rocket League (bêta)", "fun": "Clip fun", "autre": "Autre jeu / IRL (moments forts au son)"}, "local": true, "options_ok": true, "connexions": {"youtube": false, "tiktok": false, "youtube_cles": false, "tiktok_cles": false, "facebook": false, "instagram": false, "ia": false, "mot_de_passe": false, "faceit": false, "ia_cles": [], "ia_fournisseur": "gemini", "tiktok_mode": "brouillon"}};window.CC_FUN={"bases": [{"id": "bulles", "da": {"base": "bulles", "couleur": "#FF8A5C", "couleur2": "#8FC7FF", "fond": "flou", "fond_couleur": "#161C20", "carte": "bulle", "carte_fond": "#161C20", "carte_texte": "#FFFFFF", "carte_taille": 74, "arrondi": 52, "angle": 0, "carte_opacite": 1.0, "carte_bord": 0, "carte_bord_couleur": "#FFFFFF", "titre_fond": "#161C20", "titre_texte": "#FFFFFF", "titre_taille": 56, "police": "Bahnschrift", "police_titre": "Bahnschrift", "police_sous_titres": "Bahnschrift", "sous_titres_taille": 124, "sous_titres_couleur": "#FFFFFF", "sous_titres_contour": 9, "sous_titres_contour_couleur": "#0C1215", "sous_titres_majuscules": true, "sous_titres_fond": "", "cam_marge": 0, "cam_arrondi": 84, "cam_bord": 0, "cam_bord_couleur": "#FFFFFF", "entree": "ressort", "rebond": 0.5, "son_commentaires": 1.0, "son_chute": true, "nom": "Originale", "resume": "Celle du clip du sel : bulles sombres et rondes, jeu flouté derrière."}}, {"id": "claire", "da": {"base": "claire", "couleur": "#D9480F", "couleur2": "#1C6DD0", "fond": "flou", "fond_couleur": "#EDF0F2", "carte": "bulle", "carte_fond": "#FFFFFF", "carte_texte": "#14181B", "carte_taille": 74, "arrondi": 52, "angle": 0, "carte_opacite": 1.0, "carte_bord": 0, "carte_bord_couleur": "#FFFFFF", "titre_fond": "#FFFFFF", "titre_texte": "#14181B", "titre_taille": 56, "police": "Bahnschrift", "police_titre": "Bahnschrift", "police_sous_titres": "Bahnschrift", "sous_titres_taille": 124, "sous_titres_couleur": "#FFFFFF", "sous_titres_contour": 9, "sous_titres_contour_couleur": "#0C1215", "sous_titres_majuscules": true, "sous_titres_fond": "", "cam_marge": 0, "cam_arrondi": 84, "cam_bord": 0, "cam_bord_couleur": "#FFFFFF", "entree": "ressort", "rebond": 0.5, "son_commentaires": 1.0, "son_chute": true, "nom": "Claire", "resume": "Le même montage en clair : bulles blanches, décor lumineux."}}, {"id": "verre", "da": {"base": "verre", "couleur": "#FF8A5C", "couleur2": "#8FC7FF", "fond": "flou", "fond_couleur": "#2A3940", "carte": "bulle", "carte_fond": "#161C20", "carte_texte": "#FFFFFF", "carte_taille": 74, "arrondi": 64, "angle": 0, "carte_opacite": 0.34, "carte_bord": 3, "carte_bord_couleur": "#DCE6EA", "titre_fond": "#161C20", "titre_texte": "#FFFFFF", "titre_taille": 56, "police": "Bahnschrift", "police_titre": "Bahnschrift", "police_sous_titres": "Bahnschrift", "sous_titres_taille": 124, "sous_titres_couleur": "#FFFFFF", "sous_titres_contour": 9, "sous_titres_contour_couleur": "#0C1215", "sous_titres_majuscules": true, "sous_titres_fond": "", "cam_marge": 0, "cam_arrondi": 110, "cam_bord": 0, "cam_bord_couleur": "#FFFFFF", "entree": "ressort", "rebond": 0.5, "son_commentaires": 1.0, "son_chute": true, "nom": "Verre", "resume": "Bulles transparentes à fin liseré, on voit le jeu flouté à travers."}}, {"id": "contour", "da": {"base": "contour", "couleur": "#F2B33D", "couleur2": "#8FC7FF", "fond": "flou", "fond_couleur": "#161C20", "carte": "bulle", "carte_fond": "#161C20", "carte_texte": "#FFFFFF", "carte_taille": 74, "arrondi": 40, "angle": 0, "carte_opacite": 1.0, "carte_bord": 7, "carte_bord_couleur": "#F2B33D", "titre_fond": "#161C20", "titre_texte": "#FFFFFF", "titre_taille": 56, "police": "Bahnschrift", "police_titre": "Bahnschrift", "police_sous_titres": "Bahnschrift", "sous_titres_taille": 124, "sous_titres_couleur": "#FFFFFF", "sous_titres_contour": 9, "sous_titres_contour_couleur": "#0C1215", "sous_titres_majuscules": true, "sous_titres_fond": "", "cam_marge": 0, "cam_arrondi": 70, "cam_bord": 10, "cam_bord_couleur": "#F2B33D", "entree": "ressort", "rebond": 0.5, "son_commentaires": 1.0, "son_chute": true, "nom": "Contour", "resume": "Bulles et cam entourées d'un trait à la couleur du streamer."}}, {"id": "pleine", "da": {"base": "pleine", "couleur": "#FFFFFF", "couleur2": "#FFE3B0", "fond": "degrade", "fond_couleur": "#123B3A", "carte": "bulle", "carte_fond": "#1B7F79", "carte_texte": "#FFFFFF", "carte_taille": 74, "arrondi": 52, "angle": 0, "carte_opacite": 1.0, "carte_bord": 0, "carte_bord_couleur": "#FFFFFF", "titre_fond": "#1B7F79", "titre_texte": "#FFFFFF", "titre_taille": 56, "police": "Bahnschrift", "police_titre": "Bahnschrift", "police_sous_titres": "Bahnschrift", "sous_titres_taille": 124, "sous_titres_couleur": "#FFFFFF", "sous_titres_contour": 9, "sous_titres_contour_couleur": "#0A2423", "sous_titres_majuscules": true, "sous_titres_fond": "", "cam_marge": 0, "cam_arrondi": 84, "cam_bord": 0, "cam_bord_couleur": "#FFFFFF", "entree": "ressort", "rebond": 0.5, "son_commentaires": 1.0, "son_chute": true, "nom": "Pleine couleur", "resume": "Bulles pleines à la couleur du streamer, décor uni assorti."}}, {"id": "ronde", "da": {"base": "ronde", "couleur": "#FF8A5C", "couleur2": "#8FC7FF", "fond": "flou", "fond_couleur": "#161C20", "carte": "bulle", "carte_fond": "#161C20", "carte_texte": "#FFFFFF", "carte_taille": 70, "arrondi": 80, "angle": 0, "carte_opacite": 1.0, "carte_bord": 0, "carte_bord_couleur": "#FFFFFF", "titre_fond": "#161C20", "titre_texte": "#FFFFFF", "titre_taille": 56, "police": "Lilita One", "police_titre": "Lilita One", "police_sous_titres": "Lilita One", "sous_titres_taille": 112, "sous_titres_couleur": "#FFFFFF", "sous_titres_contour": 11, "sous_titres_contour_couleur": "#0C1215", "sous_titres_majuscules": true, "sous_titres_fond": "", "cam_marge": 0, "cam_arrondi": 130, "cam_bord": 0, "cam_bord_couleur": "#FFFFFF", "entree": "ressort", "rebond": 0.8, "son_commentaires": 1.0, "son_chute": true, "nom": "Ronde", "resume": "Écriture épaisse et ronde, bulles très arrondies, plus joueur."}}], "miennes": [], "polices": ["Alfa Slab One", "Anton", "Archivo Black", "Bangers", "Bebas Neue", "Black Ops One", "Bowlby One", "Bungee", "Changa One", "Chewy", "Creepster", "Dela Gothic One", "Faster One", "Lilita One", "Lobster", "Luckiest Guy", "Monoton", "Pacifico", "Passion One", "Permanent Marker", "Poppins", "Press Start2P", "Righteous", "Rubik Mono One", "Russo One", "Shrikhand", "Sigmar One", "Special Elite", "Staatliches", "Titan One", "Ultra", "VT323", "Bahnschrift", "Segoe UI Semibold", "Segoe UI Black", "Georgia", "Comic Sans MS", "Courier New"], "fonds": ["flou", "uni", "degrade", "papier", "points"], "cartes": ["bulle", "papier", "sms", "trait", "fenetre", "bd"], "entrees": ["ressort", "glisse", "tampon", "coupe"]}</script>
+<script src="static/site_web.js?v=1.1.0"></script>
+<script src="static/icones.js?v=20261223j"></script>
+<script src="static/studio.js?v=20261223y"></script>
 <script>
-document.getElementById('theme').onclick=()=>{const r=document.documentElement,n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('cc_theme',n)}catch(e){}};
-// le site n'envoie rien : il ouvre l'app installée sur le PC (clutchcut://), qui fait tout le travail
-const $=i=>document.getElementById(i),VOD=/^https:\/\/(www\.|m\.)?(twitch\.tv|youtube\.com|youtu\.be)\/[\w\-.\/?=&%]{1,300}$/;
-const windows=/Windows/.test(navigator.userAgent);let attente=0;
-try{$('vod').value=localStorage.getItem('cc_vod')||''}catch(e){}
-function dire(t){$('vod-err').textContent=t;$('vod-err').hidden=!t}
-function ouvrir(){
- let v=$('vod').value.trim();if(v&&!/^https?:/.test(v))v='https://'+v;v=v.replace(/^http:/,'https:');
- if(v&&!VOD.test(v)){dire('Ce lien ne vient pas de Twitch ou de YouTube. Copie l\'adresse de la VOD, puis colle-la ici.');$('vod').focus();return}
- dire('');try{localStorage.setItem('cc_vod',v)}catch(e){}
- if(!windows){dire('Clutchcut fait les clips sur un PC Windows. Ouvre cette page sur ton PC.');return}
- $('ouvre').hidden=$('ouvre-1').hidden=false;$('ouvre-2').hidden=true;$('ouvre').scrollIntoView({block:'nearest'});
- let f=$('lanceur');if(!f){f=document.createElement('iframe');f.id='lanceur';f.hidden=true;document.body.append(f)}
- f.src='clutchcut://ouvrir'+(v?'?vod='+encodeURIComponent(v):'');
- clearTimeout(attente);attente=setTimeout(()=>{$('ouvre-2').hidden=false},7000);
-}
-$('champ').onsubmit=e=>{e.preventDefault();if(!$('vod').value.trim()){dire('Colle d\'abord le lien de ta VOD.');$('vod').focus();return}ouvrir()};
-document.querySelectorAll('[data-ouvrir]').forEach(b=>b.onclick=ouvrir);
-$('fin').onclick=e=>{e.preventDefault();$('champ').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('vod').focus({preventScroll:true})};
-const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const vu=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&!calme?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.25});
-document.querySelectorAll('video').forEach(v=>{vu.observe(v);v.onclick=()=>v.paused?v.play():v.pause()});
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let E={},prop=null,MAN=null,CAT=null;
+const api=(u,o={})=>fetch(u,{headers:{'Content-Type':'application/json'},...o}).then(async r=>{const j=await r.json().catch(()=>({}));if(r.status===426)window.majLire?.();if(!r.ok)throw new Error(j.detail||r.status);return j});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function curseurNav(){const b=$('nav button.on'),c=$('.curseur-nav');if(b&&c){c.style.left=b.offsetLeft+'px';c.style.width=b.offsetWidth+'px'}}
+addEventListener('resize',curseurNav);document.fonts&&document.fonts.ready.then(curseurNav);
+const ORDRE_P=['accueil','clips','histo','stats','auto','guide','refs','actus','ia','reglages'];let PAGE='accueil';
+function page(p){const sens=ORDRE_P.indexOf(p)>=ORDRE_P.indexOf(PAGE)?'vers-d':'vers-g';PAGE=p;$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.p==p));curseurNav();ORDRE_P.forEach(x=>{const e=$('#p-'+x);e.classList.toggle('cache',x!=p);e.classList.remove('vers-d','vers-g','entre');if(x==p){void e.offsetWidth;e.classList.add(sens)}});if(p=='refs')refs();if(p=='actus')actusAff();if(p=='histo')histoAff();if(p=='stats')statsAff();const pg=$('#p-'+p);if(pg)pg.scrollTop=0}
+
+// thème clair / sombre
+$('#theme')&&($('#theme').onclick=()=>{const r=document.documentElement,n=r.dataset.theme=='dark'?'light':'dark';r.classList.add('maj');r.dataset.theme=n;try{localStorage.setItem('cc_theme',n)}catch(e){}setTimeout(()=>r.classList.remove('maj'),500);$('meta[name=theme-color]').content=n=='dark'?'#0a0b10':'#eee3d1'});
+// historique des publications
+const ICO_HIST='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+async function histoAff(){const el=$('#histo');let l;try{l=await api('/api/publications')}catch(e){l=null}
+ if(l===null){el.innerHTML='<div class=vide-pub><b>Historique pas encore disponible</b><span>Il apparaît après le prochain redémarrage de l\'app.</span></div>';return}
+ if(!l.length){el.innerHTML='<div class=vide-pub>'+ICO_HIST+'<b>Rien de publié pour l\'instant</b><span>Quand tu publies un clip sur YouTube, TikTok, Instagram ou Facebook, il apparaît ici avec sa date et son heure.</span><ul class=vp-res>'+['youtube','tiktok','instagram','facebook'].map(k=>'<li>'+ico(k)+'<em>0</em><span>publié sur '+ICO[k].t+'</span></li>').join('')+'</ul></div>';return}
+ let jour='',n=0;el.innerHTML=l.map(p=>{const d=new Date(p.ts*1000),j=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});let t='';if(j!=jour){jour=j;t=`<h3>${j}</h3>`}
+  const src=p.dossier&&p.fichier?`/api/vignette?f=${encodeURIComponent(p.dossier+'/'+p.fichier)}`:'';
+  return t+`<div class=pub-l style="--i:${Math.min(n++,14)}">${src?`<img class=mini src="${src}" alt="" loading=lazy>`:'<span class=mini></span>'}<div style="min-width:0"><b title="${esc(p.titre||'')}">${esc(p.titre||'Clip')}</b><div class=meta>${ICO[p.reseau]?ico(p.reseau):''}<span>${esc(ICO[p.reseau]?.t||p.reseau)}</span><span class=heure>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span>${p.lien?`<a class=voir href="${esc(p.lien)}" target=_blank rel=noopener>Voir la publication</a>`:''}</div></div><span class="statut ${p.ok?'':'ko'}">${p.ok?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Publié':'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Échec'}</span></div>`}).join('')}
+// suivi en direct d'un traitement : étapes, avancement, temps écoulé
+let DIRECT=null;
+const PIPE=[['Téléchargement',/Téléchargement/],['Facecam',/facecam/i],['Détection des kills',/kills|buts/i],['Détection des morts',/morts/i],['Analyse du son',/son/i],['Chat Twitch',/chat/i],['Écoute du streamer',/Écoute/],['L\'IA choisit les moments',/IA (choisit|regarde)/],['Anecdotes',/anecdotes/i],['Montage des clips',/Montage|Compilation|Histoire|Recollage|killfeed|FACEIT|sous-titres/i],['Terminé',/Terminé/]];
+const hms=s=>{s=Math.max(0,Math.round(s));const m=Math.floor(s/60);return s>=3600?`${Math.floor(s/3600)} h ${String(m%60).padStart(2,'0')}`:`${m}:${String(s%60).padStart(2,'0')}`};
+const CHK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+window.direct=id=>{DIRECT=id;MAN=null;jobs();directAff()};
+function directAff(){const j=(E.jobs||[]).find(x=>x.id==DIRECT);if(!j||MAN)return;const now=Date.now()/1000,jn=j.journal||[];const el=$('#vclips');
+ $('#vtitre').textContent='Traitement en direct';$('#vinfo').textContent=j.nom||j.source||'';
+ const fait=jn.slice(0,-1),cour=jn[jn.length-1];const idx=cour?PIPE.findIndex(x=>x[1].test(cour.etape)):-1;
+ const futur=PIPE.filter((x,i)=>i>idx&&idx>=0&&x[0]!='Terminé'&&!jn.some(z=>x[1].test(z.cle||z.etape)));
+ const li=[...fait.map((z,i)=>`<li class=fait><span class=rond>${CHK}</span><span>${esc(z.etape.replace(/\s*\d+\/\d+/,''))}</span><span class=duree>${hms(jn[i+1].t-z.t)}</span></li>`),
+  cour?`<li class=cour><span class=rond><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg></span><span>${esc(cour.etape)}${cour.p!=null?`<div class=barre-p><i style="width:${Math.round(cour.p*100)}%"></i></div>`:''}</span><span class=duree>${hms(now-cour.t)}</span></li>`:'',
+  ...futur.map(x=>`<li class=attend><span class=rond></span><span>${x[0]}</span><span></span></li>`)].join('');
+ const debut=j.debut_ts||(jn[0]&&jn[0].t)||now,fin=!enCours(j);
+ el.innerHTML=`<div class=direct><div class=tete><div style="min-width:0;flex:1"><span class=pastille-live>${fin?'Terminé':'<i></i>En direct'}</span><p class=grand>${esc(j.etape||'En file d\'attente')}</p>${j.progres!=null?`<div class=grosse-barre><i style="width:${Math.round(j.progres*100)}%"></i></div>`:''}</div><div class=chrono>temps écoulé<b>${hms(now-debut)}</b></div></div>${jn.length?`<ol class=etapes-l>${li}</ol>`:'<p class=doux>Le détail des étapes apparaît dès que le serveur est relancé avec la nouvelle version.</p>'}</div>`}
+$$('nav button').forEach(b=>b.onclick=()=>page(b.dataset.p));$('#etatia').onclick=()=>{fourSel=E.connexions?.ia_fournisseur||'gemini';page('ia');iaAff&&iaAff()};
+// glisser-déposer : toutes les zones .depose acceptent un fichier lâché dessus
+$$('.depose').forEach(z=>{const i=z.querySelector('input[type=file]');z.ondragover=e=>{e.preventDefault();z.classList.add('survol')};z.ondragleave=()=>z.classList.remove('survol');
+ z.ondrop=e=>{e.preventDefault();z.classList.remove('survol');if(!e.dataTransfer.files.length)return;i.files=e.dataTransfer.files;i.onchange()}});
+
+// ---------- réglages : interrupteurs, curseurs, choix — enregistrés tout de suite ----------
+// [clé, libellé, type (b interrupteur / n curseur / t texte / c choix), onglet, extra (n: [min,max,pas] / c: [[valeur,libellé]...]), aide]
+const REG=[
+['clips_action','Un clip par action','b','Clips',0,'un kill ou une série'],['clips_manche','Un clip par manche','b','Clips'],['compilations','Compilation par partie','b','Clips'],
+['max_clips','Clips max par VOD','n','Clips',[1,40,1]],['score_min','Exigence','n','Clips',[0,10,.5],'3.5 = normal, plus haut = moins de clips'],
+['avant_kill','Secondes avant le 1er kill','n','Clips',[0,15,1]],['apres_kill','Secondes après le dernier kill','n','Clips',[0,10,1]],
+['ecart_action','Kills groupés si écart de moins de','n','Clips',[1,30,1],'secondes'],['ecart_manche','Manche : écart max','n','Clips',[10,180,5],'secondes'],
+['ecart_partie','Nouvelle partie après','n','Clips',[60,900,30],'secondes sans kill'],['duree_min','Durée mini','n','Clips',[3,30,1],'secondes'],['duree_max','Durée maxi','n','Clips',[15,180,5],'secondes'],
+['duree_clip_min','Clip court → mis en compilation sous','n','Clips',[0,30,1],'secondes, 0 = jamais'],['clip_seul_si_mort_min_kills','S\'il meurt : clip seul à partir de','n','Clips',[1,5,1],'kills, sinon compilation'],
+['sans_echauffement','Ignorer l\'échauffement et le round couteau','b','Clips'],['moments_forts_son','Moments forts au son','b','Clips',0,'rage, cris'],['max_moments_son','Moments au son max','n','Clips',[0,20,1]],
+['juge_ia','L\'IA choisit les moments drôles','b','IA'],['anecdotes','Anecdotes et explications','b','IA',0,'il raconte une histoire, montre son stuff'],['max_anecdotes','Anecdotes max par VOD','n','IA',[0,10,1]],
+['reconnaissance_moves','Rocket League : beaux buts repérés par l\'IA','b','IA',0,'bêta'],['max_buts_video','Rocket League : buts regardés par VOD','n','IA',[0,30,1]],
+['cadrage','Cadrage du jeu','c','Image',[['serre','Serré sur le viseur'],['large','Large + fond flou']]],['hauteur_cam','Hauteur de la cam','n','Image',[.2,.5,.01]],['hauteur_cam_large','Hauteur de la cam (cadrage large)','n','Image',[.2,.5,.01]],
+['coupes_dynamiques','Couper les temps morts','b','Image'],['tag_twitch','Logo Twitch + pseudo','b','Image'],['position_tag','Position du pseudo','n','Image',[0,1,.05],'0 haut, 1 bas'],
+['killfeed_incruste','Killfeed incrusté sous la cam','b','Effets'],['largeur_killfeed','Largeur du killfeed','n','Effets',[.3,1,.05]],['killfeed_vectoriel','Killfeed redessiné','b','Effets',0,'pseudo + arme + victime'],
+['pseudo_killfeed','Pseudo dans le killfeed','t','Effets',0,'vide = nom du streamer'],['killfeed_persistant','Killfeed gardé jusqu\'à la fin','b','Effets'],['gros_rounds','Un clip = un gros round','b','Clips'],['faceit_seul','CS2 : seulement les games FACEIT','b','Clips'],['gros_round_kills','Kills minimum dans le round','n','Clips',[2,5,1],'4 = quadra et ace ; 3 si la VOD n\'en a pas'],['style_round','Style des gros rounds','c','Clips',[['classique','Classique'],['jl','Titre fixe, façon jL']],'jL : titre sous la cam tout le clip, sous-titres en phrases, coupes serrées'],['un_clip_par_game','Sinon : un montage par game','b','Clips'],['bruitages_auto','Bruitages automatiques','b','Effets'],['largeur_faceit','Rang FACEIT : largeur','n','Effets',[200,500,10],'pixels'],['position_faceit','Rang FACEIT : place','c','Effets',[['cam','En bas à gauche de la cam'],['gauche','En haut à gauche du jeu'],['centre','En haut au milieu']]],['hauteur_ligne_kill','Lignes de kill : hauteur','n','Effets',[40,110,4],'pixels'],['marge_hud_jeu','FACEIT et kills : écart sous le haut du jeu','n','Effets',[0,300,10],'pixels'],
+['compteur_kills','Compteur DOUBLE KILL…','b','Effets'],['position_compteur','Position du compteur','n','Effets',[0,1,.05],'0 haut, 1 bas'],['replay_dernier_kill','Ralenti du dernier kill','b','Effets'],
+['bruitage_debut','Petit whoosh au début','b','Effets'],['bruitages_situation','Réactions selon la situation (sons et mèmes)','b','Effets',0,'rage, clutch perdu, surprise…'],['photos_joueurs','Image du joueur, de l\'équipe ou de la map citée','b','Effets'],['flicks_prioritaires','Garder les gros flicks en priorité (CS2)','b','Effets'],['volume_bruitage','Volume des bruitages','n','Effets',[0,1,.05]],
+['sous_titres','Sous-titres auto','b','Textes'],['style_sous_titres','Style','c','Textes',[['pop','Pop, 1-2 mots'],['karaoke','Karaoké, 3 mots'],['phrase','Phrases en majuscules']]],
+['position_sous_titres','Position','n','Textes',[0,1,.05],'0 sous la cam, 1 en bas'],['taille_sous_titres','Taille','n','Textes',[50,150,2]],
+['police','Police','c','Textes',[['Segoe UI Black','Segoe Black'],['Anton','Anton'],['Poppins Black','Poppins']]],['langue','Langue','c','Textes',[['fr','Français'],['en','Anglais']]],
+['modele_whisper','Précision des sous-titres','c','Textes',[['auto','Auto'],['small','Rapide'],['medium','Moyenne'],['large-v3-turbo','Max']]],
+['chat_reel','Vrai chat Twitch','b','Textes',0,'seulement les vrais messages'],['lectures_chat','Repérer quand il lit le chat','b','Textes'],['chat_defile','Messages qui défilent','b','Textes'],
+['publication_auto','Publier chaque clip automatiquement','b','Publication']];
+const ONGLETS=['Clips','IA','Image','Effets','Textes','Publication'];let ongl='Clips';
+const ESS=new Set(['max_clips','score_min','compilations','clips_action','juge_ia','anecdotes','cadrage','coupes_dynamiques','tag_twitch','killfeed_incruste','compteur_kills','bruitages_situation','photos_joueurs','flicks_prioritaires','sous_titres','style_sous_titres','taille_sous_titres','chat_reel','publication_auto','langue']);
+let AVANCE=localStorage.getItem('cc_avance')=='1';
+let _tt;function toast(m,ko){const t=$('#toast');t.querySelector('span').textContent=m;t.querySelector('i').textContent=ko?'!':'✓';t.classList.toggle('ko',!!ko);t.classList.remove('vu');void t.offsetWidth;t.classList.add('vu');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('vu'),2200)}
+const sauve=async o=>{try{E.config=await api('/api/config',{method:'POST',body:JSON.stringify(o)});toast('Réglage enregistré')}catch(e){toast(e.message,1)}};
+const fmt=(v,p)=>p<1?Number(v).toFixed(p<.1?2:p<1?(String(p).split('.')[1]||'').length:0):v;
+function regs(){const c=E.config;
+ const ligne=([k,l,t,g,x,a])=>{let w;
+  if(t=='b')w=`<button type=button class="bascule ${c[k]?'on':''}" data-b="${k}" aria-pressed="${!!c[k]}"><i></i></button>`;
+  else if(t=='n')w=`<div class=curseur><input type=range data-n="${k}" min=${x[0]} max=${x[1]} step=${x[2]} value="${c[k]??x[0]}"><output>${fmt(c[k]??x[0],x[2])}</output></div>`;
+  else if(t=='c')w=`<div class=chips data-c="${k}">${x.map(([v,n])=>`<button type=button data-v="${esc(v)}" class="${c[k]==v?'on':''}">${esc(n)}</button>`).join('')}</div>`;
+  else w=`<input type=text data-t="${k}" value="${esc(c[k]??'')}">`;
+  return `<div class="rg ${ESS.has(k)?'':'adv'}" data-g="${g}"><span>${esc(l)}${a?`<small>${esc(a)}</small>`:''}</span>${w}</div>`};
+ const res=['youtube','tiktok'],pub=c.publier_sur||[];
+ $('#onglets').innerHTML=ONGLETS.map(g=>`<button type=button data-o="${g}">${g}</button>`).join('')+`<button type=button class="sec avance" id=avbtn>${AVANCE?'Masquer les réglages avancés':'Réglages avancés'}</button>`;
+ $('#reg').classList.toggle('simple',!AVANCE);
+ $('#reg').innerHTML=REG.map(ligne).join('')
+  +`<div class=rg data-g="Image"><span>Facecam<small>auto = détectée seule</small></span><div class=chips data-fc><button type=button data-v=auto class="${c.facecam=='auto'?'on':''}">Auto</button><button type=button data-v=aucune class="${c.facecam=='aucune'?'on':''}">Aucune</button>${Array.isArray(c.facecam)?'<button type=button class=on>Placée à la main</button>':''}</div></div>`
+  +`<div class=rg data-g="Publication"><span>Publier sur</span><div class=chips data-pub>${res.map(r=>`<button type=button data-v=${r} class="${pub.includes(r)?'on':''}">${r=='youtube'?'YouTube Shorts':'TikTok'}</button>`).join('')}</div></div>`;
+ const voir=()=>{$$('#reg [data-g]').forEach(e=>e.classList.toggle('cache',e.dataset.g!=ongl));$$('#onglets button').forEach(b=>b.classList.toggle('on',b.dataset.o==ongl))};
+ $$('#onglets button[data-o]').forEach(b=>b.onclick=()=>{ongl=b.dataset.o;voir()});voir();
+ $('#avbtn').onclick=()=>{AVANCE=!AVANCE;localStorage.setItem('cc_avance',AVANCE?'1':'0');regs()};
+ $$('#reg [data-b]').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);sauve({[b.dataset.b]:on})});
+ $$('#reg [data-n]').forEach(r=>{const o=r.nextElementSibling;r.oninput=()=>o.textContent=fmt(r.value,+r.step);r.onchange=()=>sauve({[r.dataset.n]:parseFloat(r.value)})});
+ $$('#reg [data-c] button').forEach(b=>b.onclick=()=>{const p=b.parentNode;p.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));sauve({[p.dataset.c]:b.dataset.v})});
+ $$('#reg [data-t]').forEach(i=>i.onchange=()=>sauve({[i.dataset.t]:i.value.trim()}));
+ $$('#reg [data-fc] button[data-v]').forEach(b=>b.onclick=()=>{sauve({facecam:b.dataset.v}).then(regs)});
+ $$('#reg [data-pub] button').forEach(b=>b.onclick=()=>{b.classList.toggle('on');sauve({publier_sur:$$('#reg [data-pub] button.on').map(x=>x.dataset.v)})})}
+
+// ---------- connexions : IA + réseaux, avec tutos pas à pas ----------
+const FOUR={gemini:{n:'Google Gemini',s:'Gratuit, conseillé',u:'https://aistudio.google.com/apikey',e:['Ouvre Google AI Studio avec ton compte Google.','Clique « Create API key » (ou « Créer une clé API »), choisis un projet ou laisse-le en créer un.','Copie la clé qui commence par <code>AIza</code> et colle-la ci-dessous.'],note:'Gratuit avec une limite par jour : largement assez pour quelques VOD.'},
+ openai:{n:'OpenAI',s:'Payant, à l\'usage',u:'https://platform.openai.com/api-keys',e:['Connecte-toi sur platform.openai.com (ce n\'est pas le même compte que ChatGPT Plus).','Dans « Billing », ajoute un peu de crédit (5 $ suffisent pour longtemps).','Clique « Create new secret key », donne-lui un nom.','Copie la clé qui commence par <code>sk-</code> : elle ne s\'affiche qu\'une fois.'],note:'Sans crédit sur le compte, la clé est refusée.'},
+ anthropic:{n:'Anthropic Claude',s:'Payant, à l\'usage',u:'https://console.anthropic.com/settings/keys',e:['Crée un compte sur console.anthropic.com.','Dans « Billing », achète un peu de crédit.','Dans « API Keys », clique « Create Key ».','Copie la clé qui commence par <code>sk-ant-</code>.'],note:'Sans crédit sur le compte, la clé est refusée.'}};
+let fourSel=null;
+function iaAff(){const c=E.connexions||{},cur=fourSel||c.ia_fournisseur||'gemini',f=FOUR[cur];
+ $('#fournisseurs').innerHTML=Object.entries(FOUR).map(([k,v])=>`<button type=button class="four ${k==cur?'on':''}" data-f=${k}><span class=tetef>${ico(k=='gemini'?'googlegemini':k)}<b>${v.n}</b></span><small>${v.s}</small>${(c.ia_cles||[]).includes(k)?`<span class=ok>${c.ia_fournisseur==k?'Utilisée en premier':'En relais'}</span>`:''}</button>`).join('');
+ $$('#fournisseurs .four').forEach(b=>b.onclick=()=>{fourSel=b.dataset.f;iaAff()});
+ $('#tutoia').innerHTML=`<ol>${f.e.map((x,i)=>`<li style="--i:${i}">${x}</li>`).join('')}</ol><a class=lien href="${f.u}" target=_blank rel=noopener><button type=button>Ouvrir la page des clés ${f.n}</button></a><p class=note>${f.note}</p>`;
+ document.querySelector('[data-s=ia_fournisseur]').value=cur;
+ const relais=(c.ia_cles||[]).filter(k=>k!=c.ia_fournisseur).map(k=>FOUR[k].n);
+ $('#iaetat').textContent=c.ia?`IA active : ${FOUR[c.ia_fournisseur]?.n||c.ia_fournisseur}.${relais.length?` Relais : ${relais.join(', ')}.`:''}`:'Aucune clé pour l\'instant : sans IA, les clips sont choisis seulement sur les kills.';
+ if(cur!=c.ia_fournisseur&&(c.ia_cles||[]).includes(cur)){const b=document.createElement('button');b.type='button';b.textContent=`Utiliser ${f.n} en premier`;
+  b.onclick=async()=>{await api('/api/secrets',{method:'POST',body:JSON.stringify({ia_fournisseur:cur})});fourSel=null;charger()};$('#iaetat').append(' ',b)}}
+$('#sauvia').onclick=async()=>{const f=document.querySelector('[data-s=ia_fournisseur]').value,k=$('#iacle').value.trim();if(!k)return $('#iacle').focus();
+ const c=E.connexions||{},corps={['ia_cle_'+f]:k};if(!c.ia||f==c.ia_fournisseur)corps.ia_fournisseur=f;else corps.ia_fournisseur=c.ia_fournisseur;
+ await api('/api/secrets',{method:'POST',body:JSON.stringify(corps)});$('#iacle').value='';fourSel=null;charger()};
+const RES={youtube:{n:'YouTube Shorts',u:'https://console.cloud.google.com/',e:['Ouvre Google Cloud Console et crée un projet (nom au choix).','« API et services » › « Bibliothèque » : active <b>YouTube Data API v3</b>.','« Écran de consentement OAuth » : type Externe, ton e-mail, et ajoute-toi dans « Utilisateurs test ».','« Identifiants » › « Créer des identifiants » › « ID client OAuth » › type <b>Application de bureau</b>.','Colle le Client ID et le Client secret ci-dessous, puis « Connecter YouTube » (sur ce PC).'],note:'Google limite à environ 6 vidéos par jour avec un projet gratuit.',ch:[['youtube_client_id','Client ID'],['youtube_client_secret','Client secret']]},
+ tiktok:{n:'TikTok',u:'https://developers.tiktok.com/',e:['Ouvre TikTok for Developers › « Manage apps » › crée une appli, plateforme Desktop.','Ajoute les produits <b>Login Kit</b> et <b>Content Posting API</b>.','Redirect URI : <code>http://127.0.0.1:8780/oauth/tiktok</code>','Dans « Sandbox », ajoute ton compte TikTok dans « Target users ».','Colle Client key et Client secret ci-dessous, puis « Connecter TikTok ».'],note:'Mode brouillon conseillé : le clip arrive dans tes notifs TikTok, tu ajoutes le son et tu publies. Le direct demande que TikTok valide l\'appli.',ch:[['tiktok_client_key','Client key'],['tiktok_client_secret','Client secret']]},
+ distance:{n:'Accès à distance',e:['Choisis un mot de passe ci-dessous.','Lance <code>partager_sur_internet.bat</code> pour ouvrir l\'app depuis ton téléphone.'],note:'Sans mot de passe, l\'app n\'est accessible que depuis ce PC.',ch:[['mot_de_passe','Mot de passe']]}};
+RES.facebook={n:'Facebook',u:'https://developers.facebook.com/tools/explorer/',e:['Sur developers.facebook.com, crée une app de type « Entreprise ».','Ouvre l\'Explorateur de l\'API Graph, choisis ton app et ajoute les permissions <b>pages_show_list</b>, <b>pages_manage_posts</b> et <b>publish_video</b>.','Génère un <b>jeton d\'accès de Page</b> pour ta Page (jeton longue durée conseillé).','L\'id de la Page se trouve dans Page › À propos › Transparence de la Page.','Colle l\'id et le jeton ci-dessous.'],note:'Les clips partent en Reels sur ta Page. Un jeton court expire en quelques heures : prends un jeton longue durée.',ch:[['facebook_page_id','Id de la Page'],['facebook_jeton','Jeton de Page']]};
+RES.instagram={n:'Instagram',u:'https://developers.facebook.com/tools/explorer/',e:['Ton compte Instagram doit être « Professionnel » et relié à une Page Facebook.','Dans la même app Meta, ajoute les permissions <b>instagram_basic</b> et <b>instagram_content_publish</b>.','Dans l\'Explorateur, lance <code>me/accounts?fields=instagram_business_account</code> : l\'id du compte Instagram s\'affiche.','Génère un jeton longue durée et colle les deux ci-dessous.'],note:'Les clips partent en Reels. Vidéo de 3 s à 90 s, format vertical.',ch:[['instagram_id','Id du compte Instagram'],['instagram_jeton','Jeton']]};
+RES.faceit={n:'FACEIT',u:'https://developers.faceit.com/',e:['Ouvre <b>FACEIT Developers</b> et connecte-toi avec ton compte FACEIT.','Dans « App Studio », crée une application (nom au choix).','Ouvre l\'application › « API Keys » › crée une clé de type <b>Server side</b>.','Colle le lien de ton profil FACEIT et la clé ci-dessous.'],note:'Pour chaque VOD, l\'app retrouve tes games, si tu les as gagnées, et les pros ou anciens pros en face, avec leurs Majors. La clé reste sur ce PC.',ch:[['faceit_lien','Lien de ton profil FACEIT'],['faceit_cle','Clé FACEIT']]};
+let resSel='youtube';
+function resAff(){const c=E.connexions||{},r=RES[resSel],ok={youtube:c.youtube,tiktok:c.tiktok,distance:c.mot_de_passe,facebook:c.facebook,instagram:c.instagram,faceit:c.faceit};
+ $('#reseaux').innerHTML=Object.entries(RES).map(([k,v])=>`<button type=button class="four ${k==resSel?'on':''}" data-r=${k}><span class=tetef>${k=='distance'?'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>':ico(k)}<b>${v.n}</b></span><small>${ok[k]?'':'Pas encore relié'}</small>${ok[k]?'<span class=ok>Relié</span>':''}</button>`).join('');
+ $$('#reseaux .four').forEach(b=>b.onclick=()=>{resSel=b.dataset.r;resAff()});
+ $('#tutores').innerHTML=`<ol>${r.e.map((x,i)=>`<li style="--i:${i}">${x}</li>`).join('')}</ol>${r.u?`<a class=lien href="${r.u}" target=_blank rel=noopener><button type=button class=sec>Ouvrir ${r.u.replace(/https:\/\/|\/$/g,'')}</button></a>`:''}<p class=note>${r.note}</p>`;
+ $('#champsres').innerHTML=`<div class=champs-res>${r.ch.map(([k,l])=>`<label>${l}<input type=${k=='faceit_lien'?'text':'password'} data-lie="${k}" placeholder="${(resSel=='youtube'?c.youtube_cles:resSel=='tiktok'?c.tiktok_cles:resSel=='distance'?c.mot_de_passe:c[resSel])?'déjà enregistré, colle pour remplacer':''}"></label>`).join('')}</div>
+  ${resSel=='tiktok'?`<div class=chips data-mode><button type=button data-v=brouillon class="${c.tiktok_mode!='direct'?'on':''}">Brouillon</button><button type=button data-v=direct class="${c.tiktok_mode=='direct'?'on':''}">Publication directe</button></div>`:''}
+  <div class=ligne-btn><button type=button id=enreg-res>Enregistrer</button>${['youtube','tiktok'].includes(resSel)?`<a href="/api/lier/${resSel}" target=_blank><button type=button class=sec>Connecter ${r.n}</button></a>`:''}</div>`;
+ $$('#champsres [data-mode] button').forEach(b=>b.onclick=()=>{$$('#champsres [data-mode] button').forEach(x=>x.classList.toggle('on',x==b));document.querySelector('[data-s=tiktok_mode]').value=b.dataset.v});
+ $('#enreg-res').onclick=async()=>{const o={};$$('#champsres [data-lie]').forEach(i=>{if(i.value.trim())o[i.dataset.lie]=i.value.trim()});if(resSel=='tiktok')o.tiktok_mode=document.querySelector('[data-s=tiktok_mode]').value;
+  if(!Object.keys(o).length)return;try{await api('/api/secrets',{method:'POST',body:JSON.stringify(o)});if(resSel=='faceit'){const f=await api('/api/faceit');alert(`Compte relié : ${f.pseudo}${f.niveau?`, niveau ${f.niveau}`:''}${f.elo?`, ${f.elo} elo`:''}.`)}charger()}catch(e){alert(e.message)}}}
+const IDEES=['Mets 6 secondes avant chaque kill','Moins de clips mais meilleurs','Sous-titres plus gros','Pas de compilation','Coupe plus les temps morts','Plus de moments drôles'];
+$('#idees').innerHTML=IDEES.map(t=>`<button type=button>${t}</button>`).join('');$$('#idees button').forEach(b=>b.onclick=()=>{$('#demande').value=b.textContent;$('#demande').focus()});
+$('#demander').onclick=async()=>{$('#demander').disabled=true;try{prop=await api('/api/ia',{method:'POST',body:JSON.stringify({demande:$('#demande').value})});$('#pexp').textContent=prop.explication||'';$('#pjson').textContent=JSON.stringify({config:prop.config,jeux:prop.jeux},null,1);$('#prop').classList.remove('cache')}catch(e){alert(e.message)}$('#demander').disabled=false};
+$('#appliquer').onclick=async()=>{E.config=await api('/api/ia/appliquer',{method:'POST',body:JSON.stringify(prop)});regs();$('#prop').classList.add('cache')};
+$('#annuler').onclick=async()=>{E.config=await api('/api/ia/annuler',{method:'POST'});regs()};
+
+// ---------- projets ----------
+const jk=k=>JEU_ICO[k]?k:Object.keys(E.jeux||{}).find(x=>E.jeux[x]==k)||k,jc=k=>ICO[JEU_ICO[jk(k)]]?.c||'#9d96c2',jlogo=k=>JEU_ICO[jk(k)]?ico(JEU_ICO[jk(k)]):jk(k)==='fun'?'<svg viewBox="0 0 24 24"><path d="M12 3.5c5 0 9 3.4 9 7.7s-4 7.7-9 7.7c-1 0-2-.1-2.9-.4L4.500 20.500l1-3.700C4 15.400 3 13.400 3 11.200 3 6.900 7 3.500 12 3.500z"/><path d="M8.500 12.200c.8 1.500 2 2.300 3.500 2.300s2.700-.8 3.500-2.300M9 8.800h.01M15 8.800h.01"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><rect x="2" y="6" width="20" height="12" rx="6"/></svg>';
+const ATTENTE='<svg class=attente viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>',ALERTE='<svg viewBox="0 0 24 24" style="color:var(--rouge)"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></svg>';
+$('#source').addEventListener('input',()=>{const v=$('#source').value,k=/twitch\.tv/i.test(v)?'twitch':/youtu\.?be/i.test(v)?'youtube':/tiktok\.com/i.test(v)?'tiktok':'';$('#plateforme').innerHTML=k?ico(k):'';$('#champsource').classList.toggle('a-plateforme',!!k)});
+/* note sur 5 : calculée d'après le score et les kills, ou choisie au clic (enregistrée dans le projet) */
+function noteAuto(c){const k=(c.kills||[]).length,parK=k>=5?5:k>=4?4:k>=3?3:k>=1?2:1,s=+c.score||0;
+ if(c.type==='edit')return k>=8?4:k>=4?3:2;
+ const parS=s>=11?5:s>=8?4:s>=6?3:s>=4?2:1;return Math.max(parK,parS)}
+function etoiles(c,d){const n=c.note||noteAuto(c);return `<div class="etoiles" role="group" aria-label="Note : ${n} sur 5" title="${c.note?'Ta note':'Note de l\'app'} : clique pour la changer">${[1,2,3,4,5].map(i=>`<button type="button" class="${i<=n?'on':''}" aria-label="${i} sur 5" onclick="noter(this,'${d}','${c.fichier}',${i})">★</button>`).join('')}</div>`}
+async function noter(b,d,f,n){try{await api('/api/clip/note',{method:'POST',body:JSON.stringify({dossier:d,fichier:f,note:n})});const c=MAN&&MAN.clips.find(x=>x.fichier===f);if(c)c.note=n;
+ $$('button',b.parentNode).forEach((x,i)=>x.classList.toggle('on',i<n))}catch(e){alert(e.message)}}
+/* un jeu (ou « Automatique »), plus autant de types de clips qu'on veut : SEL = {jeu:'auto'|clé|'', fun, jeux} */
+let SEL=(()=>{try{const s=JSON.parse(localStorage.cc_sel);if(s&&typeof s.jeu==='string')return s}catch(e){}const v=localStorage.cc_jeu||'auto';return{jeu:v==='fun'?'':v,fun:v==='fun',jeux:false}})();
+let jeuAuto=SEL.jeu==='auto';
+function selPose(){if(!SEL.jeu&&!SEL.fun&&!SEL.jeux)SEL.jeu='auto';jeuAuto=SEL.jeu==='auto';localStorage.cc_sel=JSON.stringify(SEL);
+ if(!jeuAuto)$('#jeu').value=SEL.jeu||(SEL.fun?'fun':'autre');jeuxChips()}
+function jeuxChips(){const L='<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.500"/><path d="M15.500 15.500 21 21"/></svg>',Q='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.700 2.200c-.8.500-1.200 1-1.200 2M12 17v.1"/></svg>',
+  b=(k,on,ic,t,c='',st='')=>`<button type=button data-j=${k} aria-pressed="${on}" class="${on?'on':''} ${c}" ${st}>${ic}<span>${t}</span></button>`;
+ $('#jeuxchips').innerHTML=b('auto',SEL.jeu==='auto',L,'Automatique','autre','title="Le jeu est repéré tout seul"')+Object.entries(E.jeux).filter(([k])=>k!=='fun').map(([k,v])=>b(k,SEL.jeu===k,jlogo(k),esc(v),JEU_ICO[k]?'':'autre',`style="--jc:${jc(k)}"`)).join('')
+  +'<p class="jeux-plus">À ajouter si tu veux</p>'+b('fun',!!SEL.fun,jlogo('fun'),'Clips fun')+b('jeux',!!SEL.jeux,Q,'Mini-jeux');
+ $$('#jeuxchips button').forEach(x=>x.onclick=()=>{const k=x.dataset.j;if(k==='fun'||k==='jeux')SEL[k]=!SEL[k];else{SEL.jeu=SEL.jeu===k?'':k;if(SEL.jeu&&k!=='auto')sauve({jeu:k})}selPose();$(`#jeuxchips [data-j="${k}"]`).focus()})}
+$('#go').onclick=async()=>{if(!$('#source').value.trim())return $('#source').focus();try{await api('/api/lancer',{method:'POST',body:JSON.stringify({source:$('#source').value,jeu:$('#jeu').value,lien_chat:$('#lienchat').value,debut_chat:$('#debutchat').value})});$('#source').value='';charger()}catch(e){alert(e.message)}};
+$('#source').onkeydown=e=>{if(e.key=='Enter')$('#go').click()};
+$('#fichier').onchange=()=>{const f=$('#fichier').files[0];if(!f)return;const fd=new FormData();fd.append('f',f);const x=new XMLHttpRequest();x.open('POST','/api/envoyer?jeu='+$('#jeu').value);x.upload.onprogress=e=>$('#envoi').textContent='envoi '+Math.round(e.loaded/e.total*100)+' %';x.onload=()=>{$('#envoi').textContent='envoyé';charger()};x.send(fd)};
+const enCours=j=>['en cours','en attente'].includes(j.etat),rate=j=>['erreur','interrompu'].includes(j.etat);
+function jobs(){$('#jobs').innerHTML=E.jobs.length?E.jobs.map(j=>`<div class="job ${MAN&&MAN._d==j.dossier?'on':''}" ${j.dossier?`onclick="voir('${j.dossier}')"`:`onclick="direct('${j.id}')"`}><div class=vign style="--jc:${jc(j.jeu)}">${enCours(j)?ATTENTE:rate(j)?ALERTE:jlogo(j.jeu)}</div><div style="min-width:0"><b title="${esc(j.titre||j.nom||j.source)}">${esc(j.titre||j.nom||j.source)}</b><div class=doux>${j.nb_kills!=null?`${j.nb_clips} clips${j.jeu==='fun'?'':`, ${j.nb_kills} kills`}`:`${esc(j.etat)} : ${esc(j.etape||'')}`}</div>${j.etat=='en cours'&&j.progres!=null?`<div class=barre-p><i style="width:${j.progres*100}%"></i></div>`:''}</div><div class=act>${rate(j)?`<button title="Relancer" onclick="event.stopPropagation();relancer('${j.id}')">↻</button>`:''}<button title="Supprimer" onclick="event.stopPropagation();suppr('${j.id}')">✕</button></div></div>`).join(''):'<p class=doux style="padding:0 8px">Colle un lien de VOD au-dessus pour commencer.</p>'}
+window.relancer=id=>api('/api/relancer/'+id,{method:'POST'}).then(charger);
+window.suppr=id=>confirm('Supprimer ce traitement et ses clips ?')&&api('/api/job/'+id,{method:'DELETE'}).then(charger);
+window.voir=async d=>{const m=await api('/api/clips/'+d);m._d=d;MAN=m;setJeu(jk(m.jeu));DIRECT=null;{const v=$('#vclips');v.classList.remove('change');void v.offsetWidth;v.classList.add('change')}{const h=$('.mhead');let b=h.querySelector('.mjeu');if(!b){b=document.createElement('span');b.className='mjeu';h.prepend(b);h.querySelector('h1').parentNode==h&&h.insertBefore(Object.assign(document.createElement('div'),{className:'mtxt'}),b.nextSibling)}b.style.setProperty('--jc',jc(m.jeu));b.innerHTML=jlogo(m.jeu);const t=h.querySelector('.mtxt');t.append($('#vtitre'),$('#vinfo'))}$('#vtitre').textContent=m.titre;$('#vinfo').textContent=`${E.jeux[m.jeu]||m.jeu}, ${jk(m.jeu)==='fun'?'':m.kills.length+' kills, '}${m.clips.length} clips, facecam ${m.cam?'trouvée':'absente'}`;
+ const u=f=>`/clips/${d}/${encodeURIComponent(f)}`;
+ $('#vclips').innerHTML=m.clips.length?m.clips.map((c,i)=>`<div class=clip style="--i:${i};--jc:${jc(m.jeu)}"><div class=ecran onclick="lireClip(this)" title="Lire le clip"><span class=jlogo>${jlogo(m.jeu)}</span><video src="${u(c.fichier)}" poster="/api/vignette?f=${encodeURIComponent(d+'/'+c.fichier)}" muted preload=none onmouseenter="this.parentNode.classList.contains('joue')||this.play()" onmouseleave="this.parentNode.classList.contains('joue')||this.pause()" onloadedmetadata="this.parentNode.querySelector('.duree').textContent=Math.round(this.duration)+' s'"></video><span class=typ>${esc(c.type)}${c.parts?` · ${c.parts.length} morceaux`:''}</span><span class=duree>${c.duree?Math.round(c.duree)+' s':''}</span><button type=button class=monter onclick="event.stopPropagation();editer('${d}','${c.fichier}')">Modifier</button></div>
+  ${etoiles(c,d)}<b class=nom>${esc((c.titre||c.type||'').replace(/\*/g,''))}</b><div class=btns><a href="${u(c.fichier)}" download><button type=button class=sec>Télécharger</button></a></div><div class=pubs>${['youtube','tiktok','instagram','facebook'].map(k=>`<button type=button class="pubb ${(E.connexions||{})[k]?'':'off'}" title="Publier sur ${ICO[k].t}" onclick="pubUn('${d}','${c.fichier}','${k}',this)">${ico(k,'',false)}</button>`).join('')}</div></div>`).join(''):'<div class=vide><b>Pas de clip dans ce projet</b><p class=doux>Aucun moment n\'a passé l\'exigence. Baisse-la dans Réglages › Clips et relance.</p></div>';jobs()};
+let PUB=null;
+window.pubUn=(d,f,k)=>{const c=(MAN.clips||[]).find(x=>x.fichier==f)||{};PUB={d,f,sel:new Set([k])};
+ $('#publeg').value=((c.titre||'').replace(/\*/g,'').toLowerCase().replace(/^./,x=>x.toUpperCase())+' #shorts #'+(MAN.jeu||'').split(' ')[0].toLowerCase()).trim();pubRes();$('#pubdlg').showModal()};
+function pubRes(){$('#pubres').innerHTML=['youtube','tiktok','instagram','facebook'].map(k=>`<button type=button data-k=${k} class="${PUB.sel.has(k)?'on':''} ${(E.connexions||{})[k]?'':'off'}">${ico(k,'',false)}${ICO[k].t}</button>`).join('');
+ $$('#pubres button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!(E.connexions||{})[k]){$('#pubdlg').close();toast(ICO[k].t+' n\'est pas relié : ouvre Connexions',1);resSel=k;page('ia');resAff();return}PUB.sel.has(k)?PUB.sel.delete(k):PUB.sel.add(k);pubRes()})}
+$('#pubnon').onclick=()=>$('#pubdlg').close();
+$('#pubgo').onclick=async()=>{const cib=[...PUB.sel].filter(k=>(E.connexions||{})[k]);if(!cib.length)return toast('Choisis un réseau relié',1);const b=$('#pubgo');b.disabled=true;b.textContent='Envoi…';
+ try{const r=await api('/api/publier',{method:'POST',body:JSON.stringify({dossier:PUB.d,fichier:PUB.f,cibles:cib,legende:$('#publeg').value})});const ko=Object.values(r).filter(v=>/erreur/i.test(v));toast(ko.length?ko[0]:'Publié sur '+cib.map(k=>ICO[k].t).join(', '),ko.length);$('#pubdlg').close()}catch(e){toast(e.message,1)}b.disabled=false;b.textContent='Publier'};
+
+// ---------- références (TikTok dont l'IA copie le montage) et mèmes ----------
+async function refs(){CAT=await api('/api/effets');
+ $('#memes').innerHTML=CAT.memes.map(n=>`<div class=clip><div class=ecran><video src="/api/meme/${encodeURIComponent(n)}" muted preload=metadata onmouseenter="this.play()" onmouseleave="this.pause();this.currentTime=0"></video></div><b class=nom>${esc(n.replace(/\.[^.]+$/,''))}</b></div>`).join('')||'<p class=doux>Aucun mème. Glisse une vidéo courte dans la zone au-dessus.</p>';
+ const tit=r=>{const t=r.titre&&typeof r.titre=='object'?r.titre.texte:r.titre;return t&&!/^aucun/i.test(t)?t:r.resume};
+ $('#refs').className='refs-g';$('#memes').className='grille-memes';
+ $('#refs').innerHTML=CAT.references.length?CAT.references.map(r=>`<div class=ref><div class=rhaut><b>${esc(tit(r))}</b>${r.livree?'<span class=badge>fournie</span>':`<button class=sec onclick="supRef('${r.id}')">Retirer</button>`}</div>
+  <p>${esc(r.resume)}${r.source?` <a href="${esc(r.source)}" target=_blank rel=noopener>Voir le TikTok</a>`:''}</p>
+  <div class=ex>${r.effets.map(e=>`<div title="quand ${esc(e.declencheur)} : ${esc(e.pourquoi)}"><img src="${e.image}" alt="" onerror="this.remove()">${CAT.types[e.type]?.icone||''} ${esc(e.quoi)}</div>`).join('')}</div></div>`).join(''):'<p class=doux>Aucune référence. Colle un lien TikTok au-dessus.</p>'}
+window.supRef=async id=>{if(confirm('Retirer cette référence ?')){await api('/api/references/'+id,{method:'DELETE'});refs()}};
+$('#refajout').onclick=async()=>{const l=$('#refurl').value.split(/\s+/).filter(x=>/^https?:/.test(x));if(!l.length)return $('#refurl').focus();
+ for(const [i,u] of l.entries()){$('#refetat').textContent=`Analyse du TikTok ${i+1} sur ${l.length} (environ 1 min chacun)…`;
+  try{await api('/api/references',{method:'POST',body:JSON.stringify({url:u})})}catch(e){$('#refetat').textContent='Erreur sur '+u+' : '+e.message;refs();return}}
+ $('#refurl').value='';$('#refetat').textContent=l.length>1?l.length+' références ajoutées.':'Référence ajoutée.';refs()};
+$('#memefic').onchange=async()=>{const f=$('#memefic').files[0];if(!f)return;const fd=new FormData();fd.append('fichier',f);
+ const r=await fetch('/api/memes',{method:'POST',body:fd});$('#memefic').value='';if(r.ok)refs();else alert('Envoi impossible')};
+
+// ---------- actus ----------
+let ACTJ='tous';const ACTN={tous:'Tous',cs2:'CS2',valorant:'Valorant',lol:'LoL',rocketleague:'Rocket League'};
+async function actusAff(){$('#actusjeux').innerHTML=Object.entries(ACTN).map(([k,v])=>`<button type=button class="${k==ACTJ?'on':''}" data-j="${k}">${JEU_ICO[k]?ico(JEU_ICO[k]):''}${v}</button>`).join('');
+ $$('#actusjeux button').forEach(b=>b.onclick=()=>{ACTJ=b.dataset.j;actusAff()});
+ $('#actus').innerHTML='<div class=squelette></div>'.repeat(8);
+ try{const l=await api('/api/actus?jeu='+ACTJ);
+  $('#actus').innerHTML=l.length?l.map((a,i)=>`<a class=art style="--i:${Math.min(i,16)};--jc:${jc(a.jeu)}" href="${esc(a.lien)}" target=_blank rel=noopener><div class=img style="background-image:${a.image?`url('${esc(a.image)}'),`:''}url(static/img/g-${a.jeu==='rocketleague'?'rl':esc(a.jeu)}.jpg)"></div><div class=corps><span class=meta>${jlogo(a.jeu)}<span class=jeu style="color:var(--jc)">${esc(a.nom_jeu)}</span>, ${esc(a.source)}, ${esc(a.date)}</span><b>${esc(a.titre)}</b>${a.resume?`<p>${esc(a.resume)}</p>`:''}</div></a>`).join(''):'<p class=doux>Rien de neuf ces deux dernières semaines.</p>'}
+ catch(e){$('#actus').innerHTML='<p class=doux>Actus indisponibles : '+esc(e.message)+'</p>'}}
+
+async function charger(){E=await api('/api/etat');if(!MAN&&!DIRECT){const r=(E.jobs||[]).find(enCours);if(r&&PAGE=='clips')DIRECT=r.id}if(DIRECT)directAff();if(!$('#jeu').options.length){$('#jeu').innerHTML=Object.entries(E.jeux).map(([k,v])=>`<option value=${k}>${v}</option>`).join('');$('#jeu').value=E.config.jeu;regs()}
+ jeuxChips();jobs();const c=E.connexions;if(!$('#p-ia').contains(document.activeElement)&&!$$('#champsres input').some(i=>i.value)){iaAff();resAff()}
+ {const ok=!!c.ia,pf={gemini:'googlegemini',openai:'openai',anthropic:'anthropic'}[c.ia_fournisseur]||'googlegemini';$('#etatia').innerHTML=ok?`<i></i>${ico(pf)}IA connectée`:`Relier l'IA`;$('#etatia').classList.toggle('ok',ok);$('#etatia').title=ok?'IA connectée : clique pour changer':'Ajoute une clé gratuite pour que l\'IA choisisse les meilleurs moments'}
+ $('#etatcomptes').textContent=`YouTube ${c.youtube?'relié':c.youtube_cles?'clés OK, clique « Connecter »':'non relié'}, TikTok ${c.tiktok?'relié':c.tiktok_cles?'clés OK, clique « Connecter »':'non relié'}.`;
+ document.querySelector('[data-s=tiktok_mode]').value=c.tiktok_mode||'brouillon';$('#cles').style.display=E.local?'':'none'}
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('.four,.art,.etapes li,.bloc-cnx');if(t){const r=t.getBoundingClientRect();t.classList.add('spot');t.style.setProperty('--mx',e.clientX-r.left+'px');t.style.setProperty('--my',e.clientY-r.top+'px')}});
+new MutationObserver(()=>$$('button[title]:not([aria-label])').forEach(b=>b.setAttribute('aria-label',b.title))).observe(document.body,{childList:true,subtree:true});
+// ---- fond et jeu actif : l'ambiance suit le jeu ----
+function setJeu(k){const r=document.documentElement;r.dataset.jeu=k||'';r.style.setProperty('--jeu',k?jc(k):'transparent')}
+// page « Comment ça marche »
+{const G=[['cs2','Counter-Strike 2','Ton killfeed et l\'écran spectateur pour tes morts.'],['valorant','Valorant','Ton killfeed et la bannière de kill.'],['rocketleague','Rocket League','Le score : chaque but marqué.'],['lol','League of Legends','Ton score de kills, morts et assists.']];
+ $('#gd-jeux').innerHTML=G.map(g=>`<div class=gd-j style="--jc:${jc(g[0])}">${jlogo(g[0])}<div><b>${g[1]}</b><span>${g[2]}</span></div></div>`).join('');
+ $('#mk-chips').innerHTML=G.map((g,i)=>`<span class="mk-chip ${i==0?'on':''}" style="--jc:${jc(g[0])}">${jlogo(g[0])}${g[1]}</span>`).join('');
+ $('.mk-ic').innerHTML=ico('twitch');
+ $('#mk-res').innerHTML=['youtube','tiktok','instagram','facebook'].map(k=>`<span style="--d:${['youtube','tiktok','instagram','facebook'].indexOf(k)}">${ico(k)}${ICO[k].t}</span>`).join('');
+ $('#gd-cx').onclick=()=>page('ia');
+ $$('.gd-nav a').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:'smooth',block:'start'})});
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vu');io.unobserve(e.target)}}),{root:$("#p-guide"),threshold:.08});
+ $$('#p-guide .gd-s').forEach(s=>io.observe(s))}
+
+charger();setInterval(()=>E.jobs&&E.jobs.some(enCours)&&charger(),2000);
+
+
+
+
+// ---- langue FR / EN ----
+(function(){
+ const D={"Installer l'app": "Install the app", "Installe l'app": "Install the app", "Gratuit. Première fois ?": "Free. First time?", "(Windows 10 et 11, 46 Mo).": "(Windows 10 and 11, 46 MB).", "Clutchcut s'ouvre sur ton PC": "Clutchcut is opening on your PC", "Si le navigateur demande l'autorisation, accepte. Le premier lancement prend quelques secondes.": "If your browser asks for permission, accept. The first launch takes a few seconds.", "Ça se passe dans l'app": "This happens in the app", "Tes clips, tes clés et tes réglages restent sur ton PC. Ouvre Clutchcut pour continuer.": "Your clips, keys and settings stay on your PC. Open Clutchcut to continue.", "Pas encore installée ?": "Not installed yet?", "Installe l'app une seule fois (Windows 10 et 11, 46 Mo), puis reviens ici.": "Install the app once (Windows 10 and 11, 46 MB), then come back here.", "Ouvrir l'app": "Open the app", "Réessayer": "Try again", "Il te faut un PC Windows": "You need a Windows PC", "Clutchcut fabrique les clips sur ton PC, avec Windows 10 ou 11. Ouvre cette page depuis ton PC.": "Clutchcut makes the clips on your PC, with Windows 10 or 11. Open this page on your PC.","Transforme tes lives en clips verticaux":"Turn your streams into vertical clips","Colle le lien de ta VOD. Clutchcut repère tes meilleurs moments et les monte avec ta cam et les sous-titres.":"Paste your VOD link. Clutchcut finds your best moments and edits them with your cam and subtitles.","Comment ça marche":"How it works","Les jeux pris en charge":"Supported games","Publie sur tes réseaux":"Post to your socials","Essaie avec ta dernière VOD":"Try it with your latest VOD","Ta VOD de départ":"Your original VOD","Chaque élément est repéré":"Every element is detected","Puis replacé en vertical":"Then laid out vertically","Prêt à publier":"Ready to post","Il repère ta caméra, le jeu, ton rang et tes kills, chacun à part.": "It spots your camera, the game, your rank and your kills, one by one.", "Ta cam en haut avec ton rang, le jeu recadré sur le viseur, tes kills à droite.": "Your cam on top with your rank, the game cropped on the crosshair, your kills on the right.", "Ton rang reste affiché sous la cam.": "Your rank stays on the cam.","Du live":"From stream","au clip.":"to clip.","Quatre":"Four","jeux.":"games.","Un clip,":"One clip,","quatre réseaux.":"four networks.","Colle ta première":"Paste your first","Brouillon ou publication directe":"Draft or direct publish","Clutchcut les retrouve pour toi et les sort en vertical. Passe sur un clip pour le voir.": "Clutchcut finds them for you and cuts them vertical. Hover a clip to watch it.", "La série au MAC-10": "The MAC-10 spree", "La visée à la lunette": "Down the scope", "Trois buts en l’air": "Three aerial goals", "Le combat qui bascule": "The fight that turns it", "Toi, tu": "You", "joues.": "play.", "On fait tes": "We make your", "clips.": "clips.", "Ta VOD,": "Your VOD,", "telle quelle.": "as it is.", "Des heures de live, la cam dans un coin, les kills dans l'autre.": "Hours of stream, the cam in one corner, the kills in another.", "Clutchcut la": "Clutchcut", "démonte.": "takes it apart.", "Il repère ta caméra, le jeu et tes kills, chacun à part.": "It finds your camera, the game and your kills, one by one.", "Il la remonte": "It rebuilds it", "en vertical.": "in vertical.", "Ta cam en haut, le jeu recadré sur le viseur, tes kills à droite.": "Your cam on top, the game centred on the crosshair, your kills on the right.", "Elle est prête": "It is ready", "à publier.": "to post.", "Avec les sous-titres, pour TikTok, Shorts et Reels.": "With captions, for TikTok, Shorts and Reels.", "Le jeu": "The game", "Ta cam": "Your cam", "Ton kill": "Your kill", "Les moments qui": "The moments that", "restent.": "stay.", "Clutchcut les retrouve pour toi. Attrape une carte, elle se déplace.": "Clutchcut finds them for you. Grab a card and move it.", "Deagle, une balle": "Deagle, one bullet", "AWP, dans la porte": "AWP, through the door", "AK, au fond": "AK, far end", "AWP, longue": "AWP, long", "Kills, séries, clutchs": "Kills, streaks, clutches", "Multi-kills et aces": "Multi-kills and aces", "Buts et arrêts (bêta)": "Goals and saves (beta)", "Kills et teamfights (bêta)": "Kills and teamfights (beta)", "Lien d'une VOD Twitch ou YouTube": "Twitch or YouTube VOD link", "de": "from", "à": "to", "fin": "end", "ex. 1:20:00": "e.g. 1:20:00", "Passage": "Part", "Sur les réseaux reliés": "On linked networks", "Plus long : on écoute le streamer": "Slower: the streamer is transcribed", "Connecter": "Connect", "Relié": "Linked", "Gratuit, conseillé": "Free, recommended", "Payant, à l'usage": "Paid per use", "Un clip par action": "One clip per play", "un kill ou une série": "one kill or a streak", "Compilation par partie": "Compilation per match", "Clips max par VOD": "Max clips per VOD", "Exigence": "Selectivity", "3.5 = normal, plus haut = moins de clips": "3.5 = normal, higher = fewer clips", "Image": "Picture", "Effets": "Effects", "Textes": "Text", "Publication": "Publishing", "IA": "AI", "Réglages avancés": "Advanced settings", "Autre jeu / IRL (moments forts au son)": "Other game / IRL (highlights by sound)", "Toi, tu joues.": "You play.", "On fait tes clips.": "We make your clips.", "Colle le lien de ton live. Clutchcut le regarde, sort tes meilleurs moments, les cadre en vertical avec ta cam et les sous-titres.": "Paste your stream link. Clutchcut watches it, pulls your best moments and frames them vertically with your cam and subtitles.", "Analyser": "Analyze", "Glisse le cadre : le clip vertical suit.": "Drag the frame: the vertical clip follows.", "Du live au clip": "From stream to clip", "Tu colles un lien, tu choisis, c'est prêt.": "Paste a link, choose, done.", "Importer": "Import", "Monter": "Edit", "Un lien Twitch, YouTube ou un fichier.": "A Twitch or YouTube link, or a file.", "Kills, buts et moments forts sont repérés.": "Kills, goals and highlights are found.", "Sous-titres, effets et coupe dans le studio.": "Subtitles, effects and trimming in the studio.", "Sur tes réseaux, à la main ou en automatique.": "On your networks, by hand or automatically.", "Revoir les étapes": "See the steps", "Quatre jeux": "Four games", "Chaque jeu a sa propre détection. Clique pour créer des clips.": "Each game has its own detection. Click to create clips.", "Un clip, quatre réseaux": "One clip, four networks", "Avec ta légende, et tout est gardé dans l'Historique.": "With your caption, all kept in History.", "Colle ta première VOD.": "Paste your first VOD.", "Les clips arrivent pendant que tu fais autre chose.": "Clips arrive while you do something else.", "Commencer": "Get started", "Réglons l'analyse": "Set up the analysis", "Nombre de clips": "Number of clips", "Automatique": "Automatic", "Analyser toute la VOD": "Analyze the whole VOD", "Décoche pour ne prendre qu'un passage": "Untick to pick one part", "Anecdotes et explications": "Stories and explanations", "Compilations": "Compilations", "Sous-titres": "Subtitles", "Publier automatiquement": "Auto publish", "Lancer l'analyse": "Start analysis", "Automatisation": "Automation", "Publier les clips automatiquement": "Publish clips automatically", "Publier ce clip": "Publish this clip", "Choisis les réseaux, ajuste la légende, c'est parti.": "Pick the networks, adjust the caption, go.", "Publier": "Publish", "Annuler": "Cancel", "Accueil": "Home", "Projets": "Projects", "Guide": "Guide", "Références": "References", "Actus": "News", "Historique": "History", "Publiés": "Published", "Connexions": "Connections", "Réglages": "Settings", "Tes VODs deviennent des clips prêts à poster.": "Your VODs become clips ready to post.", "Colle un lien Twitch ou YouTube. Clutchcut repère tes meilleurs moments, ajoute ta cam, les sous-titres et les effets, puis publie sur TikTok, YouTube, Instagram et Facebook.": "Paste a Twitch or YouTube link. Clutchcut finds your best moments, adds your cam, subtitles and effects, then publishes to TikTok, YouTube, Instagram and Facebook.", "Coller une VOD": "Paste a VOD", "Voir comment ça marche": "See how it works", "c'est un ace !": "that's an ace!", "De la VOD au clip en quatre gestes": "From VOD to clip in four steps", "Tu n'as rien à régler pour commencer. Tout reste modifiable après.": "Nothing to set up to start. Everything stays editable afterwards.", "Pensé pour les jeux où l'on fait des clips": "Built for games people clip", "Chaque jeu a sa détection : killfeed, buts, kills et morts.": "Each game has its own detection: killfeed, goals, kills and deaths.", "Un clip, quatre réseaux": "One clip, four networks", "Un bouton par réseau sur chaque clip, avec ta légende. Et tout est gardé dans l'Historique.": "One button per network on every clip, with your caption. Everything is kept in History.", "Colle ta première VOD.": "Paste your first VOD.", "Les premiers clips arrivent pendant que tu fais autre chose.": "The first clips arrive while you do something else.", "Comment ça marche": "How it works", "De ta VOD de plusieurs heures à des clips prêts à poster : ce que fait Clutchcut, étape par étape, et ce que tu peux retoucher.": "From a multi-hour VOD to clips ready to post: what Clutchcut does, step by step, and what you can tweak.", "1 · Coller": "1 · Paste", "2 · Repérer": "2 · Detect", "3 · Monter": "3 · Edit", "4 · Retoucher": "4 · Tweak", "5 · Publier": "5 · Publish", "Questions": "Questions", "Tu colles ta VOD": "You paste your VOD", "Un lien Twitch ou YouTube, ou un fichier glissé dans l'app. Tu choisis ton jeu : Counter-Strike 2, Valorant, League of Legends ou Rocket League. Rien d'autre à régler pour commencer.": "A Twitch or YouTube link, or a file dropped into the app. Pick your game: Counter-Strike 2, Valorant, League of Legends or Rocket League. Nothing else to set up.", "Les VODs de plusieurs heures sont acceptées.": "Multi-hour VODs are fine.", "Pour un fichier, tu peux ajouter le lien de la VOD Twitch afin de reprendre son chat.": "For a file, add the Twitch VOD link to pull its chat.", "Tout reste sur ton PC.": "Everything stays on your PC.", "Créer": "Create", "L'app repère les meilleurs moments": "The app finds the best moments", "Elle lit la VOD en entier et cherche ce qui vaut un clip, avec la méthode propre à ton jeu.": "It reads the whole VOD and looks for what deserves a clip, using the method for your game.", "Elle écoute aussi ta voix et le chat Twitch. Si tu as relié une IA, elle choisit les moments les plus forts, repère les anecdotes que tu racontes et corrige les sous-titres. Sans IA, les clips sont choisis seulement sur les kills.": "It also listens to your voice and Twitch chat. With an AI linked, it picks the strongest moments, spots the stories you tell and fixes the subtitles. Without AI, clips are picked from kills only.", "moment fort": "highlight", "Le montage se fait tout seul": "The editing does itself", "Chaque clip sort au format vertical, prêt pour TikTok, Reels et Shorts.": "Every clip comes out vertical, ready for TikTok, Reels and Shorts.", "Ta cam en haut, le jeu en dessous, cadré serré sur le viseur.": "Your cam on top, the game below, framed tight on the crosshair.", "Aucun zoom ni ralenti : l'image reste nette.": "No zoom, no slow-motion: the picture stays sharp.", "Sous-titres mot par mot, titre animé, sons au bon moment.": "Word-by-word subtitles, animated title, sounds at the right moment.", "Plusieurs kills proches sont réunis en une seule compilation.": "Kills close together are merged into one compilation.", "ta cam": "your cam", "le jeu, cadré serré": "the game, framed tight", "sous-titres": "subtitles", "Tu retouches, sans rien de compliqué": "You tweak, nothing complicated", "Ouvre un clip dans le studio. Tout est sur une timeline : tu glisses un effet, tu changes le titre, tu raccourcis le clip. L'aperçu se met à jour tout de suite.": "Open a clip in the studio. Everything is on a timeline: drag an effect, change the title, trim the clip. The preview updates instantly.", "Animations de texte avec aperçu du rendu (Pop, Rebond, Néon, Glitch…).": "Text animations with a live preview (Pop, Bounce, Neon, Glitch…).", "Banque de sons et de mèmes à glisser sur la piste.": "Sound and meme bank to drop on the track.", "Un morceau de clip se déplace, se coupe ou se supprime.": "A piece of the clip can be moved, cut or deleted.", "Animations": "Animations", "Rebond": "Bounce", "Néon": "Neon", "Tu publies en un clic": "You publish in one click", "Sur chaque clip, un bouton par réseau : YouTube, TikTok, Instagram, Facebook. Tu ajustes la légende et tu envoies. Chaque publication est gardée dans l'Historique, avec sa date et son heure.": "On every clip, one button per network: YouTube, TikTok, Instagram, Facebook. Adjust the caption and send. Every post is kept in History, with its date and time.", "Les réseaux se relient une fois dans Connexions, avec un tutoriel pas à pas pour chacun.": "Link each network once in Connections, with a step-by-step tutorial for each.", "Ouvrir Connexions": "Open Connections", "Quel ace, streamer !": "What an ace, streamer!", "Publié sur 4 réseaux": "Posted to 4 networks", "Questions fréquentes": "Frequently asked questions", "Faut-il une clé IA ?": "Do I need an AI key?", "Non. Sans IA, l'app choisit les clips sur les kills. Avec une clé Google Gemini gratuite, elle choisit aussi les moments forts, repère les anecdotes et corrige les sous-titres.": "No. Without AI, the app picks clips from kills. With a free Google Gemini key it also picks highlights, spots stories and fixes subtitles.", "Combien de temps prend un traitement ?": "How long does processing take?", "Ça dépend de la durée de la VOD et de ton PC. Tu suis l'avancement en direct dans Projets : étape en cours, temps écoulé et étapes restantes.": "It depends on the VOD length and your PC. Follow progress live in Projects: current step, elapsed time and remaining steps.", "Où sont mes vidéos ?": "Where are my videos?", "Sur ton PC, dans le dossier de l'app. Rien n'est envoyé nulle part tant que tu ne publies pas toi-même.": "On your PC, in the app folder. Nothing is sent anywhere until you publish yourself.", "Je peux tout modifier ?": "Can I change everything?", "Oui : titres, effets, sons, durée, découpage. Tu peux aussi refaire un clip entier depuis le studio.": "Yes: titles, effects, sounds, length, cuts. You can also redo a whole clip from the studio.", "Quels jeux sont gérés ?": "Which games are supported?", "Counter-Strike 2 et Valorant en priorité, League of Legends et Rocket League en bêta. Pour un autre jeu, l'app repère les moments forts au son.": "Counter-Strike 2 and Valorant first, League of Legends and Rocket League in beta. For any other game, the app finds highlights by sound.", "Glisse une vidéo ici": "Drop a video here", "ou clique pour choisir un fichier": "or click to pick a file", "Chat Twitch pour un fichier": "Twitch chat for a file", "Tes clips": "Your clips", "Ouvre un projet à gauche pour voir ses clips.": "Open a project on the left to see its clips.", "Des clips prêts à poster, sans monter": "Clips ready to post, no editing", "Colle le lien de ta VOD : l'IA repère les meilleurs moments, ajoute sous-titres, killfeed et effets. Tu retouches, tu publies.": "Paste your VOD link: the AI finds the best moments and adds subtitles, killfeed and effects. You tweak, you publish.", "Colle": "Paste", "un lien Twitch ou YouTube, ou glisse un fichier": "a Twitch or YouTube link, or drop a file", "Laisse faire": "Let it run", "kills, cam, sous-titres et sons arrivent seuls": "kills, cam, subtitles and sounds come on their own", "Retouche": "Tweak", "timeline, animations, titre, durée : tout au glisser-déposer": "timeline, animations, title, length: all drag and drop", "Publie": "Publish", "YouTube, TikTok, Instagram, Facebook en un clic": "YouTube, TikTok, Instagram, Facebook in one click", "Les TikTok dont l'IA copie le montage, et les mèmes qu'elle peut placer.": "The TikToks whose editing the AI copies, and the memes it can place.", "Ajouter": "Add", "Ajouter un mème": "Add a meme", "vidéo courte, nommée par ce qu'elle montre": "short video, named after what it shows", "Envoyer": "Send", "Patchs, esport et annonces de tes jeux. Clique un article pour le lire.": "Patches, esports and announcements for your games. Click an article to read it.", "Chaque clip publié, avec la date, l'heure, le réseau et le résultat.": "Every published clip, with date, time, network and result.", "Branche l'IA et tes comptes une fois, l'app fait le reste toute seule.": "Plug in the AI and your accounts once, the app does the rest.", "Intelligence artificielle": "Artificial intelligence", "Elle choisit les meilleurs moments, corrige les sous-titres et place les effets. Choisis un service :": "It picks the best moments, fixes subtitles and places effects. Choose a service:", "Enregistrer": "Save", "Publication automatique": "Automatic publishing", "Chaque clip part tout seul sur tes comptes. Choisis un réseau pour voir comment le relier :": "Every clip goes out on your accounts by itself. Pick a network to see how to link it:", "brouillon": "draft", "direct": "live", "Enregistrer les clés": "Save keys", "Demander un changement à l'IA": "Ask the AI for a change", "Écris ce que tu veux changer dans le montage, l'IA propose et tu valides.": "Write what you want to change in the edit, the AI proposes and you approve.", "Proposer": "Suggest", "Annuler la dernière modif": "Undo last change", "Appliquer": "Apply", "Le montage par défaut de tous tes clips. Chaque clic est enregistré tout de suite.": "The default edit for all your clips. Every click is saved right away.", "Exporter": "Export", "Glisse un effet sur une piste · déplace les morceaux pour changer l'ordre · clique un bloc pour le régler": "Drop an effect on a track · move pieces to reorder · click a block to adjust it", "Légende du clip…": "Clip caption…", "Changer de thème": "Change theme", "Mode sombre / clair": "Dark / light mode", "Lien d'une VOD Twitch ou YouTube…": "Twitch or YouTube VOD link…", "Créer les clips": "Create clips", "Lien de la VOD Twitch": "Twitch VOD link", "Début du fichier dans la VOD, ex. 20:00": "File start within the VOD, e.g. 20:00", "Colle le lien d'un TikTok dont tu aimes le montage": "Paste the link of a TikTok whose editing you like", "Colle ta clé ici…": "Paste your key here…", "Ex. : mets 6 secondes avant chaque kill": "E.g. start 6 seconds before each kill", "Retour aux projets": "Back to projects", "Début": "Start", "Dézoomer": "Zoom out", "Zoomer": "Zoom in", "Counter-Strike 2": "Counter-Strike 2", "Vrai chat Twitch": "Real Twitch chat", "Nom du streamer": "Streamer name", "Relier l'IA": "Link the AI", "IA connectée": "AI connected"};const ORIG=new WeakMap(),AT=new WeakMap();let L='fr',lock=false,tmo=0;
+ try{L=localStorage.getItem('cc_lang')||((navigator.language||'fr').startsWith('fr')?'fr':'en')}catch(e){}
+ const bt=document.getElementById('lang');
+ function noeuds(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;return(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||!n.nodeValue.trim())?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});const a=[];while(w.nextNode())a.push(w.currentNode);return a}
+ function applique(){lock=true;
+  noeuds(document.body).forEach(n=>{const o=ORIG.has(n)?ORIG.get(n):n.nodeValue,k=o.trim();
+   if(L==='en'&&D[k]){ORIG.set(n,o);n.nodeValue=o.replace(k,D[k])}else if(ORIG.has(n)){n.nodeValue=ORIG.get(n);if(L==='fr')ORIG.delete(n)}});
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e=>{['placeholder','title','aria-label'].forEach(a=>{if(!e.hasAttribute(a))return;
+   const m=AT.get(e)||{};const o=m[a]!==undefined?m[a]:e.getAttribute(a);
+   if(L==='en'&&D[o]){m[a]=o;AT.set(e,m);e.setAttribute(a,D[o])}else if(m[a]!==undefined){e.setAttribute(a,m[a]);if(L==='fr')delete m[a]}})});
+  document.documentElement.lang=L;if(bt){bt.textContent=L==='fr'?'EN':'FR';bt.setAttribute('aria-label',L==='fr'?'Switch to English':'Passer en français')}
+  setTimeout(()=>{lock=false},0)}
+ if(bt)bt.onclick=()=>{L=L==='fr'?'en':'fr';try{localStorage.setItem('cc_lang',L)}catch(e){}applique()};
+ new MutationObserver(()=>{if(lock||L==='fr')return;clearTimeout(tmo);tmo=setTimeout(applique,60)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+ applique();
+})();
 </script>
+<script src="static/da.js?v=20261225d"></script>
+<script src="static/da2.js?v=20261224a"></script>
+<script src="static/plus.js?v=20261225b"></script>
+<script src="static/fun.js?v=20261225g"></script>
+<script src="static/stats.js?v=2"></script>
+<script type="module" src="static/3d/fond.js?v=2"></script>
 </body>
 </html>

@@ -1,0 +1,25 @@
+Clutchcut - © 2026. Tous droits réservés.
+
+Cette copie t'est remise pour ton usage personnel.
+Sans accord écrit de l'auteur, il est interdit de la redistribuer, de la revendre,
+de la publier en ligne, ou de réutiliser son code, son nom ou son logo.
+
+Palmarès des joueurs CS (joueurs/pros_cs2.json) : Liquipedia, https://liquipedia.net/counterstrike,
+licence CC-BY-SA 3.0.
+
+Modèles 3D (static/3d/objets), publiés sur Sketchfab sous licence CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Modifiés : textures compressées, maillage allégé ou pièces retirées.
+- « AKM | Free Lowpoly », Vlasov Daniil : https://sketchfab.com/3d-models/409c8845a8034f92b860fdff752dc2dc
+- « Low-Poly L118A1 », TastyTony : https://sketchfab.com/3d-models/5e2f001d6e6245bcacf2b1e2de8892f4
+- « Karambit », Diamonddogkz : https://sketchfab.com/3d-models/dfd7606f189a413681305a39b8841ce8
+- « C4 Explosive », ByapY : https://sketchfab.com/3d-models/cab0464cbbc44e249c458604e25463c5
+- « M18 Smoke Grenade », Vanillatography : https://sketchfab.com/3d-models/46343925ad0e47cf927e66da7953c372
+- « Octane | Rocket League », Víctor Hernández : https://sketchfab.com/3d-models/8c1bec6e9c1448a58a5007b1f21c8d21
+- « Rocket League - Ball », ROCKET LABS : https://sketchfab.com/3d-models/887b833002d444d892d4bf542eb0629a
+- « Valorant Spike », Revilo : https://sketchfab.com/3d-models/7b4d046a63a34e8dbe6d9fef79565c1d
+- « Kazegiri », Reynard 3D : https://sketchfab.com/3d-models/a7e5e9e9e36b497fb86530aa33b4a68a
+Finitions des armes (Fade, Doppler, Case Hardened...) : motifs calculés par le code de Clutchcut, aucun fichier tiré des jeux.
+Affichage 3D : three.js, licence MIT (static/3d/LICENSE-three.txt).
+Counter-Strike, Rocket League, Valorant et League of Legends sont des marques de leurs éditeurs, sans lien avec Clutchcut.
+
+Les composants tiers (Python, FFmpeg, polices, bibliothèques) gardent leurs propres licences.

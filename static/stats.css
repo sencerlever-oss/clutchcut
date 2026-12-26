@@ -1,0 +1,71 @@
+/* onglet Stats */
+#stats{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.st-chiffres{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--trait);border:1px solid var(--trait);border-radius:14px;overflow:hidden}
+.st-chiffres div{background:var(--surf);padding:18px 12px;text-align:center}
+.st-chiffres b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-chiffres span{color:var(--doux);font-size:13px}
+.st-grille{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.st-bloc{background:var(--surf);border:1px solid var(--trait);border-radius:14px;padding:20px;min-width:0}
+.st-bloc h2{font-size:16px;margin:0 0 14px}
+.st-grille .st-bloc:last-child:nth-child(odd){grid-column:1/-1}
+.st-ligne{display:grid;grid-template-columns:minmax(0,38%) 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.st-ligne span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-ligne i{height:8px;border-radius:4px;background:var(--surf3);overflow:hidden}
+.st-ligne i b{display:block;height:100%;border-radius:4px;background:var(--or)}
+.st-ligne em{font-style:normal;color:var(--doux);font-variant-numeric:tabular-nums}
+.st-jours{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;height:140px}
+.st-jours div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
+.st-jours b{width:100%;max-width:34px;background:var(--or);border-radius:4px 4px 0 0;min-height:2px}
+.st-jours span{font-size:11px;color:var(--doux)}
+.st-tete{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.st-tete h2{margin:0}
+#stats table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+#stats th,#stats td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--trait)}
+#stats th{color:var(--doux);font-weight:500}
+#stats td input{width:110px}
+#st-ajout{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#st-ajout select{width:auto;flex:0 0 130px}
+#st-ajout input[name=titre]{flex:2 1 200px}
+#st-ajout input[name=lien]{flex:2 1 180px}
+#st-ajout input[name=vues]{width:100px}
+#stats input,#stats select{background:var(--surf2);border:1px solid var(--trait2);border-radius:8px;color:var(--txt);padding:8px 10px;font:inherit}
+@media (max-width:900px){.st-chiffres{grid-template-columns:repeat(3,1fr)}.st-grille{grid-template-columns:1fr}.st-bloc.large{overflow-x:auto}}
+
+/* clips : lecture sur place */
+.clip .ecran::before{content:"";position:absolute;left:50%;top:50%;width:58px;height:58px;translate:-50% -50%;border-radius:50%;z-index:2;pointer-events:none;
+  background:#0b0c12b3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/32px no-repeat}
+.clip .ecran .monter{top:auto;bottom:9px;left:9px;translate:none;font-size:13px;padding:6px 12px}
+.clip .ecran.joue::before,.clip .ecran.joue::after,.clip .ecran.joue .typ,.clip .ecran.joue .duree,.clip .ecran.joue .jlogo{display:none}
+.clip .ecran.joue .monter{top:9px;bottom:auto}
+.clip .ecran.joue:hover{transform:none}
+.clip .ecran.joue:hover video{scale:1}
+/* Studio : joueurs, équipes, maps */
+#slib #sjq{width:100%;margin:8px 0}
+.sgrille.sj{grid-template-columns:repeat(3,1fr)}
+.sfx.jou{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;min-width:0}
+.sfx.jou img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 20%;border-radius:7px;background:#fff}
+.sfx.jou.equipe img{object-fit:contain;background:#2a2f3a;padding:6px}
+.sfx.jou.map img{object-position:50% 50%}
+.sfx.jou span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.sfx.jou[hidden],.sjbloc[hidden]{display:none}
+
+/* plein écran : la vidéo entière, jamais recadrée */
+video:fullscreen, .clip .ecran video:fullscreen, .clip .ecran:hover video:fullscreen { object-fit: contain !important; scale: 1 !important; transform: none !important; background: #000; border-radius: 0 !important; }
+
+/* clips de l'accueil en grand */
+.k-jg .v:has(video){cursor:zoom-in}
+#loupe{padding:0;border:0;background:transparent;overflow:visible;max-width:none;max-height:none}
+#loupe::backdrop{background:#07080cd9}
+#loupe video{display:block;height:min(90vh,calc(92vw * 16 / 9));aspect-ratio:9/16;border-radius:18px;background:#000}
+#loupe button{position:absolute;top:10px;right:10px;width:38px;height:38px;min-width:0;padding:0;border:0;border-radius:50%;background:#000a;color:#fff;font-size:17px;cursor:pointer}
+
+/* mes réseaux */
+.hdroite .rs{all:unset;box-sizing:border-box;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--doux);cursor:pointer;position:relative;flex:none}
+.hdroite .rs:hover{background:var(--surf2);color:var(--txt)}
+.hdroite .rs:focus-visible{outline:2px solid var(--or)}
+.hdroite .rs svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hdroite .rs svg.plein{fill:currentColor;stroke:none;width:17px}
+.hdroite .rs.copie::after{content:"Copié !";position:absolute;top:40px;right:0;padding:4px 8px;border-radius:8px;background:var(--surf2);color:var(--txt);font-size:12px;white-space:nowrap;z-index:50}
+@media(max-width:700px){.hdroite .rs{width:28px;height:28px}}
+/* logos d'équipe : le logo seul, entier, lisible sur fond clair comme sombre */
+.sgrille .sfx.jou.equipe img{object-fit:contain;background:none;padding:4px;box-sizing:border-box;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #fff9)}
