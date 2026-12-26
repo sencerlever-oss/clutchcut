@@ -1,4 +1,4 @@
-Clutchcut - © 2026. Tous droits réservés.
+Rushvod - © 2026. Tous droits réservés.
 
 Cette copie t'est remise pour ton usage personnel.
 Sans accord écrit de l'auteur, il est interdit de la redistribuer, de la revendre,
@@ -18,8 +18,8 @@ Modèles 3D (static/3d/objets), publiés sur Sketchfab sous licence CC BY 4.0
 - « Rocket League - Ball », ROCKET LABS : https://sketchfab.com/3d-models/887b833002d444d892d4bf542eb0629a
 - « Valorant Spike », Revilo : https://sketchfab.com/3d-models/7b4d046a63a34e8dbe6d9fef79565c1d
 - « Kazegiri », Reynard 3D : https://sketchfab.com/3d-models/a7e5e9e9e36b497fb86530aa33b4a68a
-Finitions des armes (Fade, Doppler, Case Hardened...) : motifs calculés par le code de Clutchcut, aucun fichier tiré des jeux.
+Finitions des armes (Fade, Doppler, Case Hardened...) : motifs calculés par le code de Rushvod, aucun fichier tiré des jeux.
 Affichage 3D : three.js, licence MIT (static/3d/LICENSE-three.txt).
-Counter-Strike, Rocket League, Valorant et League of Legends sont des marques de leurs éditeurs, sans lien avec Clutchcut.
+Counter-Strike, Rocket League, Valorant et League of Legends sont des marques de leurs éditeurs, sans lien avec Rushvod.
 
 Les composants tiers (Python, FFmpeg, polices, bibliothèques) gardent leurs propres licences.

@@ -1,4 +1,4 @@
-// Clutchcut : présentation, transitions, thème, options d'import, automatisation. Chargé après le script de la page.
+// Rushvod : présentation, transitions, thème, options d'import, automatisation. Chargé après le script de la page.
 (function(){
 const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -98,7 +98,7 @@ const dessine=()=>{requestAnimationFrame(dessine);
  g.restore();
  g.fillStyle=getComputedStyle(cv).getPropertyValue('--ecran')||'#11131a';rond(x2,y,w2,h,18);g.fill();
  g.save();rond(x2,y,w2,h,18);g.clip();
- let mot='Clutchcut lit ta VOD.';
+ let mot='Rushvod lit ta VOD.';
  const volent=[];
  ZONES.forEach(z=>{const q=doux((t-z.t-.45)/VOL);if(t>=z.t)mot=z.txt;if(!q)return;if(q<1){volent.push([z,q]);return}
   const [a,b,c,d]=z.d;g.globalAlpha=1-fin;image(z.s,x2+a*w2,y+b*h,c*w2,d*h);g.globalAlpha=1});
@@ -235,7 +235,7 @@ setInterval(async()=>{const j=PAGE==='clips'&&!MAN&&(E.jobs||[]).find(x=>x.id==D
 },750);
 
 /* ---------- connexions : état de chaque service + automatisation ---------- */
-$('#p-ia .cnx').insertAdjacentHTML('beforeend',`<div class="bloc-cnx large" id="k-auto"><h2>Automatisation</h2><p class="doux">Ce que Clutchcut fait tout seul quand une analyse est finie.</p><div class="k-auto"></div></div>`);
+$('#p-ia .cnx').insertAdjacentHTML('beforeend',`<div class="bloc-cnx large" id="k-auto"><h2>Automatisation</h2><p class="doux">Ce que Rushvod fait tout seul quand une analyse est finie.</p><div class="k-auto"></div></div>`);
 function auto(){const cfg=E&&E.config,boite=$('#k-auto .k-auto');if(!cfg)return;const cib=cfg.publier_sur||[];
  boite.innerHTML=`<div class="k-ligne"><span><b>Publier les clips automatiquement</b><small>Dès qu'ils sont montés</small></span><input type="checkbox" class="k-int" data-a="publication_auto" ${cfg.publication_auto?'checked':''}></div>`+
   ['youtube','tiktok','instagram','facebook'].map(k=>`<div class="k-ligne"><span><b>${ICO[k].t}</b><small>${E.connexions[k]?'relié':'pas encore relié : voir plus haut'}</small></span><input type="checkbox" class="k-int" data-c="${k}" ${cib.includes(k)&&E.connexions[k]?'checked':''} ${E.connexions[k]?'':'disabled'} aria-label="Publier sur ${ICO[k].t}"></div>`).join('');

@@ -1,4 +1,4 @@
-// Finitions des armes (Fade, Doppler, Case Hardened…), calculées par la carte graphique : motifs refaits pour Clutchcut, aucun fichier du jeu.
+// Finitions des armes (Fade, Doppler, Case Hardened…), calculées par la carte graphique : motifs refaits pour Rushvod, aucun fichier du jeu.
 import * as T from './three.module.min.js';
 
 // zone peinte : lame (métal, avant la garde), metal, bois, piece (toute la pièce, choisie par le nom de sa matière)

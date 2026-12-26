@@ -10,7 +10,7 @@ function bandeau() {
   if (!voir) { b?.remove(); return; }
   if (!b) { b = document.createElement('div'); b.id = 'maj-bandeau'; b.setAttribute('role', 'status'); document.body.append(b); }
   b.innerHTML = f
-    ? `<div><b>${f.ok ? `Clutchcut est à jour : version ${esc(f.version)}` : `La version ${esc(f.version)} n'a pas démarré`}</b>${f.ok ? liste(f.nouveautes) : '<p>Tu as retrouvé la version précédente. Rien n\'est perdu.</p>'}</div><button type="button" data-m="vu">OK</button>`
+    ? `<div><b>${f.ok ? `Rushvod est à jour : version ${esc(f.version)}` : `La version ${esc(f.version)} n'a pas démarré`}</b>${f.ok ? liste(f.nouveautes) : '<p>Tu as retrouvé la version précédente. Rien n\'est perdu.</p>'}</div><button type="button" data-m="vu">OK</button>`
     : oblige ? `<div><b>Mise à jour obligatoire</b><p>${M.prete ? `La version ${esc(M.prete)} est prête. Installe-la pour refaire des clips. Tes clips et tes réglages restent.`
       : M.etat === 'erreur' ? 'Le téléchargement a échoué. Vérifie ta connexion, puis réessaie.' : `Téléchargement de la version ${esc(M.bloque)} : ${M.progres} %. Tes clips restent accessibles.`}</p></div>${M.prete ? '<button type="button" data-m="installer">Mettre à jour</button>' : M.etat === 'erreur' ? '<button type="button" data-m="reessayer">Réessayer</button>' : ''}`
     : `<div><b>Version ${esc(M.prete)} prête</b>${liste(M.nouveautes)}<p>Elle s'installe à la prochaine ouverture de l'app.</p></div><button type="button" class="sec" data-m="tard">Plus tard</button><button type="button" data-m="installer">Installer maintenant</button>`;
@@ -32,7 +32,7 @@ async function installer() {
     try { if ((await fetch('/api/maj', {cache: 'no-store'})).ok) return location.reload(); } catch (e) {}
     await new Promise(r => setTimeout(r, 1500));
   }
-  b.innerHTML = '<div><b>L\'app ne répond pas</b><p>Ouvre-la avec l\'icône Clutchcut du Bureau.</p></div>';
+  b.innerHTML = '<div><b>L\'app ne répond pas</b><p>Ouvre-la avec l\'icône Rushvod du Bureau.</p></div>';
 }
 function afficher() {
   const t = $('#maj-etat'); if (!t) return;
@@ -56,7 +56,7 @@ $('#maj-chercher').onclick = async () => {
   try { M = await envoi('chercher'); afficher(); } catch (e) { alert(e.message); } finally { b.textContent = 'Vérifier maintenant'; b.disabled = false; }
 };
 window.majLire = lire;
-const liaison = r => { $('#li-etat').textContent = r.nombre ? `Le site ${r.site.replace('https://', '')} peut utiliser Clutchcut sur ce PC, depuis ${r.nombre} navigateur${r.nombre > 1 ? 's' : ''}.` : 'Aucun site ne peut utiliser Clutchcut sur ce PC.'; $('#li-retirer').hidden = !r.nombre; };
+const liaison = r => { $('#li-etat').textContent = r.nombre ? `Le site ${r.site.replace('https://', '')} peut utiliser Rushvod sur ce PC, depuis ${r.nombre} navigateur${r.nombre > 1 ? 's' : ''}.` : 'Aucun site ne peut utiliser Rushvod sur ce PC.'; $('#li-retirer').hidden = !r.nombre; };
 api('/api/liaison/acces').then(liaison).catch(() => {});
 $('#li-retirer').onclick = () => confirm('Retirer l\'accès du site ? Il redemandera ton accord la prochaine fois.') && api('/api/liaison/retirer', {method: 'POST'}).then(liaison).catch(e => alert(e.message));
 lire();

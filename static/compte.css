@@ -1,0 +1,59 @@
+/* Comptes : écran de connexion plein écran, et coin « compte » de la barre */
+html.cc-attend body>*{visibility:hidden}
+#cc-porte{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--fond);color:var(--txt)}
+#cc-porte[open]{display:grid;grid-template-columns:minmax(440px,.8fr) 1fr}
+#cc-porte::backdrop{background:var(--fond)}
+#cc-porte [hidden]{display:none!important}
+.cc-gauche{display:flex;flex-direction:column;min-height:0;overflow:auto;padding:26px clamp(22px,4vw,64px) 28px}
+.cc-haut{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+#cc-porte form{width:100%;max-width:380px;margin:auto;padding:28px 0;display:grid;gap:16px}
+#cc-porte h2{font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1.02;margin:0}
+#cc-porte p{margin:0;color:var(--doux);text-wrap:pretty}
+#cc-porte .cc-p{font-size:16px;margin:-6px 0 6px;overflow-wrap:anywhere}
+.cc-ch{display:grid;gap:7px;font-weight:600}.cc-ch small{font-weight:400;font-size:12.5px;color:var(--doux)}
+.cc-in{position:relative;display:block}
+#cc-porte input{min-height:48px;font-size:16px;border-radius:12px}#cc-porte input[name=mdp]{padding-right:92px}
+#cc-porte .cc-voir{position:absolute;right:6px;top:6px;min-height:36px;padding:0 10px;background:none;box-shadow:none;color:var(--doux);font-size:13px}
+#cc-porte .cc-voir:hover{background:none;color:var(--txt)}
+.cc-lien{all:unset;background:none!important;cursor:pointer;color:var(--txt)!important;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--trait2);padding:4px 0;width:fit-content}
+.cc-lien:hover{text-decoration-color:currentColor}.cc-lien:focus-visible{outline:2px solid var(--or);outline-offset:2px;border-radius:4px}.cc-lien:disabled{opacity:.45;cursor:default}
+#cc-porte form>.cc-lien{margin-top:-8px}
+#cc-porte .cc-go{min-height:50px;font-size:15.5px;border-radius:12px}
+#cc-porte .cc-err{color:var(--danger,#ff8b9b);font-size:14px;font-weight:600}#cc-porte .cc-err:empty{display:none}#cc-porte .cc-err.bien{color:var(--vert)}
+#cc-porte .cc-note{font-size:12.5px;padding-top:14px;border-top:1px solid var(--trait)}
+.cc-sans{align-self:center;color:var(--doux)!important}
+#cc-porte .cc-go.danger{background:var(--rouge);color:#fff}
+/* trois vrais clips verticaux ; seul celui du milieu tourne */
+.cc-scene{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:clamp(14px,1.8vw,28px);background:var(--surf);border-left:1px solid var(--trait)}
+.cc-scene>*{flex:none;height:min(74vh,760px);aspect-ratio:9/16;object-fit:cover;border-radius:22px;background:var(--surf2)}
+.cc-scene>img{opacity:.42}.cc-scene>img:first-child{margin-top:-14vh}.cc-scene>img:last-child{margin-top:14vh}
+/* déjà connecté : simple fenêtre */
+#cc-porte.petit{margin:auto;width:min(440px,92vw);height:fit-content;max-height:92dvh;border-radius:18px;border:1px solid var(--trait);background:var(--surf)}
+#cc-porte.petit[open]{display:block}#cc-porte.petit::backdrop{background:#0009}
+#cc-porte.petit .cc-scene,#cc-porte.petit .marque{display:none}#cc-porte.petit .cc-gauche{padding:20px 26px 6px}#cc-porte.petit .cc-haut{justify-content:flex-end;order:1;padding-bottom:18px}
+#cc-porte.petit form{padding:8px 0 14px;max-width:none}#cc-porte.petit h2{font-size:25px}#cc-porte.petit .cc-haut .cc-x{width:100%}
+/* barre */
+#cc-compte{position:relative;flex:none}
+.cc-entrer{min-height:42px;border-radius:12px}
+#cc-compte .cc-puce{background:none;color:var(--txt);padding:0 10px 0 5px;min-height:42px;border-radius:12px;gap:8px}
+#cc-compte .cc-puce:hover,#cc-compte .cc-puce[aria-expanded=true]{background:var(--surf2)}
+.cc-puce i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--or);color:var(--sur-or);font:700 14px/1 var(--t-texte)}
+.cc-puce span{max-width:120px;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.cc-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:80;width:250px;padding:8px;border-radius:14px;background:var(--surf);box-shadow:0 0 0 1px var(--trait),0 18px 46px #0007}
+.cc-menu[hidden]{display:none}
+.cc-menu p{margin:0 0 6px;padding:8px 10px 12px;border-bottom:1px solid var(--trait);display:grid;gap:2px}.cc-menu p span{color:var(--doux);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+#cc-compte .cc-menu button{width:100%;justify-content:flex-start;background:none;color:var(--txt);box-shadow:none;padding:0 10px;font-weight:500}
+#cc-compte .cc-menu button:hover{background:var(--surf3)}#cc-compte .cc-menu .cc-rouge{color:var(--danger,#ff8b9b)}
+@media(max-width:1500px){.cc-puce span{display:none}#cc-compte .cc-puce{padding:0 5px}}
+@media(max-width:900px){#cc-porte[open]{grid-template-columns:1fr}.cc-scene{display:none}#cc-porte h2{font-size:32px}.cc-menu{position:fixed;top:64px;right:12px}}
+html[data-theme=light] :is(#cc-porte .cc-err:not(.bien),#cc-compte .cc-menu .cc-rouge){color:#a81c2c}html[data-theme=light] #cc-porte .cc-err.bien{color:#0b6b4a}
+html[data-theme=light] #cc-porte .cc-go.danger{background:#a81c2c}html:not([data-theme=light]) #cc-porte .cc-go.danger{color:#26060b}
+@media(max-width:700px){#barre .hdroite .rs{display:none}}
+
+/* rester connecté, Twitch */
+.cc-rang{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+.cc-reste{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer;min-height:28px}
+#cc-porte .cc-reste input{appearance:auto;accent-color:var(--or);width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;cursor:pointer}
+#cc-porte .cc-twitch{min-height:50px;border-radius:12px;font-size:15.5px;gap:10px;background:#7a3cf0;color:#fff}#cc-porte .cc-twitch:hover{background:#6a2ee0}
+#cc-porte .cc-ou{display:flex;align-items:center;gap:12px;font-size:13px}.cc-ou:before,.cc-ou:after{content:"";flex:1;height:1px;background:var(--trait)}
+#cc-porte.sans-mail form>:is(.cc-ch,.cc-rang,.cc-go,.cc-bas){display:none}

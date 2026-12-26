@@ -1,9 +1,9 @@
 /* Couche « site » : la page est celle de l'app, et le travail se fait sur le PC de la personne.
-   Relié (html.pc) : la page parle à Clutchcut sur http://127.0.0.1:8780, avec les clés données par la fenêtre Windows « Autoriser ».
+   Relié (html.pc) : la page parle à Rushvod sur http://127.0.0.1:8780, avec les clés données par la fenêtre Windows « Autoriser ».
    Pas relié : une vitrine vide ; tout ce qui demande le PC propose de le relier. Rien ne part ailleurs que sur ce PC. */
 (() => {
-if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location = location.href; } catch (e) {} throw Error('Clutchcut ne s\'affiche pas dans un autre site.'); }
-const SETUP = 'https://github.com/sencerlever-oss/clutchcut/releases/latest/download/Clutchcut-Setup.exe';
+if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location = location.href; } catch (e) {} throw Error('Rushvod ne s\'affiche pas dans un autre site.'); }
+const SETUP = 'https://github.com/sencerlever-oss/rushvod/releases/latest/download/Clutchcut-Setup.exe';  // Rushvod-Setup.exe dès que la 1.3.0 est publiée
 const PC = window.CC_PC || 'http://127.0.0.1:8780';
 const VOD = /^https:\/\/(www\.|m\.)?(twitch\.tv|youtube\.com|youtu\.be)\/[\w\-./?=&%]{1,300}$/;
 const windows = /Windows/.test(navigator.userAgent), html = document.documentElement;
@@ -24,7 +24,9 @@ const appel = ms => { const a = new AbortController(), t = setTimeout(() => a.ab
   return vrai(PC + '/api/liaison', {headers: entete(), signal: a.signal, cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => j?.app === 'clutchcut' ? j : null).catch(() => null).finally(() => clearTimeout(t)); };
 const plusVieux = (a, b) => { const n = v => String(v).split('.').map(Number), [x, y] = [n(a), n(b)]; for (let i = 0; a && b && i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
 // jamais contactée avant que la personne ait relié son PC : le navigateur ne pose donc aucune question en arrivant sur le site
-const pret = cles && windows ? appel(8000).then(j => { pc = !!j?.autorise; html.classList.toggle('pc', pc); vieille = pc && plusVieux(j.version, window.CC_VERSION); if (j && !pc) garder(null); return pc; }) : Promise.resolve(false);
+// sans compte connecté, le site reste une vitrine : les projets du PC ne s'affichent pas
+const compte = window.CC_COMPTE;
+const pret = cles && windows && compte.connecte ? appel(8000).then(j => { pc = !!j?.autorise; html.classList.toggle('pc', pc); vieille = pc && plusVieux(j.version, window.CC_VERSION); if (j && !pc) garder(null); return pc; }) : Promise.resolve(false);
 
 html.classList.add('site'); window.CC_PRET = pret;
 
@@ -36,7 +38,7 @@ window.fetch = async (u, o = {}) => {
   if (await pret) {
     let r;
     try { r = await vrai(PC + u, {...o, headers: entete(o.headers)}); }
-    catch (e) { if (c !== '/api/maj' && o.signal?.aborted !== true) perdu(); throw c === '/api/maj' ? e : Error('Clutchcut ne répond plus sur ton PC.'); }
+    catch (e) { if (c !== '/api/maj' && o.signal?.aborted !== true) perdu(); throw c === '/api/maj' ? e : Error('Rushvod ne répond plus sur ton PC.'); }
     if (r.status === 401) { garder(null); location.reload(); return new Promise(() => {}); }
     return r;
   }
@@ -80,7 +82,7 @@ function protocole(u) {
   f.src = u;
 }
 // plan B : le navigateur bloque la liaison -> la même interface, servie par l'app dans un onglet
-function planB() { tour++; protocole('clutchcut://ouvrir' + (lien ? '?vod=' + encodeURIComponent(lien) : '')); fenetre('Clutchcut s\'ouvre dans un onglet', 'C\'est la même interface, servie par ton PC. Si le navigateur demande l\'autorisation, accepte.', {installer: true}); }
+function planB() { tour++; protocole('clutchcut://ouvrir' + (lien ? '?vod=' + encodeURIComponent(lien) : '')); fenetre('Rushvod s\'ouvre dans un onglet', 'C\'est la même interface, servie par ton PC. Si le navigateur demande l\'autorisation, accepte.', {installer: true}); }
 const NAV = navigator.brave ? 'brave' : /OPR\//.test(navigator.userAgent) ? 'opera' : /Edg\//.test(navigator.userAgent) ? 'edge' : /Firefox\//.test(navigator.userAgent) ? 'firefox' : 'chrome';
 const AIDE = {
   chrome: ['Clique sur l\'icône à gauche de l\'adresse du site.', 'Autorise l\'accès au <b>réseau local</b> ou aux <b>applis de cet appareil</b>.', 'Reviens ici et clique sur Réessayer.'],
@@ -93,27 +95,28 @@ async function permission() {
   for (const n of ['loopback-network', 'local-network-access', 'local-network']) try { const s = (await navigator.permissions.query({name: n})).state; if (s === 'denied') return s; vu = vu || s; } catch (e) {}
   return vu;
 }
-const bloqueAff = () => fenetre('Ton navigateur bloque la liaison', 'Il empêche ce site de parler à Clutchcut sur ton PC.', {bouton: 'Réessayer', action: () => relier(lien), planB: true, etapes: AIDE[NAV]});
+const bloqueAff = () => fenetre('Ton navigateur bloque la liaison', 'Il empêche ce site de parler à Rushvod sur ton PC.', {bouton: 'Réessayer', action: () => relier(lien), planB: true, etapes: AIDE[NAV]});
 async function relier(v = '') {
+  if (!compte.connecte) { d.close(); return compte.entrer({vod: v}); }
   lien = v; const n = ++tour, fini = () => n !== tour || !d.open;
-  if (!windows) return fenetre('Il te faut un PC Windows', 'Clutchcut fabrique les clips sur ton PC, avec Windows 10 ou 11. Ouvre cette page depuis ton PC.');
-  fenetre('Je cherche Clutchcut sur ton PC', 'Si le navigateur demande l\'accès à ton appareil ou à ton réseau local, accepte.');
+  if (!windows) return fenetre('Il te faut un PC Windows', 'Rushvod fabrique les clips sur ton PC, avec Windows 10 ou 11. Ouvre cette page depuis ton PC.');
+  fenetre('Je cherche Rushvod sur ton PC', 'Si le navigateur demande l\'accès à ton appareil ou à ton réseau local, accepte.');
   let j = await appel(60000);
   if (fini()) return;
   if (!j && await permission() === 'denied') return bloqueAff();
   if (!j) {
     protocole('clutchcut://fond');
-    fenetre('Clutchcut démarre sur ton PC', 'Si le navigateur demande d\'ouvrir Clutchcut, accepte. Ça prend quelques secondes.');
+    fenetre('Rushvod démarre sur ton PC', 'Si le navigateur demande d\'ouvrir Rushvod, accepte. Ça prend quelques secondes.');
     for (let i = 0; !j && i < 90; i++) {
       await dodo(1000); if (fini()) return;
       j = await appel(3000); if (fini()) return;
-      if (!j && i === 9) fenetre('Clutchcut ne répond pas encore', 'S\'il est déjà installé, ferme-le puis rouvre-le : il se mettra à jour.', {bouton: 'Réessayer', action: () => relier(lien), installer: true, planB: true});
+      if (!j && i === 9) fenetre('Rushvod ne répond pas encore', 'S\'il est déjà installé, ferme-le puis rouvre-le : il se mettra à jour.', {bouton: 'Réessayer', action: () => relier(lien), installer: true, planB: true});
       if (!j && i % 5 === 4 && await permission() === 'denied') return bloqueAff();
     }
     if (!j) return;
   }
   if (!j.autorise) {
-    fenetre('Autorise le site sur ton PC', 'Une fenêtre Clutchcut vient de s\'ouvrir sur ton PC. Clique sur « Oui ».');
+    fenetre('Autorise le site sur ton PC', 'Une fenêtre Rushvod vient de s\'ouvrir sur ton PC. Clique sur « Oui ».');
     let r, c = {};
     try { r = await vrai(PC + '/api/liaison/demander', {method: 'POST'}); c = await r.json(); } catch (e) {}
     if (fini()) return;
@@ -122,7 +125,7 @@ async function relier(v = '') {
   }
   location.hash = lien ? 'vod=' + encodeURIComponent(lien) : ''; location.reload();
 }
-const demander = () => fenetre('Relie ton PC pour continuer', 'Tes clips, tes clés et tes réglages restent sur ton PC. Le site s\'en sert pour travailler, sans rien envoyer ailleurs.', {bouton: 'Relier mon PC', action: () => relier(), installer: true});
+const demander = (v = '') => !compte.connecte ? compte.entrer() : fenetre('Relie ton PC pour continuer', 'Tes clips, tes clés et tes réglages restent sur ton PC. Le site s\'en sert pour travailler, sans rien envoyer ailleurs.', {bouton: 'Relier mon PC', action: () => relier(v), installer: true});
 let verifie = false;
 async function perdu() {  // une seule demande ratée ne veut rien dire (PC chargé, sortie de veille) : on insiste avant d'alerter
   if (!d || d.open || verifie || window.CC_MAJ) return;
@@ -130,7 +133,7 @@ async function perdu() {  // une seule demande ratée ne veut rien dire (PC char
   try {
     for (let i = 0; i < 3; i++) { if (await appel(5000)) return; await dodo(1500); }
     if (d.open || window.CC_MAJ) return;
-    fenetre('Clutchcut s\'est arrêté', 'Il ne répond plus sur ton PC. Un montage en cours pourra être relancé depuis Projets.', {bouton: 'Redémarrer', action: () => relier()});
+    fenetre('Rushvod s\'est arrêté', 'Il ne répond plus sur ton PC. Un montage en cours pourra être relancé depuis Projets.', {bouton: 'Redémarrer', action: () => relier()});
     const n = tour;
     while (d.open && n === tour) { await dodo(3000); if (n === tour && d.open && await appel(5000)) { d.close(); charger().catch(() => {}); } }  // revenu tout seul
   } finally { verifie = false; }
@@ -165,7 +168,7 @@ addEventListener('DOMContentLoaded', async () => {
 #site-dlg ol{margin:12px 0 0;padding-left:20px;color:var(--doux);line-height:1.55}#site-dlg ol b{color:var(--txt);font-weight:600}#site-dlg ol[hidden]{display:none}
 #site-barre{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:55;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:14px;background:var(--surf);color:var(--txt);box-shadow:0 0 0 1px var(--trait),0 18px 50px rgba(0,0,0,.35);max-width:calc(100vw - 32px)}`;
   document.head.append(css);
-  document.body.insertAdjacentHTML('beforeend', `<dialog id="site-dlg"><h2></h2><p></p><ol hidden></ol><div class="site-non"><b>Pas encore installé ?</b><p>Installe Clutchcut une seule fois (Windows 10 et 11, 46 Mo), puis reviens ici.</p></div>
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="site-dlg"><h2></h2><p></p><ol hidden></ol><div class="site-non"><b>Pas encore installé ?</b><p>Installe Rushvod une seule fois (Windows 10 et 11, 46 Mo), puis reviens ici.</p></div>
 <div class="bas"><button type="button" class="site-go"></button><a class="site-tele" href="${SETUP}"><button type="button" class="sec">Télécharger</button></a><button type="button" class="sec site-b">Ouvrir dans un onglet</button><button type="button" class="sec site-x">Fermer</button></div></dialog>`);
   d = document.getElementById('site-dlg');
   $d('.site-go').onclick = () => suite && suite();
@@ -177,16 +180,18 @@ addEventListener('DOMContentLoaded', async () => {
   $('#etatia').after(dl);
   if (!windows) dl.onclick = e => { e.preventDefault(); relier(); };
   $('.k-champ').insertAdjacentHTML('afterend', `<p class="site-note">Gratuit. Première fois ? <a href="${SETUP}">Installe l'app</a> (Windows 10 et 11, 46 Mo).</p>`);
-  $('.k-fin').insertAdjacentHTML('afterend', '<p class="site-legal">Les images montrent des extraits de lives de Jetix, Oqald, Dralii et Hiro, montés à titre de démonstration. Ces streamers ne sont ni partenaires ni sponsors de Clutchcut. Retrait sur simple demande. Les noms et logos des jeux appartiennent à leurs éditeurs.</p>');
+  $('.k-fin').insertAdjacentHTML('afterend', '<p class="site-legal">Les images montrent des extraits de lives de Jetix, Oqald, Dralii et Hiro, montés à titre de démonstration. Ces streamers ne sont ni partenaires ni sponsors de Rushvod. Retrait sur simple demande. Les noms et logos des jeux appartiennent à leurs éditeurs.</p>');
 
   if (await pret) { if (vieille) window.fetch('/api/maj/chercher', {method: 'POST', body: '{}', headers: {'Content-Type': 'application/json'}}).then(() => window.majLire?.()).catch(() => {}); return; }  // app plus ancienne que le site : elle se met à jour. Relié : la page fonctionne comme dans l'app, sans rien de plus
 
-  if (cles && windows) {  // déjà relié, mais Clutchcut est éteint
-    document.body.insertAdjacentHTML('beforeend', '<div id="site-barre" role="status"><span>Clutchcut est éteint sur ton PC.</span><button type="button">Démarrer</button></div>');
+  if (cles && windows && compte.connecte) {  // déjà relié, mais Rushvod est éteint
+    document.body.insertAdjacentHTML('beforeend', '<div id="site-barre" role="status"><span>Rushvod est éteint sur ton PC.</span><button type="button">Démarrer</button></div>');
     $('#site-barre button').onclick = () => relier();
   }
   const v0 = new URLSearchParams(location.hash.slice(1)).get('vod');
   if (v0 && VOD.test(v0)) { $('#k-src-lien').value = v0; history.replaceState(null, '', location.pathname); }
+  let suiteCompte = null; try { suiteCompte = sessionStorage.getItem('cc_suite'); sessionStorage.removeItem('cc_suite'); } catch (e) {}
+  if (suiteCompte !== null && compte.connecte) { if (VOD.test(suiteCompte)) $('#k-src-lien').value = suiteCompte; demander(VOD.test(suiteCompte) ? suiteCompte : ''); }  // il vient de se connecter
   $('#maj-etat').textContent = `Dernière version : ${window.CC_VERSION}. L'app se met à jour toute seule.`;
   actusAff = async () => { $('#actus').innerHTML = '<div class="vide-pub"><b>Les actus s\'affichent une fois ton PC relié</b><span>CS2, Valorant, League of Legends et Rocket League, mises à jour à chaque ouverture.</span></div>'; };
 
