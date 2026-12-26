@@ -42,6 +42,7 @@ function lancer() {
   };
   const image = t => {
     if (t - avant < 32 || document.hidden) return; avant = t;  // 30 images par seconde suffisent
+    if (t > 8000 && typeof E !== 'undefined' && (E.jobs || []).some(j => j.etat == 'en cours')) return;  // un montage tourne : la carte graphique est pour lui, le fond se fige
     lisse += (defile - lisse) * .16; sx += (mx - sx) * .06; sy += (my - sy) * .06;
     if (calme && !bouge && Math.abs(defile - lisse) < .5) return; bouge = false;
     if (cache()) return;  // la démo claire couvre tout : rien à dessiner

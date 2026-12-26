@@ -2,6 +2,7 @@
    Relié (html.pc) : la page parle à Clutchcut sur http://127.0.0.1:8780, avec les clés données par la fenêtre Windows « Autoriser ».
    Pas relié : une vitrine vide ; tout ce qui demande le PC propose de le relier. Rien ne part ailleurs que sur ce PC. */
 (() => {
+if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location = location.href; } catch (e) {} throw Error('Clutchcut ne s\'affiche pas dans un autre site.'); }
 const SETUP = 'https://github.com/sencerlever-oss/clutchcut/releases/latest/download/Clutchcut-Setup.exe';
 const PC = window.CC_PC || 'http://127.0.0.1:8780';
 const VOD = /^https:\/\/(www\.|m\.)?(twitch\.tv|youtube\.com|youtu\.be)\/[\w\-./?=&%]{1,300}$/;
@@ -14,15 +15,16 @@ const VIDE = {
   '/api/effets': {types: {}, bonus: [], polices: [], mes_sons: [], visuels: [], musiques_edit: [], sons: [], durees: {}, memes: [], references: []},
 };
 const vrai = window.fetch.bind(window), dodo = ms => new Promise(r => setTimeout(r, ms));
-let cles = null, pc = false;
+let cles = null, pc = false, vieille = false;
 try { cles = JSON.parse(localStorage.cc_pc || 'null'); } catch (e) {}
 const garder = c => { cles = c; try { c ? localStorage.cc_pc = JSON.stringify(c) : localStorage.removeItem('cc_pc'); } catch (e) {} };
 const entete = h => { const x = new Headers(h || {}); if (cles) x.set('X-Clutchcut', cles.cle); return x; };
 // l'app répond-elle ? null si elle est éteinte ou si le navigateur bloque
 const appel = ms => { const a = new AbortController(), t = setTimeout(() => a.abort(), ms);
   return vrai(PC + '/api/liaison', {headers: entete(), signal: a.signal, cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => j?.app === 'clutchcut' ? j : null).catch(() => null).finally(() => clearTimeout(t)); };
+const plusVieux = (a, b) => { const n = v => String(v).split('.').map(Number), [x, y] = [n(a), n(b)]; for (let i = 0; a && b && i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
 // jamais contactée avant que la personne ait relié son PC : le navigateur ne pose donc aucune question en arrivant sur le site
-const pret = cles && windows ? appel(8000).then(j => { pc = !!j?.autorise; html.classList.toggle('pc', pc); if (j && !pc) garder(null); return pc; }) : Promise.resolve(false);
+const pret = cles && windows ? appel(8000).then(j => { pc = !!j?.autorise; html.classList.toggle('pc', pc); vieille = pc && plusVieux(j.version, window.CC_VERSION); if (j && !pc) garder(null); return pc; }) : Promise.resolve(false);
 
 html.classList.add('site'); window.CC_PRET = pret;
 
@@ -121,7 +123,18 @@ async function relier(v = '') {
   location.hash = lien ? 'vod=' + encodeURIComponent(lien) : ''; location.reload();
 }
 const demander = () => fenetre('Relie ton PC pour continuer', 'Tes clips, tes clés et tes réglages restent sur ton PC. Le site s\'en sert pour travailler, sans rien envoyer ailleurs.', {bouton: 'Relier mon PC', action: () => relier(), installer: true});
-function perdu() { if (!d || d.open) return; fenetre('Clutchcut s\'est arrêté', 'Il ne répond plus sur ton PC.', {bouton: 'Redémarrer', action: () => relier()}); }
+let verifie = false;
+async function perdu() {  // une seule demande ratée ne veut rien dire (PC chargé, sortie de veille) : on insiste avant d'alerter
+  if (!d || d.open || verifie || window.CC_MAJ) return;
+  verifie = true;
+  try {
+    for (let i = 0; i < 3; i++) { if (await appel(5000)) return; await dodo(1500); }
+    if (d.open || window.CC_MAJ) return;
+    fenetre('Clutchcut s\'est arrêté', 'Il ne répond plus sur ton PC. Un montage en cours pourra être relancé depuis Projets.', {bouton: 'Redémarrer', action: () => relier()});
+    const n = tour;
+    while (d.open && n === tour) { await dodo(3000); if (n === tour && d.open && await appel(5000)) { d.close(); charger().catch(() => {}); } }  // revenu tout seul
+  } finally { verifie = false; }
+}
 function analyser(champ) {
   let v = champ.value.trim();
   if (!v) return champ.focus();
@@ -166,7 +179,7 @@ addEventListener('DOMContentLoaded', async () => {
   $('.k-champ').insertAdjacentHTML('afterend', `<p class="site-note">Gratuit. Première fois ? <a href="${SETUP}">Installe l'app</a> (Windows 10 et 11, 46 Mo).</p>`);
   $('.k-fin').insertAdjacentHTML('afterend', '<p class="site-legal">Les images montrent des extraits de lives de Jetix, Oqald, Dralii et Hiro, montés à titre de démonstration. Ces streamers ne sont ni partenaires ni sponsors de Clutchcut. Retrait sur simple demande. Les noms et logos des jeux appartiennent à leurs éditeurs.</p>');
 
-  if (await pret) return;  // relié : la page fonctionne comme dans l'app, sans rien de plus
+  if (await pret) { if (vieille) window.fetch('/api/maj/chercher', {method: 'POST', body: '{}', headers: {'Content-Type': 'application/json'}}).then(() => window.majLire?.()).catch(() => {}); return; }  // app plus ancienne que le site : elle se met à jour. Relié : la page fonctionne comme dans l'app, sans rien de plus
 
   if (cles && windows) {  // déjà relié, mais Clutchcut est éteint
     document.body.insertAdjacentHTML('beforeend', '<div id="site-barre" role="status"><span>Clutchcut est éteint sur ton PC.</span><button type="button">Démarrer</button></div>');

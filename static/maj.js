@@ -24,6 +24,7 @@ function bandeau() {
 }
 async function installer() {
   try { await envoi('installer'); } catch (e) { alert(e.message); return; }
+  window.CC_MAJ = true;  // l'app va se couper un instant : c'est voulu
   const b = $('#maj-bandeau') || document.body.appendChild(Object.assign(document.createElement('div'), {id: 'maj-bandeau'}));
   b.innerHTML = '<div><b>Installation en cours</b><p>L\'app se ferme et se rouvre toute seule. Garde cette page ouverte.</p></div>';
   await new Promise(r => setTimeout(r, 3000));

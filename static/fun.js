@@ -175,12 +175,14 @@ q('#da-refait').onclick = async () => {
     const j = await api('/api/fun/refaire', {method: 'POST', body: JSON.stringify({dossier, fichier: clip.fichier, da, titre: q('#da-titre').value, sans: $$('[data-m]', E2).filter(i => !i.checked).map(i => +i.dataset.m), sans_anims: $$('[data-an]', E2).filter(i => !i.checked).map(i => +i.dataset.an)})});
     E2.close(); toast('Le clip se refait, environ 1 minute');
     const t = setInterval(async () => {
-      const x = ((await api('/api/etat').catch(() => ({}))).jobs || []).find(x => x.id === j.id);
+      const e = await api('/api/etat').catch(() => null);
+      if (!e) return;  // coupure passagère : on redemandera
+      const x = (e.jobs || []).find(x => x.id === j.id);
       if (x && ['en cours', 'en attente'].includes(x.etat)) return;
       clearInterval(t);
       if (!x || x.etat !== 'terminé') return toast((x && x.etape) || 'Le clip n\'a pas pu être refait', 1);
       toast('Clip refait'); charger();
-      if (MAN && MAN._d === dossier) { await voir(dossier); $$('#vclips video').forEach(v => { v.src += '?t=' + Date.now(); v.poster += '&t=' + Date.now(); }); }
+      if (MAN && MAN._d === dossier) { await voir(dossier); $$('#vclips video').forEach(v => { v.src += (v.src.includes('?') ? '&' : '?') + 't=' + Date.now(); v.poster += '&t=' + Date.now(); }); }
     }, 2000);
   } catch (x) { toast(x.message, 1); }
   b.disabled = false;
