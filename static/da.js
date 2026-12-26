@@ -13,7 +13,7 @@ $('#fond').insertAdjacentHTML('beforeend',[['cadre',6,16,34,-14,0],['lecture',14
 let enVol=false;
 function morph(depuis,maj,vers){return morphs([[depuis,vers]],maj)}
 function morphs(paires,maj){
- if(calme||enVol||document.hidden||!document.startViewTransition)return Promise.resolve(maj());
+ if(calme||enVol||document.hidden||innerWidth<=760||!document.startViewTransition)return Promise.resolve(maj());
  enVol=true;const cibles=[];const nomme=(e,n)=>{if(e)e.style.viewTransitionName=n};
  const vu=e=>e&&e.getClientRects().length?e:null,trouve=v=>vu(typeof v==='function'?v():typeof v==='string'?$(v):v);
  const src=paires.map(p=>trouve(p[0]));src.forEach((e,i)=>nomme(e,'kv'+i));document.body.classList.add('coupe');
@@ -37,7 +37,7 @@ page=function(p){if(p===PAGE){page0(p);return trait()}
  return iris(b,maj)};
 // nouvelle page : elle s'ouvre en rond à partir de l'onglet touché
 function iris(depuis,maj){
- if(calme||enVol||document.hidden||!document.startViewTransition)return maj();
+ if(calme||enVol||document.hidden||innerWidth<=760||!document.startViewTransition)return maj();
  const h=document.documentElement,r=depuis&&depuis.getBoundingClientRect?depuis.getBoundingClientRect():null;
  h.style.setProperty('--ix',(r?r.left+r.width/2:innerWidth/2)+'px');h.style.setProperty('--iy',(r?r.top+r.height/2:0)+'px');
  enVol=true;h.classList.add('iris');
@@ -90,22 +90,22 @@ const dessine=()=>{requestAnimationFrame(dessine);
  if(cv.width!==Math.round(L*dpr)){cv.width=Math.round(L*dpr);cv.height=Math.round(Ht*dpr)}
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,L,Ht);
  const t=calme?TOTAL-1.5:((performance.now()-t0)/1000)%TOTAL;
- const h=Ht-12,w1=h*16/9,w2=h*9/16,x2=L-w2-6,y=6,or=getComputedStyle(cv).getPropertyValue('--or').trim()||'#5b7cfa';
+ const haut=Ht>L*.7,h=haut?L*9/16:Ht-12,w1=h*16/9,y=haut?0:6,y2=haut?h+12:y,h2=haut?Ht-y2-2:h,w2=h2*9/16,x2=haut?(L-w2)/2:L-w2-6,or=getComputedStyle(cv).getPropertyValue('--or').trim()||'#5b7cfa';
  const fin=doux((t-(TOTAL-.6))/.6); // fondu avant de recommencer
  g.save();rond(0,y,w1,h,16);g.clip();image([0,0,1,1],0,y,w1,h);g.fillStyle=getComputedStyle(cv).getPropertyValue('--voile')||'rgba(6,7,11,.74)';g.fillRect(0,y,w1,h);
  ZONES.forEach(z=>{const q=doux((t-z.t)/.35)*(1-fin);if(!q)return;const [a,b,c,d]=z.s;g.globalAlpha=q;
   g.drawImage(v,a*v.videoWidth,b*v.videoHeight,c*v.videoWidth,d*v.videoHeight,a*w1,y+b*h,c*w1,d*h);g.globalAlpha=1});
  g.restore();
- g.fillStyle=getComputedStyle(cv).getPropertyValue('--ecran')||'#11131a';rond(x2,y,w2,h,18);g.fill();
- g.save();rond(x2,y,w2,h,18);g.clip();
+ g.fillStyle=getComputedStyle(cv).getPropertyValue('--ecran')||'#11131a';rond(x2,y2,w2,h2,18);g.fill();
+ g.save();rond(x2,y2,w2,h2,18);g.clip();
  let mot='Rushvod lit ta VOD.';
  const volent=[];
  ZONES.forEach(z=>{const q=doux((t-z.t-.45)/VOL);if(t>=z.t)mot=z.txt;if(!q)return;if(q<1){volent.push([z,q]);return}
-  const [a,b,c,d]=z.d;g.globalAlpha=1-fin;image(z.s,x2+a*w2,y+b*h,c*w2,d*h);g.globalAlpha=1});
+  const [a,b,c,d]=z.d;g.globalAlpha=1-fin;image(z.s,x2+a*w2,y2+b*h2,c*w2,d*h2);g.globalAlpha=1});
  g.restore();
  volent.forEach(([z,q])=>{const [sa,sb,sc,sd]=z.s,[a,b,c,d]=z.d,m=(u,w)=>u+(w-u)*q;
   g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=24;
-  image(z.s,m(sa*w1,x2+a*w2),m(y+sb*h,y+b*h)-Math.sin(Math.PI*q)*h*.09,m(sc*w1,c*w2),m(sd*h,d*h));g.restore()});
+  image(z.s,m(sa*w1,x2+a*w2),m(y+sb*h,y2+b*h2)-Math.sin(Math.PI*q)*h*.09,m(sc*w1,c*w2),m(sd*h,d*h2));g.restore()});
  g.font='500 12px Geist,system-ui,sans-serif';g.textBaseline='middle';
  ZONES.forEach(z=>{const q=doux((t-z.t)/.35)*(1-fin);if(!q)return;const [a,b,c,d]=z.s,m=(1-q)*10;
   g.globalAlpha=q;g.strokeStyle=or;g.lineWidth=2;rond(a*w1-m+1,y+b*h-m+1,c*w1+2*m-2,d*h+2*m-2,6);g.stroke();

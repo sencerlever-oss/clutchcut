@@ -76,6 +76,10 @@ function fenetre(titre, texte, {bouton = '', action = null, installer = false, p
   $d('ol').hidden = !etapes; $d('ol').innerHTML = (etapes || []).map(x => `<li>${x}</li>`).join('');
   if (!d.open) d.showModal();
 }
+async function envoyerLien() {
+  const url = location.origin + location.pathname;
+  try { if (navigator.share) await navigator.share({title: 'Rushvod', url}); else { await navigator.clipboard.writeText(url); toast('Lien copié'); } } catch (e) { if (e.name !== 'AbortError') toast(url); }
+}
 function protocole(u) {
   let f = document.getElementById('site-lanceur');
   if (!f) { f = document.createElement('iframe'); f.id = 'site-lanceur'; f.hidden = true; document.body.append(f); }
@@ -99,7 +103,7 @@ const bloqueAff = () => fenetre('Ton navigateur bloque la liaison', 'Il empêche
 async function relier(v = '') {
   if (!compte.connecte) { d.close(); return compte.entrer({vod: v}); }
   lien = v; const n = ++tour, fini = () => n !== tour || !d.open;
-  if (!windows) return fenetre('Il te faut un PC Windows', 'Rushvod fabrique les clips sur ton PC, avec Windows 10 ou 11. Ouvre cette page depuis ton PC.');
+  if (!windows) return fenetre('Continue sur ton PC', 'Rushvod fabrique les clips sur un PC avec Windows 10 ou 11. Envoie-toi le lien, puis ouvre-le sur ton PC.', {bouton: 'Envoyer le lien', action: envoyerLien});
   fenetre('Je cherche Rushvod sur ton PC', 'Si le navigateur demande l\'accès à ton appareil ou à ton réseau local, accepte.');
   let j = await appel(60000);
   if (fini()) return;
@@ -160,7 +164,7 @@ addEventListener('DOMContentLoaded', async () => {
 #site-dlg .site-non{margin-top:18px;padding-top:18px;border-top:1px solid var(--trait)}#site-dlg .site-non[hidden]{display:none}#site-dlg .site-non b{display:block;margin-bottom:4px}
 #site-dlg .bas{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#site-dlg .bas [hidden]{display:none}html:not(.pc) #etatia,html.pc #site-dl,html.pc .site-note{display:none!important}
 .site-note{margin:14px auto 0!important;max-width:none!important;text-align:center;font-size:14px!important;color:var(--doux)}.site-note a{color:var(--txt)}
-@media(max-width:900px){#app{grid-template-rows:auto minmax(0,1fr)!important}#barre{flex-wrap:wrap;height:auto!important;padding:10px 12px 0!important;row-gap:4px!important}#barre .hdroite{margin-left:auto}#barre nav{order:3;flex:1 0 100%;gap:2px!important}#barre nav button{flex:none;padding-inline:11px!important;font-size:14px!important}
+@media(min-width:761px) and (max-width:900px){#app{grid-template-rows:auto minmax(0,1fr)!important}#barre{flex-wrap:wrap;height:auto!important;padding:10px 12px 0!important;row-gap:4px!important}#barre .hdroite{margin-left:auto}#barre nav{order:3;flex:1 0 100%;gap:2px!important}#barre nav button{flex:none;padding-inline:11px!important;font-size:14px!important}
 .page{overflow-x:hidden!important}#p-clips:not(.cache){display:block;overflow:auto}#p-clips>aside,#p-clips>.media{height:auto!important;max-height:none!important;overflow:visible!important}
 .cnx,.regs,.gd-s{grid-template-columns:minmax(0,1fr)!important}.cnx>*,.regs>*,.gd-s>*{min-width:0}}
 @media(max-width:480px){#barre .hdroite{gap:3px!important}#site-dl{padding:0 11px}}
@@ -176,10 +180,10 @@ addEventListener('DOMContentLoaded', async () => {
   d.onclose = () => { tour++; };
 
   const dl = document.createElement('a');
-  dl.href = SETUP; dl.innerHTML = '<button type="button" class="etatia" id="site-dl">Installer l\'app</button>';
+  dl.href = SETUP; dl.innerHTML = '<button type="button" class="etatia" id="site-dl">' + (windows ? 'Installer l\'app' : 'Ouvrir sur mon PC') + '</button>';
   $('#etatia').after(dl);
   if (!windows) dl.onclick = e => { e.preventDefault(); relier(); };
-  $('.k-champ').insertAdjacentHTML('afterend', `<p class="site-note">Gratuit. Première fois ? <a href="${SETUP}">Installe l'app</a> (Windows 10 et 11, 46 Mo).</p>`);
+  $('.k-champ').insertAdjacentHTML('afterend', windows ? `<p class="site-note">Gratuit. Première fois ? <a href="${SETUP}">Installe l'app</a> (Windows 10 et 11, 46 Mo).</p>` : `<p class="site-note">Gratuit. Les clips se fabriquent sur ton PC Windows.</p>`);
   $('.k-fin').insertAdjacentHTML('afterend', '<p class="site-legal">Les images montrent des extraits de lives de Jetix, Oqald, Dralii et Hiro, montés à titre de démonstration. Ces streamers ne sont ni partenaires ni sponsors de Rushvod. Retrait sur simple demande. Les noms et logos des jeux appartiennent à leurs éditeurs.</p>');
 
   if (await pret) { if (vieille) window.fetch('/api/maj/chercher', {method: 'POST', body: '{}', headers: {'Content-Type': 'application/json'}}).then(() => window.majLire?.()).catch(() => {}); return; }  // app plus ancienne que le site : elle se met à jour. Relié : la page fonctionne comme dans l'app, sans rien de plus
