@@ -228,7 +228,7 @@ function puce() {
 
 // déjà venu sur ce navigateur : on lui propose de se connecter, pas de créer un compte
 const premier = () => { try { return localStorage.cc_pc_de ? 'connexion' : 'inscription'; } catch (e) { return 'inscription'; } };
-window.CC_COMPTE = {get connecte() { return !!S || !ouverte(); }, pret: pretes, ouvrir, entrer: o => ouvrir(premier(), o)};
+window.CC_COMPTE = {ia: async corps => S ? demande('/functions/v1/ia', corps, {jeton: await jeton()}) : null, get connecte() { return !!S || !ouverte(); }, pret: pretes, ouvrir, entrer: o => ouvrir(premier(), o)};
 const sansCompte = () => { try { return !!localStorage.cc_sans_compte; } catch (e) { return true; } };
 if (!S && (SITE || !sansCompte())) html.classList.add('cc-attend');  // pas d'éclair de l'accueil avant l'écran de connexion
 addEventListener('DOMContentLoaded', () => setTimeout(async () => {

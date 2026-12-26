@@ -138,6 +138,7 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="optdlg" aria-labelledb
 <div class="k-ligne" id="opt-minil"><span><b>Mini-jeux en fin de VOD</b><small>Ajoutés aux highlights (devine le joueur, l'équipe...)</small></span><select id="opt-mini" aria-label="Mini-jeux en fin de VOD"><option value="3">Jusqu'à 3</option><option value="2">Jusqu'à 2</option><option value="1">1</option><option value="0">Aucun</option></select></div>
 <div class="k-ligne" id="opt-mus" hidden><span><b>Musique de l'edit</b><small>Un de tes sons, ou aucune</small></span><select id="opt-musique" aria-label="Musique de l'edit"><option value="">Aucune</option></select></div>
 <div class="k-ligne" id="opt-lookl" hidden><span><b>Style des clips</b><small>Sous-titres, killfeed, cam : enregistrés dans Réglages</small></span><select id="opt-look" aria-label="Style des clips"></select></div>
+<div class="k-ligne" id="opt-essai" translate="no" hidden></div>
 <div class="k-ligne" id="opt-choixl"><span><b>Choisir les moments avant le montage</b><small>On te montre ce qu'on a trouvé, tu coches, on monte</small></span><input type="checkbox" class="k-int" data-o="choisir" aria-label="Choisir les moments avant le montage"></div>
 <div class="k-ligne"><span><b>Nombre de clips</b><small id="opt-nbt">Automatique</small></span><input type="range" id="opt-nb" min="0" max="30" value="0" aria-label="Nombre de clips"></div>
 <div class="k-ligne"><span><b>Analyser toute la VOD</b><small>Décoche pour ne prendre qu'un passage</small></span><input type="checkbox" class="k-int" id="opt-tout" checked></div>
@@ -202,6 +203,7 @@ function options(){if(!(E&&E.options_ok))return{};const o={};$$('[data-o]',D).fo
 $('#opt-ok').onclick=async()=>{const o=options(),b=$('#opt-ok');
  if(o.analyse_a&&o.analyse_a<=(o.analyse_de||0))return toast('La fin du passage doit venir après le début',1);
  b.disabled=true;b.textContent='Envoi…';
+ if(window.essaiIA)await essaiIA(demande.lien||demande.fichier.name+' '+demande.fichier.size);
  try{if(demande.lien){const nv=await api('/api/lancer',{method:'POST',body:JSON.stringify({source:demande.lien,jeu:$('#jeu').value,lien_chat:$('#lienchat').value,debut_chat:$('#debutchat').value,options:o})});$('#source').value='';E=await api('/api/etat');morph(D,()=>{D.close();if(nv&&nv.id)window.direct(nv.id)},'#vclips');charger()}
   else{D.close();const fd=new FormData();fd.append('f',demande.fichier);const q=new XMLHttpRequest();q.open('POST','/api/envoyer?jeu='+encodeURIComponent($('#jeu').value)+'&options='+encodeURIComponent(JSON.stringify(o)));
    q.upload.onprogress=e=>$('#envoi').textContent='envoi '+Math.round(e.loaded/e.total*100)+' %';

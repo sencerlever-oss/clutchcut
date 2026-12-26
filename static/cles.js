@@ -4,6 +4,8 @@ const EN = {'Tes clés': 'Your keys', 'Utilisée en premier': 'Used first', 'En 
   'Monter': 'Move up', 'Retirer': 'Remove', 'Sûr ?': 'Sure?', 'Ajouter la clé': 'Add key', 'Vérification…': 'Checking…', 'Clé ajoutée': 'Key added', 'Clé retirée': 'Key removed', 'Emplacement libre': 'Free slot',
   'Colle une clé': 'Paste a key', 'Aucune clé pour l\'instant : sans IA, les clips sont choisis seulement sur les kills.': 'No key yet: without AI, clips are picked from kills only.',
   'Le relais le plus sûr est un autre service. Chez Google, la limite gratuite compte par projet : deux clés du même projet s\'arrêtent en même temps. Tes clés restent chiffrées sur ton PC.': 'The safest backup is another service. Google counts the free limit per project, so two keys from the same project stop together. Your keys stay encrypted on your PC.'};
+Object.assign(EN, {'IA offerte pour cette VOD': 'Free AI for this VOD', 'Des extraits (images, son, texte) passent par notre serveur vers Google, sans y être enregistrés. Il te reste {0}.': 'Extracts (images, sound, text) go through our server to Google and are not stored there. You have {0} left.',
+  'Sans IA : ajoute ta clé dans Connexions': 'Without AI: add your key in Connections', 'Les clips seront choisis surtout sur les kills, avec des titres simples.': 'Clips will be picked mostly from kills, with simple titles.', 'IA offerte indisponible : cette VOD part sans IA': 'Free AI unavailable: this VOD runs without AI'});
 const T = t => (document.documentElement.lang === 'en' && EN[t]) || t;
 const ETAT = {quota: 1, refusee: 'Clé refusée : remplace-la', saturee: 'Service saturé, réessayé bientôt'};
 const champ = $('#iacle'), bouton = $('#sauvia'), etat = $('#iaetat');
@@ -32,6 +34,28 @@ z.addEventListener('click', async e => {
   if (b.dataset.f === 'retirer' && sur !== id) { sur = id; dessine(); z.querySelector(`[data-id="${id}"] [data-f=retirer]`)?.focus(); setTimeout(() => { if (sur === id) { sur = ''; dessine(); } }, 4000); return; }
   try { E.connexions.ia_liste = await envoi({action: b.dataset.f, id}); if (b.dataset.f === 'retirer') toast(T('Clé retirée')); sur = ''; await charger(); dessine(); } catch (x) { toast(x.message, 1); }
 });
+// IA offerte : sans clé, un compte connecté a quelques VOD d'essai (la clé est sur notre serveur, jamais ici)
+let offre = null, voulu = false;
+const besoin = () => E?.connexions?.essai && !E.connexions.ia;
+const ligne = $('#opt-essai');
+async function montre() {
+  if (!ligne) return;
+  ligne.hidden = true; offre = null;
+  if (!besoin()) return;
+  try { offre = await window.CC_COMPTE?.ia({action: 'etat'}); } catch (e) {}
+  const oui = offre?.ouvert, reste = oui ? `${offre.reste} VOD` : '';
+  ligne.innerHTML = `<span><b>${T(oui ? 'IA offerte pour cette VOD' : 'Sans IA : ajoute ta clé dans Connexions')}</b><small>${T(oui ? 'Des extraits (images, son, texte) passent par notre serveur vers Google, sans y être enregistrés. Il te reste {0}.' : 'Les clips seront choisis surtout sur les kills, avec des titres simples.').replace('{0}', reste)}</small></span>${oui ? `<input type="checkbox" class="k-int" id="opt-essai-oui" checked aria-label="${T('IA offerte pour cette VOD')}">` : ''}`;
+  ligne.hidden = false;
+}
+if (ligne) new MutationObserver(() => { const o = ligne.closest('dialog')?.open; if (o && !voulu) montre(); voulu = o; }).observe(ligne.closest('dialog'), {attributeFilter: ['open']});
+window.essaiIA = async vod => {  // juste avant le lancement : un ticket pour cette VOD
+  if (!besoin() || !offre?.ouvert || !$('#opt-essai-oui')?.checked) return;
+  try {
+    const r = await window.CC_COMPTE.ia({action: 'ouvrir', vod: String(vod).slice(0, 900)});
+    if (r?.ticket) return await api('/api/ia/essai', {method: 'POST', body: JSON.stringify({ticket: r.ticket})});
+  } catch (e) {}
+  toast(T('IA offerte indisponible : cette VOD part sans IA'), 1);
+};
 const avant = bouton.onclick;
 bouton.onclick = async () => {
   if (!E?.connexions?.ia_liste) return avant();
