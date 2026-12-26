@@ -3,7 +3,7 @@
    Pas relié : une vitrine vide ; tout ce qui demande le PC propose de le relier. Rien ne part ailleurs que sur ce PC. */
 (() => {
 if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location = location.href; } catch (e) {} throw Error('Rushvod ne s\'affiche pas dans un autre site.'); }
-const SETUP = 'https://github.com/sencerlever-oss/rushvod/releases/latest/download/Clutchcut-Setup.exe';  // Rushvod-Setup.exe dès que la 1.3.0 est publiée
+const SETUP = 'https://github.com/sencerlever-oss/rushvod/releases/latest/download/Rushvod-Setup.exe';
 const PC = window.CC_PC || 'http://127.0.0.1:8780';
 const VOD = /^https:\/\/(www\.|m\.)?(twitch\.tv|youtube\.com|youtu\.be)\/[\w\-./?=&%]{1,300}$/;
 const windows = /Windows/.test(navigator.userAgent), html = document.documentElement;

@@ -137,6 +137,8 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="optdlg" aria-labelledb
 <div class="k-ligne" id="opt-type"><span><b>Type de clips</b><small id="opt-typet"></small></span><select id="opt-style" aria-label="Type de clips"><option value="highlights">Highlights</option><option value="edit">Edit 16:9</option></select></div>
 <div class="k-ligne" id="opt-minil"><span><b>Mini-jeux en fin de VOD</b><small>Ajoutés aux highlights (devine le joueur, l'équipe...)</small></span><select id="opt-mini" aria-label="Mini-jeux en fin de VOD"><option value="3">Jusqu'à 3</option><option value="2">Jusqu'à 2</option><option value="1">1</option><option value="0">Aucun</option></select></div>
 <div class="k-ligne" id="opt-mus" hidden><span><b>Musique de l'edit</b><small>Un de tes sons, ou aucune</small></span><select id="opt-musique" aria-label="Musique de l'edit"><option value="">Aucune</option></select></div>
+<div class="k-ligne" id="opt-lookl" hidden><span><b>Style des clips</b><small>Sous-titres, killfeed, cam : enregistrés dans Réglages</small></span><select id="opt-look" aria-label="Style des clips"></select></div>
+<div class="k-ligne" id="opt-choixl"><span><b>Choisir les moments avant le montage</b><small>On te montre ce qu'on a trouvé, tu coches, on monte</small></span><input type="checkbox" class="k-int" data-o="choisir" aria-label="Choisir les moments avant le montage"></div>
 <div class="k-ligne"><span><b>Nombre de clips</b><small id="opt-nbt">Automatique</small></span><input type="range" id="opt-nb" min="0" max="30" value="0" aria-label="Nombre de clips"></div>
 <div class="k-ligne"><span><b>Analyser toute la VOD</b><small>Décoche pour ne prendre qu'un passage</small></span><input type="checkbox" class="k-int" id="opt-tout" checked></div>
 <div class="k-ligne" id="opt-plage" hidden><span><b>Passage</b><small>ex. 1:20:00</small></span><span>de <input type="text" id="opt-de" placeholder="0:00"> à <input type="text" id="opt-a" placeholder="fin"></span></div>
@@ -155,7 +157,7 @@ function ouvreOptions(d){demande=d;const cfg=(E&&E.config)||{},actif=!!(E&&E.opt
  $('#opt-tout').checked=true;$('#opt-plage').hidden=true;$('#opt-de').value=$('#opt-a').value='';$('#opt-style').value='highlights';
  const auto=typeof jeuAuto!=='undefined'&&jeuAuto;
  $('#opt-jeu').innerHTML=(auto?'<option value="">Choisis le jeu</option>':'')+Object.entries(E.jeux).filter(([k])=>k!=='fun').map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
- Object.assign(M,{jeu:SEL.jeu!=='',fun:!!SEL.fun,jeux:!!SEL.jeux});passageAuto=false; $('#opt-jeut').textContent='';$('#opt-jeu').value=auto?'':SEL.jeu||(E.config.jeu!=='fun'&&E.jeux[E.config.jeu]?E.config.jeu:'autre');modesAff();D.showModal();if(auto)jeuCherche(d)}
+ Object.assign(M,{jeu:SEL.jeu!=='',fun:!!SEL.fun,jeux:!!SEL.jeux});passageAuto=false; $('#opt-jeut').textContent='';$('#opt-jeu').value=auto?'':SEL.jeu||(E.config.jeu!=='fun'&&E.jeux[E.config.jeu]?E.config.jeu:'autre');modesAff();window.stylesOptions&&stylesOptions();D.showModal();if(auto)jeuCherche(d)}
 /* jeu de la VOD : repéré par le serveur (plateforme, titre, images), toujours modifiable ici */
 let cherche=0,passageAuto=false;
 const M=window.optM={jeu:true,fun:false,jeux:false}; // types de clips cherchés dans cette VOD : un, deux ou les trois
@@ -181,7 +183,7 @@ async function jeuCherche(d){const n=++cherche,t=$('#opt-jeut');t.textContent='J
  passageAuto=!!(r.de||r.a);if(passageAuto){$('#opt-tout').checked=false;$('#opt-plage').hidden=false;$('#opt-de').value=hms(r.de||0);$('#opt-a').value=r.a?hms(r.a):'';
   t.textContent='Repéré tout seul. Il a changé de jeu pendant le live : seul le passage sur ce jeu est analysé.'}}
 const TYPES={highlights:'Kills, clutchs et réactions, en vertical',edit:'Un seul montage, uniquement des kills'};
-function typeAff(){const v=$('#opt-style').value;$('#opt-typet').textContent=TYPES[v];$('#opt-mus').hidden=v!=='edit'||$('#opt-type').hidden;$('#opt-minil').hidden=!M.jeu||M.jeux||$('#jeu').value!=='cs2'||v!=='highlights'}
+function typeAff(){const v=$('#opt-style').value;$('#opt-typet').textContent=TYPES[v];$('#opt-mus').hidden=v!=='edit'||$('#opt-type').hidden;$('#opt-minil').hidden=!M.jeu||M.jeux||$('#jeu').value!=='cs2'||v!=='highlights';$('#opt-choixl').hidden=!M.jeu||(v==='edit'&&!$('#opt-type').hidden)}
 $('#opt-style').onchange=typeAff;
 async function typePrepare(){$('#opt-type').hidden=!M.jeu||!['cs2','valorant'].includes($('#jeu').value);typeAff();
  if($('#jeu').value==='fun'){$('#opt-minil').hidden=true;return}
@@ -192,6 +194,7 @@ $('#opt-tout').onchange=e=>$('#opt-plage').hidden=e.target.checked;
 $('#opt-non').onclick=()=>D.close();
 function options(){if(!(E&&E.options_ok))return{};const o={};$$('[data-o]',D).forEach(i=>o[i.dataset.o]=i.checked);
  if(+$('#opt-nb').value)o.nb_clips=+$('#opt-nb').value;if($('#opt-nom').value.trim())o.nom_streamer=$('#opt-nom').value.trim();if(!$('#opt-minil').hidden)o.mini_jeux=+$('#opt-mini').value;
+ if($('#opt-choixl').hidden)delete o.choisir;if($('#opt-look').value)o.style_montage=$('#opt-look').value;
  if(!$('#opt-type').hidden&&$('#opt-style').value!=='highlights'){o.style=$('#opt-style').value;if(o.style==='edit')o.musique_edit=$('#opt-musique').value}
  if(!$('#opt-tout').checked){o.analyse_de=secondes($('#opt-de').value);o.analyse_a=secondes($('#opt-a').value)}
  if(M.jeu){o.avec=['jeux','fun'].filter(k=>M[k]).join(',');if(passageAuto&&!$('#opt-tout').checked)o.passage_jeu=true}else if(M.fun)o.avec=M.jeux?'jeux':'';else o.style='jeux';

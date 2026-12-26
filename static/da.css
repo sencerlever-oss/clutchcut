@@ -5,10 +5,12 @@ body{color:var(--txt)}
 #theme{display:inline-grid!important;place-items:center}
 .marque .mlogo{width:34px;height:34px;background:none;box-shadow:none}
 .marque .mlogo svg{width:34px;height:34px}
-.marque .mlogo rect.f{fill:var(--or)!important}
-.marque .mlogo path.b{fill:#fff!important;stroke:none!important;transform-box:fill-box;transform-origin:center;transition:transform .55s cubic-bezier(.77,0,.14,1)}
-.marque .mlogo path.c{fill:none!important;stroke:#fff!important;stroke-width:5.6!important;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s cubic-bezier(.77,0,.14,1)}
-.marque:hover .mlogo path.b,body.coupe .marque .mlogo path.b{transform:translateX(2.5px)}
+/* logo : la barre de couleur est le clip vertical, découpé dans le reste ; au survol il se détache */
+.marque .mlogo svg{overflow:visible}
+.marque .mlogo path{stroke:none!important;transition:transform .32s cubic-bezier(.23,1,.32,1)}
+.marque .mlogo path.clip{fill:var(--or)!important}.marque .mlogo path.reste{fill:var(--txt)!important}
+.marque:hover .mlogo path.clip,body.coupe .marque .mlogo path.clip{transform:translate(-2px,-3px)}
+@media(prefers-reduced-motion:reduce){.marque .mlogo path{transition:none}}
 .marque .mot{font-weight:800;letter-spacing:-.04em}.marque .mot span{color:var(--txt)!important;background:none!important}
 
 /* petites formes du fond : des cadres verticaux, des équerres, des ronds, des lectures */

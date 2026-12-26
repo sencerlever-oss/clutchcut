@@ -15,7 +15,7 @@ const garder = s => { S = s; try { sessionStorage.removeItem('cc_compte'); if (!
 const resteVoulu = () => { try { return localStorage.cc_reste !== '0'; } catch (e) { return true; } };
 S = lire();
 let porte = {mails: MAILS_PRETS, twitch: false}; try { porte = JSON.parse(localStorage.cc_porte || 'null') || porte; } catch (e) {}
-const ouverte = () => porte.mails || porte.twitch;
+const ouverte = () => SITE || porte.mails || porte.twitch;  // sur le site, le compte est obligatoire, quoi qu'il arrive
 const pretes = net(U + '/auth/v1/settings', {headers: {apikey: CLE}, signal: AbortSignal.timeout?.(5000)}).then(r => r.ok ? r.json() : null).then(j => {
   if (!j) return;
   porte = {mails: MAILS_PRETS || (!!j.mailer_autoconfirm && !!j.external?.email && !j.disable_signup), twitch: !!j.external?.twitch};
@@ -161,7 +161,7 @@ function aller(nom, msg = '') {
   ecran = nom;
   const x = ECRANS[nom]();
   d.querySelector('form').innerHTML = `<h2 id="cc-t">${T(x.t)}</h2>${x.p ? `<p class="cc-p">${e_(T(x.p))}</p>` : ''}${x.c}<p class="cc-err" role="alert"></p><button class="cc-go${x.danger ? ' danger' : ''}">${T(x.b)}</button>${x.bas ? `<p class="cc-bas">${x.bas}</p>` : ''}${x.note ? `<p class="cc-note">${T(x.note)}</p>` : ''}`;
-  d.classList.toggle('sans-mail', !porte.mails && ['connexion', 'inscription'].includes(nom));
+  d.classList.toggle('sans-mail', !porte.mails && porte.twitch && ['connexion', 'inscription'].includes(nom));
   d.querySelector('.cc-x').hidden = !fermable;
   d.querySelector('.cc-sans').hidden = SITE || !!S || !['connexion', 'inscription'].includes(nom);
   if (msg) erreur(msg);
@@ -185,7 +185,8 @@ function creer() {
   d = document.getElementById('cc-porte');
   d.querySelector('form').onsubmit = valider;
   d.oncancel = e => { if (!fermable) e.preventDefault(); };
-  d.onclose = () => { d.querySelector('video').pause(); d.querySelector('form').innerHTML = ''; souvenir.mdp = ''; attente = null; };
+  d.addEventListener('keydown', e => { if (e.key === 'Escape' && !fermable) e.preventDefault(); });
+  d.onclose = () => { d.querySelector('video').pause(); d.querySelector('form').innerHTML = ''; souvenir.mdp = ''; attente = null; if (!fermable && !S) ouvrir(premier(), {fermable: false}); };  // le navigateur laisse passer un 2e Échap : on rouvre
   d.querySelector('.cc-x').onclick = () => d.close();
   d.querySelector('.cc-sans').onclick = () => { try { localStorage.cc_sans_compte = '1'; } catch (e) {} fermable = true; d.close(); };
   d.addEventListener('click', async e => {
