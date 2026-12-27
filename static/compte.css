@@ -20,6 +20,7 @@ html.cc-attend body>*{visibility:hidden}
 #cc-porte form>.cc-lien{margin-top:-8px}
 #cc-porte .cc-go{min-height:50px;font-size:15.5px;border-radius:12px}
 #cc-porte .cc-err{color:var(--danger,#ff8b9b);font-size:14px;font-weight:600}#cc-porte .cc-err:empty{display:none}#cc-porte .cc-err.bien{color:var(--vert)}
+#cc-porte .cc-legal{display:flex;gap:20px;font-size:14px}#cc-porte .cc-legal a{color:var(--doux);padding:10px 0;text-underline-offset:3px}
 #cc-porte .cc-note{font-size:12.5px;padding-top:14px;border-top:1px solid var(--trait)}
 .cc-sans{align-self:center;color:var(--doux)!important}
 #cc-porte .cc-go.danger{background:var(--rouge);color:#fff}

@@ -23,7 +23,7 @@ const pretes = net(U + '/auth/v1/settings', {headers: {apikey: CLE}, signal: Abo
 }).catch(() => {});
 
 // ---------- langue ----------
-const EN = {'Se connecter': 'Log in', 'Créer un compte': 'Create an account', 'Créer mon compte': 'Create my account', 'Content de te revoir': 'Good to see you again', 'Crée ton compte': 'Create your account',
+const EN = {'C\'est quoi Rushvod ?': 'What is Rushvod?', 'Confidentialité': 'Privacy', 'Se connecter': 'Log in', 'Créer un compte': 'Create an account', 'Créer mon compte': 'Create my account', 'Content de te revoir': 'Good to see you again', 'Crée ton compte': 'Create your account',
   'Retrouve tes projets sur ton PC.': 'Get back to the projects on your PC.', 'Il te faut juste un e-mail et un pseudo.': 'All you need is an email and a username.',
   'E-mail': 'Email', 'Mot de passe': 'Password', 'Nouveau mot de passe': 'New password', 'Pseudo': 'Username', 'Afficher': 'Show', 'Masquer': 'Hide', '8 caractères minimum': '8 characters minimum',
   '3 à 20 lettres, chiffres, tirets': '3 to 20 letters, digits, dashes', 'Mot de passe oublié ?': 'Forgot your password?', 'Pas encore de compte ?': 'No account yet?', 'Déjà un compte ?': 'Already have an account?',
@@ -160,7 +160,7 @@ function erreur(t, bien) { const p = d.querySelector('.cc-err'); p.textContent =
 function aller(nom, msg = '') {
   ecran = nom;
   const x = ECRANS[nom]();
-  d.querySelector('form').innerHTML = `<h2 id="cc-t">${T(x.t)}</h2>${x.p ? `<p class="cc-p">${e_(T(x.p))}</p>` : ''}${x.c}<p class="cc-err" role="alert"></p><button class="cc-go${x.danger ? ' danger' : ''}">${T(x.b)}</button>${x.bas ? `<p class="cc-bas">${x.bas}</p>` : ''}${x.note ? `<p class="cc-note">${T(x.note)}</p>` : ''}`;
+  d.querySelector('form').innerHTML = `<h2 id="cc-t">${T(x.t)}</h2>${x.p ? `<p class="cc-p">${e_(T(x.p))}</p>` : ''}${x.c}<p class="cc-err" role="alert"></p><button class="cc-go${x.danger ? ' danger' : ''}">${T(x.b)}</button>${x.bas ? `<p class="cc-bas">${x.bas}</p>` : ''}${x.note ? `<p class="cc-note">${T(x.note)}</p>` : ''}${['connexion', 'inscription'].includes(ecran) ? `<p class="cc-legal"><a href="${RETOUR}presentation.html" target="_blank" rel="noopener">${T('C\'est quoi Rushvod ?')}</a><a href="${RETOUR}confidentialite.html" target="_blank" rel="noopener">${T('Confidentialité')}</a></p>` : ''}`;
   d.classList.toggle('sans-mail', !porte.mails && porte.twitch && ['connexion', 'inscription'].includes(nom));
   d.querySelector('.cc-x').hidden = !fermable;
   d.querySelector('.cc-sans').hidden = SITE || !!S || !['connexion', 'inscription'].includes(nom);
