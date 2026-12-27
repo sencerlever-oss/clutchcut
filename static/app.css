@@ -811,3 +811,14 @@ input,select,textarea{border-radius:10px;background:var(--surf)}
 .yt-coupe{color:var(--txt);background:color-mix(in srgb,var(--rouge) 16%,transparent);border-radius:12px;padding:12px 14px;margin:0 0 14px}.yt-perso{margin-top:18px;border-top:1px solid var(--trait);padding-top:6px}.yt-perso summary{cursor:pointer;color:var(--doux);min-height:44px;display:flex;align-items:center}.yt-perso summary::before{content:"+";width:18px}.yt-perso[open] summary::before{content:"−"}.yt-perso p{color:var(--doux);margin:0 0 14px}
 .yt-perso .ligne-btn{margin-top:14px}
 #pubt{display:block;margin:8px 0 16px}
+/* publication TikTok */
+#pubtt{margin:0 0 16px;padding:16px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--trait2);font-size:15px;line-height:1.4}#pubtt[hidden],#pubtt [hidden]{display:none!important}
+.tt-haut{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:start}.tt-haut video{width:104px;aspect-ratio:9/16;border-radius:10px;background:#000;object-fit:cover}
+.tt-compte{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}.tt-compte img{grid-row:span 2;width:40px;height:40px;border-radius:50%}.tt-compte span{font-size:13px;color:var(--doux)}.tt-compte>span,.tt-compte>b{grid-column:2}.tt-compte:not(:has(img))>*{grid-column:1/-1}
+#pubtt .tt-mode button{background:transparent;color:var(--txt);box-shadow:inset 0 0 0 1px var(--trait2)}#pubtt .tt-mode button.on{background:var(--or-f);box-shadow:inset 0 0 0 2px var(--or)}.tt-mode{margin:12px 0 8px}.tt-note{margin:0;font-size:14px}
+.tt-direct{display:grid;gap:14px;margin-top:16px}.tt-direct p{margin:0}.tt-direct p:empty{display:none}
+.tt-l{display:grid;gap:6px;font-weight:600}.tt-l select{width:100%;min-height:46px}
+#pubtt fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px}#pubtt legend{padding:0;margin-bottom:2px;font-weight:600}
+#pubtt fieldset label,.tt-com,.tt-marques label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}#pubtt label:has(input:disabled){opacity:.5;cursor:not-allowed}
+#pubtt input[type=checkbox]{width:20px;height:20px;min-width:0;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--or)}#pubtt small{display:block;font-weight:400;font-size:13px;color:var(--doux)}
+.tt-marques{display:grid;gap:4px;padding-left:30px}.tt-etiq{font-weight:600}.tt-accord{font-size:14px;color:var(--doux)}.tt-accord a{color:inherit;text-decoration:underline}
