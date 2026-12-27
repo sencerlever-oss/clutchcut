@@ -64,4 +64,6 @@ function lancer() {
   poser(); cadrer(); setInterval(() => page == 'accueil' && !document.hidden && ancrer(), 2500); rendu.setAnimationLoop(image);
 }
 // l'app s'affiche d'abord, le fond arrive ensuite ; sans 3D, le fond reste simplement uni
-(window.requestIdleCallback || setTimeout)(() => { try { lancer(); } catch (e) { console.warn('Fond 3D indisponible :', e); } }, {timeout: 1500});
+// une seconde après le chargement : la mise en route de la 3D bloque la page un instant, autant que ce ne soit pas au premier clic
+const demarrer = () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { try { lancer(); } catch (e) { console.warn('Fond 3D indisponible :', e); } }, {timeout: 1500}), 900);
+document.readyState == 'complete' ? demarrer() : addEventListener('load', demarrer, {once: true});

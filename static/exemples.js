@@ -1,0 +1,60 @@
+/* Page « Exemples » : des clips finis, rangés par jeu. Les vidéos sont hébergées sur le site (static/ex/), jamais dans le zip de l'app.
+   Une ligne = [jeu, fichier, streamer, ce qu'on voit]. Survol : aperçu muet. Clic : en grand, avec le son. */
+(() => {
+const BASE = window.EX_BASE || (window.CC_VERSION ? 'static/ex/' : 'https://sencerlever-oss.github.io/rushvod/static/ex/');
+const JEUX = [['cs2', 'Counter-Strike 2'], ['valorant', 'Valorant'], ['lol', 'League of Legends'], ['rocketleague', 'Rocket League'], ['fun', 'Clips fun'], ['mini', 'Mini-jeux']];
+const CLIPS = [
+  ["cs2", "cs2-jl-1v4", "jL", "Il gagne un 1v4"],
+  ["cs2", "static/img/m-cs2", "Oqald", "Trois doublés à la suite"],
+  ["cs2", "cs2-jl-3kills", "jL", "3 kills et le round est gagné"],
+  ["cs2", "cs2-oqald-fini", "Oqald", "3 kills et il finit le round"],
+  ["cs2", "cs2-oqald-gagne", "Oqald", "3 kills et son équipe gagne"],
+  ["cs2", "cs2-oqald-dernier", "Oqald", "3 kills en fin de match"],
+  ["valorant", "val-tenz", "TenZ", "Un ace avec 2 PV restants"],
+  ["valorant", "val-remake", "Remake", "Un ace à 12-12"],
+  ["valorant", "val-s0m", "s0m", "Un ace en 18 secondes"],
+  ["valorant", "val-eggster", "Eggster", "5 kills pour retourner le round"],
+  ["valorant", "static/img/m-val", "Jetix", "Deux doublés à la suite"],
+  ["lol", "lol-ricadam", "Ricadam", "Un pentakill"],
+  ["lol", "lol-jezu", "Jezu", "4 kills tout seul"],
+  ["lol", "static/img/m-lol", "Hiro", "De 19 à 21 kills"],
+  ["rocketleague", "rl-kaokor", "Kaokor", "De 2-4 à 5-4 en 49 secondes"],
+  ["rocketleague", "static/img/m-rl", "dralii", "Ses plus beaux buts"],
+  ["fun", "fun-aunni-cafe", "Aunni", "34 ans contre 18 : même elo"],
+  ["fun", "fun-aunni-grimaces", "Aunni", "Il ne sait pas pourquoi il a fait ça"],
+  ["fun", "fun-aunni-smoke", "Aunni", "Personne ne sait à qui est la smoke"],
+  ["fun", "fun-oqald-philo", "Oqald", "Son seul souvenir de philosophie"],
+  ["fun", "fun-oqald-placards", "Oqald", "L'inventaire de ses placards vides"],
+  ["fun", "fun-oqald-plus-rien", "Oqald", "Pourquoi il n'a plus rien à manger"],
+  ["fun", "fun-oqald-bretagne", "Oqald", "Il s'énerve contre une connexion bretonne"],
+  ["fun", "fun-oqald-velo", "Oqald", "Un viewer lui parle de vélo"],
+];
+const lien = f => f.includes('/') ? f : BASE + f; // un chemin complet : clip déjà livré avec l'app (accueil)
+const S = {fun: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01', mini: 'M7 8h10a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6h-4A4 4 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M16 11h.01M17.5 13h.01'};
+const logo = j => S[j] ? `<svg viewBox="0 0 24 24" class="ex-ic" aria-hidden="true"><path d="${S[j]}"/></svg>` : jlogo(j);
+const choix = document.getElementById('ex-jeux'), liste = document.getElementById('ex-liste'), dispo = JEUX.filter(([j]) => CLIPS.some(c => c[0] === j));
+let vu = '';
+const carte = ([, f, qui, quoi]) => `<button type="button" class="ex-c" data-f="${f}"><span class="ex-v"><img src="${lien(f)}.jpg" alt="" loading="lazy" decoding="async" width="360" height="640"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></i></span><b translate="no">${qui}</b><small>${quoi}</small></button>`;
+const afficher = () => {
+  choix.innerHTML = [['', 'Tous'], ...dispo].map(([j, n]) => `<button type="button" data-j="${j}" aria-pressed="${j === vu}">${j ? logo(j) : ''}<span>${n}</span></button>`).join('');
+  liste.innerHTML = dispo.filter(([j]) => !vu || j === vu).map(([j, n]) => `<section class="ex-s"><h2>${logo(j)}<span>${n}</span></h2><div class="ex-g">${CLIPS.filter(c => c[0] === j).map(carte).join('')}</div></section>`).join('');
+};
+choix.onclick = e => { const b = e.target.closest('button'); if (!b) return; vu = b.dataset.j; afficher(); choix.querySelector(`[data-j="${vu}"]`).focus({preventScroll: true}); };
+liste.onclick = e => { const b = e.target.closest('.ex-c'); if (b) { arreter(); loupe(lien(b.dataset.f) + '.mp4'); } };
+
+// aperçu : une seule vidéo à la fois, posée après un court arrêt de la souris et retirée dès qu'elle repart
+let sur = null, attente = 0;
+const arreter = () => { clearTimeout(attente); const v = sur && sur.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } sur = null; };
+if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  liste.addEventListener('pointerover', e => {
+    const b = e.target.closest('.ex-c'); if (b === sur) return;
+    arreter(); if (!b) return; sur = b;
+    attente = setTimeout(() => {
+      const v = Object.assign(document.createElement('video'), {muted: true, loop: true, playsInline: true, src: lien(b.dataset.f) + '.mp4'});
+      v.onplaying = () => v.classList.add('la'); b.querySelector('.ex-v').append(v); v.play().catch(() => {});
+    }, 140);
+  });
+  liste.addEventListener('pointerleave', arreter);
+}
+const avant = page; page = p => { arreter(); avant(p); if (p === 'exemples' && !liste.firstChild) afficher(); };
+})();

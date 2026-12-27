@@ -88,8 +88,8 @@ const image=(z,x,y,l,h)=>{ // remplit la boîte sans déformer (comme object-fit
  const W=v.videoWidth,H=v.videoHeight;let [sx,sy,sl,sh]=[z[0]*W,z[1]*H,z[2]*W,z[3]*H];
  if(sl/sh>l/h){const n=sh*l/h;sx+=(sl-n)/2;sl=n}else{const n=sl*h/l;sy+=(sh-n)/2;sh=n}
  g.drawImage(v,sx,sy,sl,sh,x,y,l,h)};
-const dessine=()=>{requestAnimationFrame(dessine);
- if(PAGE!=='accueil'||document.hidden||!vue||v.readyState<2)return;
+let dern=0;const dessine=n=>{requestAnimationFrame(dessine);
+ if(n-dern<15||PAGE!=='accueil'||document.hidden||!vue||v.readyState<2)return;dern=n; // 60 images par seconde suffisent, même sur un écran 240 Hz
  if(v.currentTime>6.8||v.currentTime<2.1)v.currentTime=2.2; // après, la ligne du killfeed n'est plus la sienne
  const dpr=Math.min(2,devicePixelRatio||1),L=cv.clientWidth,Ht=cv.clientHeight;if(!L)return;
  if(cv.width!==Math.round(L*dpr)){cv.width=Math.round(L*dpr);cv.height=Math.round(Ht*dpr)}
