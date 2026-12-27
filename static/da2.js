@@ -26,17 +26,18 @@ const S=k.querySelector('.d2'),colle=S.querySelector('.d2-colle'),scene=S.queryS
 const boite=(el,x,y,l,h)=>{el.style.transform=`translate3d(${x}px,${y}px,0)`;el.style.width=l+'px';el.style.height=h+'px'};
 function dessine(p){
  const W=scene.clientWidth,H=scene.clientHeight;if(!W||!H)return;
+ const pt=W<560?.4:1; // sur un écran étroit, moins de relief : la cam sortait à gauche
  const fw=Math.min(W,H*.92*16/9),fh=fw*9/16,fx=(W-fw)/2,fy=(H-fh)/2,ph=H*.96,pw=ph*9/16,px=(W-pw)/2,py=(H-ph)/2;
  const leve=doux((p-.14)/.2)*(1-doux((p-.46)/.22)),vert=doux((p-.46)/.24);
- plan.style.transform=`rotateX(${14*leve}deg) rotateY(${-24*leve}deg) rotateZ(${3*leve}deg) scale(${1-.1*leve})`;
+ plan.style.transform=`rotateX(${14*leve}deg) rotateY(${-24*pt*leve}deg) rotateZ(${3*leve}deg) scale(${1-.1*leve})`;
  boite(fond,fx,fy,fw,fh);fond.style.opacity=1-doux((p-.48)/.18);fond.style.filter=`brightness(${1-.62*doux((p-.14)/.2)}) saturate(${1-.6*leve})`;
  boite(tel,px-10,py-10,pw+20,ph+20);tel.style.opacity=vert;
  C.forEach((c,i)=>{const q=doux((p-.46-c.r)/.24),[a,b,l,h]=c.s,[x,y,L,Ht]=c.d,el=cs[i];
   const g=i===2?leve:0; // la ligne du kill est minuscule : on la grossit et on la pose au-dessus du jeu
-  const w0=mel(l*fw,fw*.46,g),h0=w0*h*fh/(l*fw),x0=mel(fx+a*fw+c.e[0]*fw*leve,fx+fw*.5,g),y0=mel(fy+b*fh+c.e[1]*fh*leve,fy+fh*.17,g);
+  const w0=mel(l*fw,fw*.46,g),h0=w0*h*fh/(l*fw),x0=mel(fx+a*fw+c.e[0]*pt*fw*leve,fx+fw*.5,g),y0=mel(fy+b*fh+c.e[1]*(i===1&&pt<1?4:1)*fh*leve,fy+fh*.17,g);
   const w=mel(w0,L*pw,q),ht=mel(h0,Ht*ph,q);
   el.style.width=w+'px';el.style.height=ht+'px';
-  el.style.transform=`translate3d(${mel(x0,px+x*pw,q)}px,${mel(y0,py+y*ph,q)}px,${(i===2?150:c.z)*leve+i*2}px)`;
+  el.style.transform=`translate3d(${mel(x0,px+x*pw,q)}px,${mel(y0,py+y*ph,q)}px,${(i===2?150:c.z)*pt*leve+i*2}px)`;
   const im=el.querySelector('img');im.style.width=w/l+'px';im.style.height=ht/h+'px';im.style.transform=`translate(${-a*w/l}px,${-b*ht/h}px)`;
   el.classList.toggle('leve',leve>.05);el.querySelector('span').style.opacity=doux((leve-.5)/.5);
   el.style.opacity=i?1:Math.max(doux((p-.1)/.08),0)});

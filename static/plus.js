@@ -217,8 +217,10 @@ function raison(c) {
 
 // ---------- miniatures animées dans la liste des projets ----------
 const vignettes = new Map();
+let file = Promise.resolve();  // un projet à la fois : trente demandes d'un coup bloquaient le reste de la page
+const tour = f => { const r = file.then(f); file = r.catch(() => {}); return r; };
 async function vignette(dossier) {
-  if (!vignettes.has(dossier)) vignettes.set(dossier, api('/api/clips/' + encodeURIComponent(dossier)).then(m => {
+  if (!vignettes.has(dossier)) vignettes.set(dossier, tour(() => api('/api/clips/' + encodeURIComponent(dossier))).then(m => {
     const c = m.clips[0]; if (!c) return null;
     return Object.assign(document.createElement('img'), {alt: '', src: `/api/vignette?f=${encodeURIComponent(dossier + '/' + c.fichier)}`});
   }).catch(() => null));

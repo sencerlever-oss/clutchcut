@@ -55,7 +55,7 @@ async function grille(boite, pris, clic) {
   await liste();
   if (pris !== 'streamer' && !trouve(pris)) pris = 'streamer';
   const carte = (x, ec, nom, texte) => `<button type="button" class="da-c ${x.id === pris ? 'on' : ''}" data-id="${esc(x.id)}" aria-pressed="${x.id === pris}"><span class="ec">${ec}</span><b>${esc(nom)}</b><small>${esc(texte)}</small></button>`;
-  boite.innerHTML = `<h3>Habillage des clips</h3><p class="doux">Passe la souris sur un exemple pour le voir bouger. Chacun prend les couleurs du streamer.</p>
+  boite.innerHTML = `<h3>Habillage des clips</h3><p class="doux">${matchMedia('(hover:none)').matches ? 'Touche' : 'Passe la souris sur'} un exemple pour le voir bouger. Chacun prend les couleurs du streamer.</p>
    <button type="button" class="da-auto ${pris === 'streamer' ? 'on' : ''}" data-id="streamer" aria-pressed="${pris === 'streamer'}"><i></i><span><b>Automatique</b><small>La DA du streamer. S'il n'en a pas encore, elle est créée avec les couleurs de sa cam.</small></span></button>
    <div class="da-g">${L.bases.map(x => carte(x, `<video src="static/fun/${x.id}.mp4" poster="static/fun/${x.id}.jpg" muted loop playsinline preload="none"></video>`, x.da.nom, x.da.resume)).join('')}</div>
    ${L.miennes.length ? `<h3>DA de tes streamers</h3><div class="da-g">${L.miennes.map(x => carte(x, '<img alt="">', x.da.streamer, x.da.nom)).join('')}</div>` : ''}
@@ -67,8 +67,8 @@ async function grille(boite, pris, clic) {
   };
   aff(pris);
   $$('[data-id]', boite).forEach(b => {
-    b.onclick = () => { aff(b.dataset.id); clic(b.dataset.id); };
     const v = b.querySelector('video'), i = b.querySelector('img');
+    b.onclick = () => { aff(b.dataset.id); clic(b.dataset.id); $$('video', boite).forEach(x => x !== v && x.pause()); v?.play().catch(() => {}); };  // sur téléphone, toucher remplace le survol
     if (v) { b.onmouseenter = b.onfocus = () => v.play().catch(() => {}); b.onmouseleave = b.onblur = () => v.pause(); }
     if (i) image(trouve(b.dataset.id).da).then(u => i.src = u).catch(() => {});
   });
@@ -144,6 +144,7 @@ async function editeur({da, streamer, apres, clip, dossier}) {
     q('#da-depart').onchange = e => { etat.da = {...(e.target.value ? trouve(e.target.value).da : clip.fun.da)}; reglages(); vue(); };
   }
   reglages(); vue(); E2.showModal();
+  if (matchMedia('(pointer:coarse)').matches) document.activeElement?.blur();  // sinon le clavier du téléphone cache l'aperçu
 }
 $$('.idees button', E2).forEach(b => b.onclick = () => { q('#da-dem').value = b.textContent; q('#da-ia').click(); });
 q('#da-ia').onclick = async () => {

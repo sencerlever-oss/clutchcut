@@ -60,12 +60,12 @@ addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.clip')
 
 /* ---------- présentation ---------- */
 const JX=[['cs2','Counter-Strike 2','Kills, séries, clutchs','static/img/m-cs2.mp4?v=3'],['valorant','Valorant','Multi-kills et aces','static/img/m-val.mp4?v=3'],['rocketleague','Rocket League','Buts et arrêts (bêta)','static/img/m-rl.mp4?v=3'],['lol','League of Legends','Kills et teamfights (bêta)','static/img/m-lol.mp4?v=3']];
-const video=(s,a='')=>`<video src="${s}" muted loop playsinline preload="metadata" ${a}></video>`;
+const video=(s,a='')=>`<video data-src="${s}" poster="${s.replace(/\.mp4.*/,'.jpg')}" muted loop playsinline preload="none" ${a}></video>`;
 $('#k-logos').innerHTML=JX.map(j=>`<span>${jlogo(j[0])}${j[1]}</span>`).join('');
 $('#k-jg').innerHTML=JX.map(j=>`<button type="button" data-j="${j[0]}"><span class="v k-eq">${j[3]?video(j[3]):jlogo(j[0])}</span><b>${j[1]}</b><small>${j[2]}</small></button>`).join('');
 $('#k-res').innerHTML=[['youtube','Shorts'],['tiktok','Brouillon ou publication directe'],['instagram','Reels'],['facebook','Reels']].map(([k,f])=>`<span>${ico(k)}<b>${ICO[k].t}</b><small>${f}</small></span>`).join('');
-// les vidéos ne tournent que lorsqu'on les voit
-const vu=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()));
+// les vidéos ne se chargent que lorsqu'on les voit, et rendent leur connexion ensuite : le navigateur n'en a que 6, à court les autres pages restaient vides
+const vu=new IntersectionObserver(es=>es.forEach(({isIntersecting:o,target:v})=>{if(o){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else if(v.src){v.pause();v.removeAttribute('src');v.load()}}));
 $$('#k-jg video').forEach(v=>vu.observe(v));
 /* démo : l'app repère le jeu, la cam et les kills (la zone s'éclaire) puis les place dans le clip vertical */
 {const cv=$('#k-large'),g=cv.getContext('2d'),v=$('#k-src'),et=$('#k-etape');

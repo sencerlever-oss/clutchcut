@@ -1,7 +1,7 @@
-/* Téléphone (760 px et moins). Même style que sur ordinateur, autre disposition : barre d'onglets en bas, une colonne, le Studio en trois volets.
+/* Téléphone (760 px et moins, ou tenu couché). Même style que sur ordinateur, autre disposition : barre d'onglets en bas, une colonne, le Studio en trois volets.
    Rien ici ne s'applique sur un écran plus large. */
 #tel-nav,#tel-plus,#tel-volets,.tel-retour{display:none}
-@media(max-width:760px){
+@media (max-width:760px),(max-height:500px) and (pointer:coarse){
 html{-webkit-text-size-adjust:100%}
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 #app{height:100dvh!important;grid-template-rows:auto minmax(0,1fr)!important}
@@ -27,7 +27,7 @@ body:has(#studio:not(.cache)) #tel-nav{display:none}
 #site-barre,#maj-bandeau{bottom:calc(80px + env(safe-area-inset-bottom))!important}
 
 /* feuille « Plus » */
-#tel-plus[open]{display:block;position:fixed;inset:auto 0 0;width:100%;max-width:none;margin:0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--trait);border-radius:20px 20px 0 0;background:var(--surf);color:var(--txt);animation:tel-monte .26s cubic-bezier(.32,.72,0,1)}
+#tel-plus[open]{display:block;max-height:94dvh;overflow:auto;box-sizing:border-box;position:fixed;inset:auto 0 0;width:100%;max-width:none;margin:0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--trait);border-radius:20px 20px 0 0;background:var(--surf);color:var(--txt);animation:tel-monte .26s cubic-bezier(.32,.72,0,1)}
 #tel-plus::backdrop{background:#04050a99}
 @keyframes tel-monte{from{transform:translateY(100%)}}
 #tel-plus::before{content:"";display:block;width:38px;height:4px;margin:0 auto 10px;border-radius:4px;background:var(--trait2)}
@@ -57,7 +57,7 @@ body:has(#studio:not(.cache)) #tel-nav{display:none}
 
 /* accueil */
 #k-large{aspect-ratio:5/6}
-.d2-colle{height:calc(100dvh - 128px)!important}.d2-scene{transform:scale(.82)}
+.d2{margin-inline:-16px!important}.d2-colle{height:calc(100dvh - 128px)!important}.d2-scene{transform:scale(.82)}
 .d2-moments{padding-top:80px!important}
 #p-accueil .k-hero{grid-template-columns:minmax(0,1fr)!important;padding-top:26px;gap:26px}
 #p-accueil .k-hero h1{font-size:clamp(31px,9.4vw,40px)}
@@ -89,6 +89,7 @@ body:has(#studio:not(.cache)) #tel-nav{display:none}
 #optdlg .k-bas{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));margin:16px -16px calc(-16px - env(safe-area-inset-bottom))!important;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--surf);border-top:1px solid var(--trait);z-index:3}
 #optdlg .k-bas button{flex:1;min-height:50px;font-size:15.5px}#optdlg .k-bas #opt-ok{flex:1.7}
 #optdlg .k-ligne select{max-width:52vw}#optdlg input[type=range]{width:42vw}
+#cam-dlg .ligne-btn{flex-wrap:wrap}#cam-dlg .ligne-btn button{flex:1 1 auto;min-height:46px}
 #mo{height:100dvh}.mo-pas{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))}.mo-pas output{grid-column:1/-1;order:-1}#mo .mo-pas button{min-height:44px;padding:0}#mo footer{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 
 /* connexions et réglages */
@@ -98,7 +99,9 @@ body:has(#studio:not(.cache)) #tel-nav{display:none}
 .champ-lien button{min-height:48px}
 #p-ia .champ-lien,.refbarre .champ-lien,#p-auto .champ-lien{flex-wrap:wrap}#p-ia .champ-lien input,#p-auto .champ-lien input{flex:1 0 100%}#p-ia .champ-lien button,#p-auto .champ-lien button{flex:1}
 #onglets,#p-reglages #onglets{flex-wrap:nowrap!important;flex-direction:row!important;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px!important;position:static!important}
-#onglets button{flex:none;min-height:42px}
+#onglets button,#p-reglages #onglets button{flex:none;width:auto;min-height:42px;font-size:16px;padding:10px 14px}
+/* exemples d'habillage : une rangée à faire glisser, sinon les réglages se retrouvent quatre écrans plus bas */
+#da-regl .da-g{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}#da-regl .da-g>*{flex:0 0 44%;min-width:0;scroll-snap-align:start}
 .rg{gap:10px 14px;padding-inline:16px}.rg .curseur,.rg .chips,.rg>input[type=text]{grid-column:1/-1;width:auto;max-width:none;justify-content:flex-start}.rg .curseur input{min-width:0}
 .ms-l>div{grid-template-columns:1fr 1fr!important;padding:14px}.ms-l b,.ms-l input{grid-column:1/-1}
 .ms-n{flex-wrap:wrap}.ms-n input,.ms-n button{flex:1 0 100%}
@@ -128,5 +131,19 @@ body:has(#studio:not(.cache)) #tel-nav{display:none}
 #studio .bloc,#studio .regle,#studio .ptxt,#studio .pvis,#studio .cadre,#studio .poignee{touch-action:none}
 #studio .poignee{width:18px}
 }
+/* téléphone couché : la vidéo à gauche, le volet à droite ; la barre d'onglets s'amincit */
+@media (max-height:500px) and (pointer:coarse) and (min-width:561px){
+#tel-nav{padding-block:2px env(safe-area-inset-bottom)}#tel-nav button{flex-direction:row;min-height:42px;gap:8px}#tel-nav button svg{width:20px;height:20px}
+#barre{padding-block:5px!important;padding-inline:max(16px,env(safe-area-inset-left))!important}
+.page{padding-inline:max(16px,env(safe-area-inset-left))!important;padding-bottom:70px!important}
+.d2-colle{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.2fr)!important;height:calc(100dvh - 98px)!important;padding-block:14px!important}.d2-scene{transform:none}.k .d2 h2{font-size:30px}
+#tel-plus .tel-l{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}#tel-plus .tel-l>*+*{border-top:0!important}
+#k-large{aspect-ratio:16/8}#vclips{grid-template-columns:repeat(4,minmax(0,1fr))}
+#studio:not(.cache){display:grid!important;grid-template:auto auto minmax(0,1fr)/minmax(0,.8fr) minmax(0,1fr)}
+#studio .stop{grid-area:1/1/2/3;min-height:48px}#studio .sprev{grid-area:2/1/4/2;height:auto;min-height:0}#tel-volets{grid-area:2/2/3/3}
+#studio .slib,#studio .sinsp,#studio .sbas{grid-area:3/2/4/3;overflow:auto}
+}
+/* écran tactile, téléphone ou tablette : pas de survol, donc « Modifier » reste affiché */
+@media(hover:none){.clip .ecran .monter{opacity:1;transform:none}}
 @media(max-width:370px){#barre .mot{display:none!important}#tel-nav button{font-size:10.5px}}
 @media(max-width:760px) and (prefers-reduced-motion:reduce){#tel-plus[open]{animation:none}}

@@ -25,6 +25,17 @@ P.querySelector('.tel-retour').onclick = liste;
 for (const n of ['voir', 'direct']) { const avant = window[n]; if (avant) window[n] = (...a) => { P.classList.add('tel-ouvert'); P.scrollTop = 0; return avant(...a); }; }
 if (matchMedia('(pointer:coarse)').matches) { const d = $('.depose'); d.querySelector('b').textContent = 'Choisir une vidéo'; const t = d.querySelector('span').firstChild; if (t?.nodeType === 3) t.nodeValue = 'depuis cet appareil '; }
 
+// un clip se regarde en plein écran : dans la liste il fait la moitié de l'écran. Sur iPhone, la lecture le fait toute seule
+const lire0 = window.lireClip, petit = matchMedia('(max-width:760px),(max-height:500px) and (pointer:coarse)');
+window.lireClip = ecran => {
+  lire0(ecran); const v = ecran.querySelector('video');
+  if (petit.matches && v.requestFullscreen && !document.fullscreenElement) v.requestFullscreen().catch(() => {});
+};
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement) return;
+  document.querySelectorAll('#vclips .ecran.joue').forEach(e => { const v = e.querySelector('video'); v.pause(); v.controls = false; v.muted = true; e.classList.remove('joue'); });
+});
+
 // Studio : un volet à la fois. Toucher un bloc de la timeline ouvre ses réglages
 const S0 = $('#studio');
 S0.querySelector('.smain').insertAdjacentHTML('afterend', '<div id="tel-volets">' + [['effets', 'Effets'], ['regler', 'Régler'], ['pistes', 'Timeline']].map(([k, t]) => `<button type="button" data-v="${k}">${t}</button>`).join('') + '</div>');

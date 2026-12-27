@@ -164,7 +164,7 @@ svg.vis{width:100%;height:auto;aspect-ratio:8/5;background:var(--surf2);border-b
 .depose.petit{padding:12px}
 .grille-memes{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 30px}
 .grille-memes .clip{width:128px}.grille-memes .clip b.nom{font-size:12.5px}
-.refs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+.refs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:20px}
 .ref{background:var(--surf);border-radius:16px;box-shadow:var(--ombre),inset 0 0 0 1px var(--trait);overflow:hidden}
 .ref .rhaut{display:flex;gap:12px;align-items:flex-start;padding:16px 16px 8px}.ref .rhaut b{flex:1;font:700 16px/1.25 var(--t-titre)}
 .ref .rhaut button{min-height:32px;padding:0 12px;font-size:12.5px}
@@ -176,7 +176,7 @@ svg.vis{width:100%;height:auto;aspect-ratio:8/5;background:var(--surf2);border-b
 #actusjeux button{background:var(--surf);color:var(--txt);box-shadow:inset 0 0 0 1px var(--trait);min-height:40px;padding:0 15px;font-weight:600}
 #actusjeux button:hover{background:var(--surf2)}#actusjeux button.on{background:var(--txt);color:#fff;box-shadow:none}
 #actusjeux button svg.logo{width:16px;height:16px}#actusjeux .rl{width:42px;height:24px}#actusjeux .rl img{width:35px}
-#actus{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:22px}
+#actus{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:22px}
 .art{--jc:var(--doux);display:flex;flex-direction:column;color:var(--txt);text-decoration:none;background:var(--surf);border-radius:16px;box-shadow:var(--ombre),inset 0 0 0 1px var(--trait);overflow:hidden;transition:transform .3s var(--sortie),box-shadow .3s}
 .art:hover{transform:translateY(-4px);box-shadow:0 2px 4px #14161f10,0 18px 34px -16px #14161f40}
 #actus .art{animation:revele .5s var(--sortie) both;animation-delay:calc(var(--i,0) * 40ms)}

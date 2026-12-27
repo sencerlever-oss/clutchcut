@@ -21,7 +21,7 @@ const LOOK = [['sous_titres', 'Sous-titres', 'b'], ['taille_sous_titres', 'Taill
 const DUR = {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const mmss = t => { t = Math.max(0, t || 0); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + '.' + Math.floor(t * 10 % 10); };
-const HEAD = 132;  // largeur des noms de pistes
+const largeurNoms = () => $('#stl .pnom')?.offsetWidth || (innerWidth <= 760 ? 92 : 136);  // largeur des noms de pistes, plus étroite sur téléphone
 let S = null;
 
 const vVid = (p, t) => { const cp = p.c.coupe_rendu; if (!cp) return t; let a = 0; for (const [x, y] of cp) { if (t < x) return a; if (t <= y) return a + t - x; a += y - x; } return a; };
@@ -48,7 +48,11 @@ const touche = p => { p.touche = true; };
 
 // ---------- ouverture ----------
 window.editer = async (d, f, pSel) => {
-  if (!CAT) { CAT = await api('/api/effets'); chargerPolices(); }
+  if (!CAT) {
+    const attend = setTimeout(() => window.toast('Ouverture du Studio…'), 400);
+    try { CAT = await api('/api/effets'); } catch (e) { return window.toast(e.message, 1); } finally { clearTimeout(attend); }
+    chargerPolices();
+  }
   if ((MAN.clips.find(x => x.fichier === f) || {}).type === 'edit') return toast('L\'edit 16:9 ne se retouche pas dans le studio : télécharge-le.', 1);
   const entree = JSON.parse(JSON.stringify(MAN.clips.find(x => x.fichier === f)));
   const brut = entree.parts ? entree.parts.map((c, i) => ({i, c})) : [{i: null, c: entree}];
@@ -170,7 +174,7 @@ function ajouter(fx, T) {
 
 // ---------- timeline ----------
 function pps() { return S.pps || mesurePps(); }
-function mesurePps() { const w = $('#stl').clientWidth - HEAD - 30; return Math.max(8, w / Math.max(1, total())) * Math.pow(2, S.zoom); }
+function mesurePps() { const w = $('#stl').clientWidth - largeurNoms() - 30; return Math.max(8, w / Math.max(1, total())) * Math.pow(2, S.zoom); }
 function tl() {
   if (!S) return;
   S.pps = 0; const P = S.pps = mesurePps(), D = total(), W = Math.ceil(D * P) + 60;
@@ -192,17 +196,17 @@ function tl() {
       return `<div class="bloc ${k} ${on ? 'sel' : ''}" data-p=${S.P.indexOf(p)} data-fx=${i} style="left:${a * P}px;width:${Math.max(16, dureeFx(e) * P)}px"><span>${esc(nomFx(e))}</span>${k === 'texte' || k === 'zoom' || e.type === 'bonus' ? '<b class=poignee></b>' : ''}</div>`; }).join('')).join('');
     return `<div class=piste data-k="${k}"><div class=pnom><em>${ic}</em>${l}</div><div class=pcorps style="width:${W}px">${b}</div></div>`;
   }).join('');
-  $('#stl').innerHTML = `<div class=tlin style="width:${W + HEAD}px"><div class=regle><div class=pnom></div><div class=rcorps style="width:${W}px">${reg}</div></div>${pistes}<div id=stete><b></b></div></div>`;
+  $('#stl').innerHTML = `<div class=tlin style="width:${W + largeurNoms()}px"><div class=regle><div class=pnom></div><div class=rcorps style="width:${W}px">${reg}</div></div>${pistes}<div id=stete><b></b></div></div>`;
   brancher(); tete();
 }
-const tX = x => { const r = $('#stl .tlin').getBoundingClientRect(); return Math.max(0, Math.min(total(), (x - r.left - HEAD) / pps())); };
+const tX = x => { const r = $('#stl .tlin').getBoundingClientRect(); return Math.max(0, Math.min(total(), (x - r.left - largeurNoms()) / pps())); };
 function aimanter(T, e) {
   const s = 8 / pps(), c = [maintenant(), ...reperes()];
   parts().forEach((p, pos) => { c.push(off(pos)); (p.c.kills_rel || []).forEach(k => c.push(gl(p, k))); p.effets.forEach(x => { if (x !== e) { const a = gl(p, x.t); c.push(a, a + dureeFx(x)); } }); });
   for (const x of c) if (Math.abs(x - T) < s) return x;
   return T;
 }
-function glisser(ev, mv, fin) { const up = e => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); fin && fin(e); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); }
+function glisser(ev, mv, fin) { const up = e => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); fin && fin(e); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); }
 function brancher() {
   const tlin = $('#stl .tlin');
   const scrub = e => aller(tX(e.clientX), false);
@@ -253,7 +257,7 @@ function brancher() {
 function tete() {
   if (!S || !$('#stete')) return;
   const T = maintenant();
-  $('#stete').style.left = (HEAD + T * pps()) + 'px';
+  $('#stete').style.left = (largeurNoms() + T * pps()) + 'px';
   const h = `<b>${mmss(T)}</b> / ${mmss(total())}`; if (h !== S.temps) { S.temps = h; $('#stemps').innerHTML = h; }
   apercu(T);
 }
@@ -334,8 +338,8 @@ function boucle() {
     if (!v.paused) {
       parts().forEach(p => p.effets.forEach(e => { if (e.type === 'son' && nouveau(p, e)) { const a = gl(p, e.t); if (a > avant && a <= T && T - a < 0.5) { const s = new Audio('/api/son/' + encodeURIComponent(e.quoi)); s.volume = Math.min(1, S.st.volume_bruitage ?? 0.6); s.play().catch(() => {}); } } }));
       tete();
-      const box = $('#stl'), x = HEAD + T * pps();
-      if (x > box.scrollLeft + box.clientWidth - 60 || x < box.scrollLeft + HEAD) box.scrollLeft = x - HEAD - 60;
+      const box = $('#stl'), x = largeurNoms() + T * pps();
+      if (x > box.scrollLeft + box.clientWidth - 60 || x < box.scrollLeft + largeurNoms()) box.scrollLeft = x - largeurNoms() - 60;
     }
     avant = T;
     if (v.paused !== S.enPause) $('#splay').innerHTML = (S.enPause = v.paused) ? '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
@@ -403,7 +407,7 @@ function inspecteur() {
     ? `<div class=ligneb><span>${l}</span>${bascule(S.st[k], `S_st('${k}',!S.st['${k}']);studioInsp()`)}</div>`
     : `<label>${l} <b id="sv_${k}">${S.st[k] ?? ''}</b></label><input type=range min=${a} max=${b} step=${s} value="${S.st[k] ?? a}" oninput="S_st('${k}',parseFloat(this.value));$('#sv_${k}').textContent=this.value">`).join('');
   else if (S.onglet === 'placer') h += `<p class=astuce>Glisse les cadres sur la vidéo pour les déplacer, tire le coin pour les agrandir. Le résultat apparaît dans la vidéo après « Exporter ».</p>
-    <label>Police des sous-titres</label><select onchange="S_st('police_sous_titres',this.value);studioInsp()">${(CAT.polices || []).map(f => `<option value="${esc(f.nom)}" ${f.nom === (S.st.police_sous_titres || 'Poppins Black') ? 'selected' : ''} style="font-family:${css(f.nom)}">${esc(f.nom)}</option>`).join('')}</select>
+    <label>Police des sous-titres</label><select onchange="S_st('police_sous_titres',this.value);studioInsp()">${[...((CAT.polices || []).some(f => f.nom === (S.st.police_sous_titres || 'Poppins Black')) ? [] : [{nom: S.st.police_sous_titres || 'Poppins Black'}]), ...(CAT.polices || [])].map(f => `<option value="${esc(f.nom)}" ${f.nom === (S.st.police_sous_titres || 'Poppins Black') ? 'selected' : ''} style="font-family:${css(f.nom)}">${esc(f.nom)}</option>`).join('')}</select>
     <label>Couleur du mot prononcé</label><input type=color value="${esc(S.st.couleur_mot || '#ffd700')}" oninput="S_st('couleur_mot',this.value)">
     <div class=ligneb><span>Rang affiché</span>${bascule(S.st.faceit !== false, "S_st('faceit',S_stv('faceit')===false);studioInsp()")}</div>
     <div class=actions><button type=button class=sec onclick="studioReset('faceit')">Remettre le rang</button><button type=button class=sec onclick="studioReset('kill')">Remettre kill feed</button><button type=button class=sec onclick="studioReset('sous')">Remettre sous-titres</button></div>`;
@@ -481,5 +485,5 @@ window.studioExporter = async () => {
     if (window.jobs) jobs();
   } catch (e) { toast('Export impossible : ' + e.message); } finally { b.disabled = false; }
 };
-function toast(t) { const el = $('#setat'); el.textContent = t; el.classList.add('vu'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('vu'), 6000); }
+function toast(t, ko) { if ($('#studio').classList.contains('cache')) return window.toast(t, ko); const el = $('#setat'); el.textContent = t; el.classList.add('vu'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('vu'), 6000); }
 })();
