@@ -230,7 +230,8 @@ function puce() {
 const premier = () => { try { return localStorage.cc_pc_de ? 'connexion' : 'inscription'; } catch (e) { return 'inscription'; } };
 window.CC_COMPTE = {ia: async corps => S ? demande('/functions/v1/ia', corps, {jeton: await jeton()}) : null, get connecte() { return !!S || !ouverte(); }, pret: pretes, ouvrir, entrer: o => ouvrir(premier(), o)};
 const sansCompte = () => { try { return !!localStorage.cc_sans_compte; } catch (e) { return true; } };
-if (!S && !SITE && !sansCompte()) html.classList.add('cc-attend');  // pas d'éclair de l'accueil avant l'écran de connexion
+const bienvenue = () => html.classList.contains('bv');  // la page de bienvenue passe d'abord, elle ouvre la connexion en partant
+if (!S && !SITE && !sansCompte() && !bienvenue()) html.classList.add('cc-attend');  // pas d'éclair de l'accueil avant l'écran de connexion
 addEventListener('DOMContentLoaded', () => setTimeout(async () => {
   if (!S && !('cc_porte' in localStorage)) await pretes;  // première visite : on attend la réponse ; ensuite la dernière connue suffit
   puce();
@@ -248,9 +249,9 @@ addEventListener('DOMContentLoaded', () => setTimeout(async () => {
       if (retour.type === 'recovery') { const s = session(j); s.pseudo = await profil(s); attente = s; aller('mdp'); } else await entrer(j);
     } catch (e) { erreur(e.reseau ? e.message : 'Ce lien ne marche plus. Demandes-en un nouveau.'); }
   }
-  else if (!S && ouverte() && !SITE && !sansCompte()) ouvrir(premier(), {fermable: false});
+  else if (!S && ouverte() && !SITE && !sansCompte() && !bienvenue()) ouvrir(premier(), {fermable: false});
   html.classList.remove('cc-attend');
-  pretes.then(() => { if (S || document.getElementById('cc-compte') || !ouverte()) return; puce(); if (!d?.open && !SITE && !sansCompte()) ouvrir(premier(), {fermable: false}); });
+  pretes.then(() => { if (S || document.getElementById('cc-compte') || !ouverte()) return; puce(); if (!d?.open && !SITE && !sansCompte() && !bienvenue()) ouvrir(premier(), {fermable: false}); });
   if (S) jeton().catch(e => { if (!e.reseau && !lire()) { puce(); ouvrir('connexion', {msg: e.message}); } });
 }));
 addEventListener('storage', e => { if (e.key === 'cc_compte' && S?.reste === false) return; if (e.key === 'cc_compte' && lire()?.id !== S?.id) location.reload(); else if (e.key === 'cc_compte') { S = lire(); puce(); } });  // connexion ou déconnexion dans un autre onglet
