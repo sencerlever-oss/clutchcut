@@ -103,11 +103,11 @@ body{color:var(--txt)}
 
 /* transitions : ce que tu touches devient l'écran suivant */
 #barre{view-transition-name:tete}
-::view-transition-group(*){animation-duration:.85s;animation-timing-function:cubic-bezier(.77,0,.14,1)}
-::view-transition-old(*),::view-transition-new(*){height:100%;width:100%;object-fit:cover;animation-duration:.6s}
-::view-transition-old(root){animation:.4s ease both k-sort}::view-transition-new(root){animation:.6s .2s cubic-bezier(.2,.9,.2,1) both k-vient}
-@keyframes k-sort{to{opacity:0;transform:scale(.965);filter:blur(8px)}}
-@keyframes k-vient{from{opacity:0;transform:scale(1.025);filter:blur(8px)}}
+::view-transition-group(*){animation-duration:.4s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+::view-transition-old(*),::view-transition-new(*){height:100%;width:100%;object-fit:cover;animation-duration:.3s}
+::view-transition-old(root){animation:.18s ease both k-sort}::view-transition-new(root){animation:.3s .06s cubic-bezier(.2,.9,.2,1) both k-vient}
+@keyframes k-sort{to{opacity:0;transform:scale(.98)}}
+@keyframes k-vient{from{opacity:0;transform:scale(1.012)}}
 
 @media(max-width:1000px){.k-hero{grid-template-columns:1fr;min-height:0;padding-top:24px}.k-pas,.k-jg{grid-template-columns:repeat(2,1fr)}#p-reglages .regs{grid-template-columns:1fr}#p-reglages #onglets{flex-direction:row;flex-wrap:wrap;position:static}}
 @media(max-width:600px){.k-demo{grid-template-columns:1fr}.k-sortie{width:60%;justify-self:center}.k-pas{grid-template-columns:1fr}.k-champ{flex-direction:column}.k-champ input{padding:10px}}
@@ -188,9 +188,9 @@ body{color:var(--txt)}
 @supports (animation-timeline:view()){.k-sec,.a-sec,.gd-s,.k-fin{animation:k-entre linear both;animation-timeline:view();animation-range:entry 0% entry 45%}}
 @keyframes k-entre{from{opacity:0;translate:0 70px;scale:.97}}
 /* nouvelle transition : la page s'ouvre en iris depuis l'onglet */
-html.iris::view-transition-old(root){animation:.62s var(--expo) both k-recule}
-html.iris::view-transition-new(root){animation:.72s cubic-bezier(.7,0,.2,1) both k-iris;mix-blend-mode:normal}
-html.iris::view-transition-group(*){animation-duration:.3s}
+html.iris::view-transition-old(root){animation:.38s var(--expo) both k-recule}
+html.iris::view-transition-new(root){animation:.42s cubic-bezier(.32,.72,0,1) both k-iris;mix-blend-mode:normal}
+html.iris::view-transition-group(*){animation-duration:.24s}
 @keyframes k-recule{to{scale:.94;opacity:.35}}
 @keyframes k-iris{from{clip-path:circle(0 at var(--ix) var(--iy))}to{clip-path:circle(150% at var(--ix) var(--iy))}}
 @media(max-width:1000px){.page>.ptete{grid-template-columns:1fr;gap:14px}#p-reglages .regs{grid-template-columns:1fr}}

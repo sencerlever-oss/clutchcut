@@ -18,8 +18,8 @@ const C=[{nom:'Le jeu',s:[.253,0,.494,1],d:[0,.36,1,.64],z:40,e:[0,.02],r:0},
  {nom:'Ton rang',s:[26/1920,658/1080,398/1920,108/1080],d:[.02,.303,.34,.052],z:230,e:[-.05,.05],r:.05}];
 apres.insertAdjacentHTML('beforebegin',`<section class="d2" aria-label="Comment un clip est fabriqué"><div class="d2-colle">
  <div class="d2-texte">${ETAPES.map((e,i)=>`<div class="d2-pas"><h2>${e[0]}</h2><p>${e[1]}</p></div>`).join('')}<div class="d2-rail"><i></i><i></i><i></i><i></i></div></div>
- <div class="d2-scene" aria-hidden="true"><div class="d2-plan"><div class="d2-fond"><img src="${IMG}scene.jpg?v=2" alt=""></div><div class="d2-tel"></div>
-  ${C.map(c=>`<div class="d2-c"><div class="d2-vue"><img src="${IMG}scene.jpg?v=2" alt=""></div><span>${c.nom}</span></div>`).join('')}</div></div></div></section>`);
+ <div class="d2-scene" aria-hidden="true"><div class="d2-plan"><div class="d2-fond"><img src="${IMG}scene.jpg?v=2" alt="" loading="lazy" decoding="async"></div><div class="d2-tel"></div>
+  ${C.map(c=>`<div class="d2-c"><div class="d2-vue"><img src="${IMG}scene.jpg?v=2" alt="" loading="lazy" decoding="async"></div><span>${c.nom}</span></div>`).join('')}</div></div></div></section>`);
 const S=k.querySelector('.d2'),colle=S.querySelector('.d2-colle'),scene=S.querySelector('.d2-scene'),plan=S.querySelector('.d2-plan'),
  fond=S.querySelector('.d2-fond'),tel=S.querySelector('.d2-tel'),cs=[...S.querySelectorAll('.d2-c')],
  pas=[...S.querySelectorAll('.d2-pas')],rail=[...S.querySelectorAll('.d2-rail i')];
@@ -46,10 +46,10 @@ function dessine(p){
  rail.forEach((e,i)=>e.classList.toggle('on',i<=n))}
 
 /* ---------- le défilement pilote la partie qui se démonte, avec un léger amorti ---------- */
-let p=0,raf=0;
+let p=0,raf=0,hp=0;
 function cible(){
  const h=page.clientHeight,haut=page.getBoundingClientRect().top;
- colle.style.height=h+'px';
+ if(hp!==h)colle.style.height=(hp=h)+'px';
  const r=S.getBoundingClientRect();
  return borne((haut-r.top)/(r.height-h))}
 function boucle(){

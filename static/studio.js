@@ -47,12 +47,18 @@ function memo() { S.pile.push(JSON.stringify({ordre: S.ordre, fx: S.P.map(p => p
 const touche = p => { p.touche = true; };
 
 // ---------- ouverture ----------
+// appelé avant la transition (da.js) : le catalogue ne se charge qu'une fois
+let catEnCours = null;
+const catalogue = () => catEnCours ||= api('/api/effets').then(c => { CAT = c; chargerPolices(); }).finally(() => { catEnCours = null; });
+window.preparerStudio = async () => {
+  if (CAT) return true;
+  const attend = setTimeout(() => window.toast('Ouverture du Studio…'), 400);
+  try { await catalogue(); return true; } catch (e) { window.toast(e.message, 1); return false; } finally { clearTimeout(attend); }
+};
+// le premier catalogue demande 2 à 3 s au PC : on le lance dès qu'un projet s'ouvre, sans rien afficher
+document.addEventListener('projet', () => { if (!CAT) setTimeout(() => CAT || catalogue().catch(() => {}), 600); });
 window.editer = async (d, f, pSel) => {
-  if (!CAT) {
-    const attend = setTimeout(() => window.toast('Ouverture du Studio…'), 400);
-    try { CAT = await api('/api/effets'); } catch (e) { return window.toast(e.message, 1); } finally { clearTimeout(attend); }
-    chargerPolices();
-  }
+  if (!CAT && !await preparerStudio()) return;
   if ((MAN.clips.find(x => x.fichier === f) || {}).type === 'edit') return toast('L\'edit 16:9 ne se retouche pas dans le studio : télécharge-le.', 1);
   const entree = JSON.parse(JSON.stringify(MAN.clips.find(x => x.fichier === f)));
   const brut = entree.parts ? entree.parts.map((c, i) => ({i, c})) : [{i: null, c: entree}];

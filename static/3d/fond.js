@@ -21,6 +21,17 @@ function lancer() {
   const a = new T.DirectionalLight(0xfff1e0, 2.2), b = new T.DirectionalLight(0x7a94ff, 2.4); a.position.set(30, 60, 70); b.position.set(-50, 25, -40); scene.add(a, b);
   const Z = 200; cam.position.z = Z;
   let H = 0, L = 0, page = '', defile = 0, lisse = 0, sx = 0, sy = 0, mx = 0, my = 0, places = [], avant = 0, bouge = true;
+  // PC ou téléphone lent : d'abord moins de pixels, puis un fond immobile qui ne suit plus que le défilement
+  let fige = calme, niveau = 0, moy = 16, dern = 0, depuis = 0, sFige = 0;
+  const alleger = t => {
+    const dt = t - dern; dern = t; if (dt <= 0 || dt > 250) return;
+    moy += (dt - moy) * .03; depuis ||= t;
+    if (niveau > 1 || moy < 27 || t - depuis < 3000) return;
+    if (++niveau == 1) rendu.setPixelRatio(.75); else { fige = true; sFige = t / 1000; }
+    depuis = t; moy = 16; bouge = true;
+  };
+  // connexion, Studio ou transition en cours : le fond ne se voit pas ou l'image est figée, toute la puissance va au reste
+  const couvert = () => document.documentElement.classList.contains('iris') || document.body.classList.contains('coupe') || document.querySelector('#cc-porte[open]:not(.petit), #studio:not(.cache)');
   const cadrer = () => { rendu.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); H = 2 * Z * Math.tan(cam.fov * Math.PI / 360); L = H * cam.aspect; ancrer(); };
   // la hauteur des parties change avec l'écran et le contenu : on relit où elles commencent
   const ancrer = () => { const P = document.getElementById('p-accueil'); for (const x of places) if (x.sel) { const e = P.querySelector(x.sel); x.y = x.dy + (e ? (e.getBoundingClientRect().top + P.scrollTop) / innerHeight : 99); } bouge = true; };
@@ -41,17 +52,17 @@ function lancer() {
     catch (e) { console.warn('Objet 3D absent :', x.id, e); } finally { occupe = false; }
   };
   const image = t => {
-    if (t - avant < 32 || document.hidden) return; avant = t;  // 30 images par seconde suffisent
+    alleger(t); if (t - avant < 32 || document.hidden || couvert()) return; avant = t;  // 30 images par seconde suffisent
     if (t > 8000 && typeof E !== 'undefined' && (E.jobs || []).some(j => j.etat == 'en cours')) return;  // un montage tourne : la carte graphique est pour lui, le fond se fige
     lisse += (defile - lisse) * .16; sx += (mx - sx) * .06; sy += (my - sy) * .06;
-    if (calme && !bouge && Math.abs(defile - lisse) < .5) return; bouge = false;
+    if (fige && !bouge && Math.abs(defile - lisse) < .5) return; bouge = false;
     if (cache()) return;  // la démo claire couvre tout : rien à dessiner
-    const s = calme ? 0 : t / 1000, petit = innerWidth < 900 ? .6 : 1;
+    const s = calme ? 0 : fige ? sFige : t / 1000, petit = innerWidth < 900 ? .6 : 1;
     places.forEach((x, i) => {
       const y = x.y - lisse / innerHeight, pres = y > -.6 && y < 1.6;
       if (pres && !x.g && !x.vu && !occupe) fabriquer(x);
       if (!x.g) return; x.g.visible = pres; if (!pres) return;
-      const k = Math.min(1, Math.max(0, t - x.ne) / 900); if (calme || k < 1) bouge = k < 1; const e = calme ? 1 : 1 - (1 - k) ** 3, prof = .6 + (i % 3) * .3;
+      const k = Math.min(1, Math.max(0, t - x.ne) / 900); if (k < 1) bouge = true; const e = calme ? 1 : 1 - (1 - k) ** 3, prof = .6 + (i % 3) * .3;
       x.g.position.set(x.x * L / 2 + sx * 5 * prof, (.5 - y) * H + Math.sin(s * .5 + i * 1.7) * 1.8 - sy * 4 * prof - (1 - e) * 14, 0);
       x.g.scale.setScalar(H * .42 * x.t * petit / x.demi * (.85 + .15 * e));
       x.g.rotation.set(.18 + Math.sin(s * .32 + i) * .12 + sy * .12, x.ry + Math.sin(s * .24 + i * 2) * .38 + sx * .25, x.rz + Math.sin(s * .28 + i) * .05);

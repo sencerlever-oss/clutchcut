@@ -10,14 +10,17 @@ $('#fond').insertAdjacentHTML('beforeend',[['cadre',6,16,34,-14,0],['lecture',14
  .map(([k,x,y,t,r,bl],i)=>`<span class="k-f${bl?' bl':''}" style="left:${x}%;top:${y}%;width:${t}px;height:${k==='cadre'?t*1.7:t}px;--r:${r}deg;--d:${7+i%5*1.6}s">${F[k]}</span>`).join(''));
 
 /* ---------- transitions (View Transitions) ---------- */
-let enVol=false;
+let enVol=false,vt=null;
+// un clic pendant une transition tombe sur l'image figée : on termine l'animation tout de suite et on le rejoue au même endroit
+addEventListener('click',e=>{if(!enVol||!vt||e.target!==document.documentElement)return;const x=e.clientX,y=e.clientY;
+ vt.finished.catch(()=>{}).then(()=>setTimeout(()=>{const c=document.elementFromPoint(x,y),b=c&&c.closest('button,a,input,textarea,select,[onclick]');if(b){b.focus({preventScroll:true});b.click()}}));vt.skipTransition()},true);
 function morph(depuis,maj,vers){return morphs([[depuis,vers]],maj)}
 function morphs(paires,maj){
  if(calme||enVol||document.hidden||innerWidth<=760||!document.startViewTransition)return Promise.resolve(maj());
  enVol=true;const cibles=[];const nomme=(e,n)=>{if(e)e.style.viewTransitionName=n};
  const vu=e=>e&&e.getClientRects().length?e:null,trouve=v=>vu(typeof v==='function'?v():typeof v==='string'?$(v):v);
  const src=paires.map(p=>trouve(p[0]));src.forEach((e,i)=>nomme(e,'kv'+i));document.body.classList.add('coupe');
- const t=document.startViewTransition(async()=>{src.forEach(e=>nomme(e,''));await maj();paires.forEach((p,i)=>{const c=trouve(p[1]);nomme(c,'kv'+i);cibles.push(c)})});
+ const t=vt=document.startViewTransition(async()=>{src.forEach(e=>nomme(e,''));await maj();paires.forEach((p,i)=>{const c=trouve(p[1]);nomme(c,'kv'+i);cibles.push(c)})});
  return t.finished.catch(()=>{}).finally(()=>{cibles.forEach(c=>nomme(c,''));enVol=false;document.body.classList.remove('coupe')})}
 
 // trait bleu qui glisse sous l'onglet actif
@@ -41,11 +44,12 @@ function iris(depuis,maj){
  const h=document.documentElement,r=depuis&&depuis.getBoundingClientRect?depuis.getBoundingClientRect():null;
  h.style.setProperty('--ix',(r?r.left+r.width/2:innerWidth/2)+'px');h.style.setProperty('--iy',(r?r.top+r.height/2:0)+'px');
  enVol=true;h.classList.add('iris');
- document.startViewTransition(maj).finished.catch(()=>{}).finally(()=>{enVol=false;h.classList.remove('iris')})}
+ vt=document.startViewTransition(maj);vt.finished.catch(()=>{}).finally(()=>{enVol=false;h.classList.remove('iris')})}
 const voir0=window.voir;
-window.voir=d=>morph(clique('.job'),()=>voir0(d),'.mhead');
+// les données arrivent AVANT la transition : pendant qu'elle se prépare, l'écran est figé
+window.voir=async(d,m)=>{const e=clique('.job');m=m||await api('/api/clips/'+d);await morph(e,()=>voir0(d,m),'.mhead');if(m.clips.length)document.dispatchEvent(new Event('projet'))};
 let dernier=null;
-if(window.editer){const ed=window.editer;window.editer=(d,f)=>{dernier=clique('.clip');return morph(dernier&&dernier.querySelector('.ecran'),()=>ed(d,f),'#studio .scadre')}}
+if(window.editer){const ed=window.editer;window.editer=async(d,f,...r)=>{dernier=clique('.clip');const e=dernier&&dernier.querySelector('.ecran');if(window.preparerStudio&&!await preparerStudio())return;let q;await morph(e,()=>{q=ed(d,f,...r)},'#studio .scadre');return q}}
 // retour du studio : le téléphone redevient la carte du clip
 const fermer=window.fermerStudio;
 if(fermer)window.fermerStudio=()=>morph('#studio .scadre',fermer,()=>dernier&&dernier.isConnected&&dernier.querySelector('.ecran'));
@@ -60,17 +64,19 @@ addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.clip')
 
 /* ---------- présentation ---------- */
 const JX=[['cs2','Counter-Strike 2','Kills, séries, clutchs','static/img/m-cs2.mp4?v=4'],['valorant','Valorant','Multi-kills et aces','static/img/m-val.mp4?v=4'],['rocketleague','Rocket League','Buts et arrêts (bêta)','static/img/m-rl.mp4?v=4'],['lol','League of Legends','Kills et teamfights (bêta)','static/img/m-lol.mp4?v=4']];
-const video=(s,a='')=>`<video data-src="${s}" poster="${s.replace(/\.mp4.*/,'.jpg')}" muted loop playsinline preload="none" ${a}></video>`;
+const video=(s,a='')=>`<video data-src="${s}" data-poster="${s.replace(/\.mp4.*/,'.jpg')}" muted loop playsinline preload="none" ${a}></video>`;
 $('#k-logos').innerHTML=JX.map(j=>`<span>${jlogo(j[0])}${j[1]}</span>`).join('');
 $('#k-jg').innerHTML=JX.map(j=>`<button type="button" data-j="${j[0]}"><span class="v k-eq">${j[3]?video(j[3]):jlogo(j[0])}</span><b>${j[1]}</b><small>${j[2]}</small></button>`).join('');
 $('#k-res').innerHTML=[['youtube','Shorts'],['tiktok','Brouillon ou publication directe'],['instagram','Reels'],['facebook','Reels']].map(([k,f])=>`<span>${ico(k)}<b>${ICO[k].t}</b><small>${f}</small></span>`).join('');
 // les vidéos ne se chargent que lorsqu'on les voit, et rendent leur connexion ensuite : le navigateur n'en a que 6, à court les autres pages restaient vides
 const vu=new IntersectionObserver(es=>es.forEach(({isIntersecting:o,target:v})=>{if(o){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else if(v.src){v.pause();v.removeAttribute('src');v.load()}}));
-$$('#k-jg video').forEach(v=>vu.observe(v));
+// les images d'attente aussi, un peu avant d'arriver dessus : 500 Ko de moins à l'ouverture
+const bientot=new IntersectionObserver(es=>es.forEach(({isIntersecting:o,target:v})=>{if(o){v.poster=v.dataset.poster;bientot.unobserve(v)}}),{root:$('#p-accueil'),rootMargin:'900px 0px'});
+$$('#k-jg video').forEach(v=>{vu.observe(v);bientot.observe(v)});
 // la démonstration de 20 s, dans la langue de la page ; un clic la met en pause (ou la lance si les animations sont réduites)
 {const b=$('#k-film');let l='',voulu=!calme;
 const oeil=new IntersectionObserver(es=>es.forEach(({isIntersecting:o,target:v})=>{if(!v.isConnected)return;if(o){if(!v.src)v.src=v.dataset.src;if(voulu)v.play().catch(()=>{})}else if(v.src){v.pause();v.removeAttribute('src');v.load()}}));
-const film=()=>{let n;try{n=localStorage.cc_lang}catch(e){}n=n||((navigator.language||'fr').startsWith('fr')?'fr':'en');if(n===l)return;l=n;const a=b.querySelector('video');if(a)oeil.unobserve(a);b.innerHTML=video(`static/img/demo-${n==='en'?'en':'fr'}.mp4?v=1`);oeil.observe(b.firstChild)};
+const film=()=>{let n;try{n=localStorage.cc_lang}catch(e){}n=n||((navigator.language||'fr').startsWith('fr')?'fr':'en');if(n===l)return;l=n;const a=b.querySelector('video');if(a)oeil.unobserve(a);b.innerHTML=video(`static/img/demo-${n==='en'?'en':'fr'}.mp4?v=1`);oeil.observe(b.firstChild);bientot.observe(b.firstChild)};
 film();addEventListener('click',e=>{if(e.target.closest?.('#lang'))setTimeout(film,50)});b.onclick=()=>{const v=b.querySelector('video');voulu=v.paused;voulu?v.play().catch(()=>{}):v.pause()}}
 /* démo : l'app repère le jeu, la cam et les kills (la zone s'éclaire) puis les place dans le clip vertical */
 {const cv=$('#k-large'),g=cv.getContext('2d'),v=$('#k-src'),et=$('#k-etape');
@@ -88,20 +94,22 @@ const image=(z,x,y,l,h)=>{ // remplit la boîte sans déformer (comme object-fit
  const W=v.videoWidth,H=v.videoHeight;let [sx,sy,sl,sh]=[z[0]*W,z[1]*H,z[2]*W,z[3]*H];
  if(sl/sh>l/h){const n=sh*l/h;sx+=(sl-n)/2;sl=n}else{const n=sl*h/l;sy+=(sh-n)/2;sh=n}
  g.drawImage(v,sx,sy,sl,sh,x,y,l,h)};
-let dern=0;const dessine=n=>{requestAnimationFrame(dessine);
- if(n-dern<15||PAGE!=='accueil'||document.hidden||!vue||v.readyState<2)return;dern=n; // 60 images par seconde suffisent, même sur un écran 240 Hz
+let dern=0,teintes={};const dessine=n=>{requestAnimationFrame(dessine);
+ if(n-dern<15||PAGE!=='accueil'||document.hidden||!vue||enVol||v.readyState<2||document.querySelector('#cc-porte[open]:not(.petit)'))return;dern=n; // 60 images par seconde suffisent, même sur un écran 240 Hz
  if(v.currentTime>6.8||v.currentTime<2.1)v.currentTime=2.2; // après, la ligne du killfeed n'est plus la sienne
  const dpr=Math.min(2,devicePixelRatio||1),L=cv.clientWidth,Ht=cv.clientHeight;if(!L)return;
  if(cv.width!==Math.round(L*dpr)){cv.width=Math.round(L*dpr);cv.height=Math.round(Ht*dpr)}
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,L,Ht);
  const t=calme?TOTAL-1.5:((performance.now()-t0)/1000)%TOTAL;
- const haut=Ht>L*.7,h=haut?L*9/16:Ht-12,w1=h*16/9,y=haut?0:6,y2=haut?h+12:y,h2=haut?Ht-y2-2:h,w2=h2*9/16,x2=haut?(L-w2)/2:L-w2-6,or=getComputedStyle(cv).getPropertyValue('--or').trim()||'#5b7cfa';
+ // couleurs relues seulement quand le thème change : les demander à chaque image force un calcul des styles
+ const th=document.documentElement.dataset.theme;if(teintes.th!==th){const c=getComputedStyle(cv),q=(k,d)=>c.getPropertyValue(k).trim()||d;teintes={th,or:q('--or','#5b7cfa'),voile:q('--voile','rgba(6,7,11,.74)'),ecran:q('--ecran','#11131a')}}
+ const haut=Ht>L*.7,h=haut?L*9/16:Ht-12,w1=h*16/9,y=haut?0:6,y2=haut?h+12:y,h2=haut?Ht-y2-2:h,w2=h2*9/16,x2=haut?(L-w2)/2:L-w2-6,or=teintes.or;
  const fin=doux((t-(TOTAL-.6))/.6); // fondu avant de recommencer
- g.save();rond(0,y,w1,h,16);g.clip();image([0,0,1,1],0,y,w1,h);g.fillStyle=getComputedStyle(cv).getPropertyValue('--voile')||'rgba(6,7,11,.74)';g.fillRect(0,y,w1,h);
+ g.save();rond(0,y,w1,h,16);g.clip();image([0,0,1,1],0,y,w1,h);g.fillStyle=teintes.voile;g.fillRect(0,y,w1,h);
  ZONES.forEach(z=>{const q=doux((t-z.t)/.35)*(1-fin);if(!q)return;const [a,b,c,d]=z.s;g.globalAlpha=q;
   g.drawImage(v,a*v.videoWidth,b*v.videoHeight,c*v.videoWidth,d*v.videoHeight,a*w1,y+b*h,c*w1,d*h);g.globalAlpha=1});
  g.restore();
- g.fillStyle=getComputedStyle(cv).getPropertyValue('--ecran')||'#11131a';rond(x2,y2,w2,h2,18);g.fill();
+ g.fillStyle=teintes.ecran;rond(x2,y2,w2,h2,18);g.fill();
  g.save();rond(x2,y2,w2,h2,18);g.clip();
  let mot='Rushvod lit ta VOD.';
  const volent=[];

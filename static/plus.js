@@ -66,11 +66,13 @@ const p2 = page; page = function (p) { p2(p); if (p === 'auto') auto(); };
 // suivi en direct : temps restant, une barre par étape, et la VOD entière avec ce qui y a été trouvé
 const duree = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s / 60) % 60).padStart(2, '0')}` : `${Math.max(1, Math.round(s / 60))} min`;
 let etapesOuvertes = false;
-function enDirect() {
-  const j = (E.jobs || []).find(x => x.id === DIRECT), bloc = $('#vclips .direct');
+document.addEventListener('toggle', e => { if (e.target.className === 'etapes-d') etapesOuvertes = e.target.open; }, true);
+// complète la page du suivi avant qu'elle soit affichée (directAff dans index.html)
+window.enDirect = page => {
+  const j = (E.jobs || []).find(x => x.id === DIRECT), bloc = page.querySelector('.direct');
   if (!j || !bloc) return;
   const d = j.direct || {}, total = d.duree || 0, enCoursJ = j.etat === 'en cours';
-  $$('#vclips .etapes-l li').forEach(li => {
+  page.querySelectorAll('.etapes-l li').forEach(li => {
     const p = li.classList.contains('fait') ? 1 : li.classList.contains('cour') ? j.progres : 0;
     li.querySelector('.barre-p')?.remove();
     li.children[1].insertAdjacentHTML('beforeend', `<div class="barre-p${p == null ? ' vague' : ''}"><i style="width:${p == null ? 30 : Math.round(p * 100)}%"></i></div>`);
@@ -83,7 +85,6 @@ function enDirect() {
   if (liste) {
     const det = document.createElement('details'); det.className = 'etapes-d'; det.open = etapesOuvertes;
     det.innerHTML = '<summary>Voir le détail des étapes</summary>';
-    det.ontoggle = () => { etapesOuvertes = det.open; };
     liste.before(det); det.append(liste);
   }
   // estimation : au rythme suivi depuis le début ; affichée seulement quand elle veut dire quelque chose
@@ -100,8 +101,7 @@ function enDirect() {
     <p class="doux">${detection ? `${hms(d.de || 0)} analysées sur ${hms(total)}` : `VOD de ${hms(total)}`}${d.kills ? `. ${d.kills.length} actions trouvées` : ''}${d.passages ? `, ${d.passages.length} passages retenus` : ''}.</p>
     <div class="vod-legende"><span class="leg-kill">action</span><span class="leg-mort">mort</span><span class="leg-pris">passage retenu</span></div>`;
   bloc.insertAdjacentHTML('afterbegin', `<div class="vod"><div class="vod-tete"><b>${reste ? 'Encore environ ' + duree(reste) : 'Calcul du temps restant…'}</b><span>${tout ? 'environ ' + duree(tout) + ' au total · ' : ''}écoulé : ${hms(ecoule)}</span></div>${carte}</div>`);
-}
-const d0 = directAff; directAff = function () { d0(); enDirect(); };
+};
 
 // ---------- cam et rang tracés à la souris ----------
 const zones = {facecam: null, rang_zone: null, killfeed_zone: null}, NOMS = {facecam: 'Cam', rang_zone: 'Rang', killfeed_zone: 'Kill feed'};
@@ -232,7 +232,7 @@ function miniatures() {
     const d = (j.getAttribute('onclick') || '').match(/^voir\('(.+)'\)$/)?.[1];
     if (!d || pris.has(d)) return;  // un même projet modifié plusieurs fois : une seule miniature animée
     pris.add(d);
-    vignette(d).then(v => { const z = j.querySelector('.vign'); if (v && z && j.isConnected) { z.classList.add('anim'); z.replaceChildren(v); } });
+    vignette(d).then(v => { const z = j.querySelector('.vign'); if (v && z && j.isConnected && z.firstChild !== v) { z.classList.add('anim'); z.replaceChildren(v); } });
   });
 }
 const j0 = jobs; jobs = function () { j0(); miniatures(); };
