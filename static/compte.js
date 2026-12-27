@@ -1,7 +1,7 @@
 /* Comptes Rushvod : e-mail + mot de passe + pseudo (projet Supabase « clutchcut »).
    En ligne : l'e-mail et le pseudo, rien d'autre. VOD, clips, réglages et clés restent sur le PC.
    La clé ci-dessous est publique par nature : ce sont les règles de la base qui limitent chacun à son propre profil.
-   Site : l'écran de connexion passe avant tout. App : le compte se propose au premier lancement, on peut continuer sans.
+   Site : l'accueil et le guide se visitent sans compte, tout le reste le demande (site_web.js). App : le compte se propose au premier lancement, on peut continuer sans.
    Tant que l'inscription ne peut pas aboutir (ni e-mails, ni Twitch côté Supabase), rien n'est demandé à personne. */
 (() => {
 const U = 'https://qigglzwslnkusjirdydx.supabase.co', CLE = 'sb_publishable_83OaWDqYM8jYckpwOWYUYQ_-MY9liaI';
@@ -88,7 +88,7 @@ function finir(s) {
   try {  // un autre compte sur le même navigateur : il devra faire autoriser le PC à son tour
     if (localStorage.cc_pc_de && localStorage.cc_pc_de !== s.id) localStorage.removeItem('cc_pc');
     localStorage.cc_pc_de = s.id; localStorage.removeItem('cc_sans_compte');
-    if (SITE && !localStorage.cc_pc) sessionStorage.cc_suite = vod;
+    if (SITE && !localStorage.cc_pc) sessionStorage.cc_suite = vod || sessionStorage.cc_suite || '';
   } catch (e) {}
   s.reste = resteVoulu();
   garder(s); location.reload();
@@ -230,16 +230,16 @@ function puce() {
 const premier = () => { try { return localStorage.cc_pc_de ? 'connexion' : 'inscription'; } catch (e) { return 'inscription'; } };
 window.CC_COMPTE = {ia: async corps => S ? demande('/functions/v1/ia', corps, {jeton: await jeton()}) : null, get connecte() { return !!S || !ouverte(); }, pret: pretes, ouvrir, entrer: o => ouvrir(premier(), o)};
 const sansCompte = () => { try { return !!localStorage.cc_sans_compte; } catch (e) { return true; } };
-if (!S && (SITE || !sansCompte())) html.classList.add('cc-attend');  // pas d'éclair de l'accueil avant l'écran de connexion
+if (!S && !SITE && !sansCompte()) html.classList.add('cc-attend');  // pas d'éclair de l'accueil avant l'écran de connexion
 addEventListener('DOMContentLoaded', () => setTimeout(async () => {
   if (!S && !('cc_porte' in localStorage)) await pretes;  // première visite : on attend la réponse ; ensuite la dernière connue suffit
   puce();
   document.getElementById('lang')?.addEventListener('click', () => setTimeout(puce));
   if (code) {
-    ouvrir('connexion', {fermable: !SITE});
+    ouvrir('connexion');
     try { if (!code.auth_code) throw Error(); await entrer(await demande('/auth/v1/token?grant_type=pkce', code)); } catch (e) { erreur(e.reseau ? e.message : 'Twitch n\'a pas confirmé la connexion. Réessaie.'); }
   }
-  else if (retour?.error_code) ouvrir('connexion', {fermable: !SITE, msg: 'Ce lien ne marche plus. Demandes-en un nouveau.'});
+  else if (retour?.error_code) ouvrir('connexion', {msg: 'Ce lien ne marche plus. Demandes-en un nouveau.'});
   else if (retour) {
     ouvrir();
     try {
@@ -248,10 +248,10 @@ addEventListener('DOMContentLoaded', () => setTimeout(async () => {
       if (retour.type === 'recovery') { const s = session(j); s.pseudo = await profil(s); attente = s; aller('mdp'); } else await entrer(j);
     } catch (e) { erreur(e.reseau ? e.message : 'Ce lien ne marche plus. Demandes-en un nouveau.'); }
   }
-  else if (!S && ouverte() && (SITE || !sansCompte())) ouvrir(premier(), {fermable: false});
+  else if (!S && ouverte() && !SITE && !sansCompte()) ouvrir(premier(), {fermable: false});
   html.classList.remove('cc-attend');
-  pretes.then(() => { if (S || document.getElementById('cc-compte') || !ouverte()) return; puce(); if (!d?.open && (SITE || !sansCompte())) ouvrir(premier(), {fermable: false}); });
-  if (S) jeton().catch(e => { if (!e.reseau && !lire()) { puce(); ouvrir('connexion', {fermable: !SITE, msg: e.message}); } });
+  pretes.then(() => { if (S || document.getElementById('cc-compte') || !ouverte()) return; puce(); if (!d?.open && !SITE && !sansCompte()) ouvrir(premier(), {fermable: false}); });
+  if (S) jeton().catch(e => { if (!e.reseau && !lire()) { puce(); ouvrir('connexion', {msg: e.message}); } });
 }));
 addEventListener('storage', e => { if (e.key === 'cc_compte' && S?.reste === false) return; if (e.key === 'cc_compte' && lire()?.id !== S?.id) location.reload(); else if (e.key === 'cc_compte') { S = lire(); puce(); } });  // connexion ou déconnexion dans un autre onglet
 })();

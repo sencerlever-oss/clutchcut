@@ -67,6 +67,11 @@ $('#k-res').innerHTML=[['youtube','Shorts'],['tiktok','Brouillon ou publication 
 // les vidéos ne se chargent que lorsqu'on les voit, et rendent leur connexion ensuite : le navigateur n'en a que 6, à court les autres pages restaient vides
 const vu=new IntersectionObserver(es=>es.forEach(({isIntersecting:o,target:v})=>{if(o){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else if(v.src){v.pause();v.removeAttribute('src');v.load()}}));
 $$('#k-jg video').forEach(v=>vu.observe(v));
+// la démonstration de 20 s, dans la langue de la page ; un clic la met en pause (ou la lance si les animations sont réduites)
+{const b=$('#k-film');let l='',voulu=!calme;
+const oeil=new IntersectionObserver(es=>es.forEach(({isIntersecting:o,target:v})=>{if(!v.isConnected)return;if(o){if(!v.src)v.src=v.dataset.src;if(voulu)v.play().catch(()=>{})}else if(v.src){v.pause();v.removeAttribute('src');v.load()}}));
+const film=()=>{let n;try{n=localStorage.cc_lang}catch(e){}n=n||((navigator.language||'fr').startsWith('fr')?'fr':'en');if(n===l)return;l=n;const a=b.querySelector('video');if(a)oeil.unobserve(a);b.innerHTML=video(`static/img/demo-${n==='en'?'en':'fr'}.mp4?v=1`);oeil.observe(b.firstChild)};
+film();addEventListener('click',e=>{if(e.target.closest?.('#lang'))setTimeout(film,50)});b.onclick=()=>{const v=b.querySelector('video');voulu=v.paused;voulu?v.play().catch(()=>{}):v.pause()}}
 /* démo : l'app repère le jeu, la cam et les kills (la zone s'éclaire) puis les place dans le clip vertical */
 {const cv=$('#k-large'),g=cv.getContext('2d'),v=$('#k-src'),et=$('#k-etape');
 // s = zone dans la VOD, d = place dans le clip vertical ([x,y,largeur,hauteur] en fractions), t = instant de repérage (s)

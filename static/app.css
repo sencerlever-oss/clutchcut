@@ -810,3 +810,4 @@ input,select,textarea{border-radius:10px;background:var(--surf)}
 .etoiles button:focus-visible{outline:2px solid currentColor;border-radius:3px}
 .yt-coupe{color:var(--txt);background:color-mix(in srgb,var(--rouge) 16%,transparent);border-radius:12px;padding:12px 14px;margin:0 0 14px}.yt-perso{margin-top:18px;border-top:1px solid var(--trait);padding-top:6px}.yt-perso summary{cursor:pointer;color:var(--doux);min-height:44px;display:flex;align-items:center}.yt-perso summary::before{content:"+";width:18px}.yt-perso[open] summary::before{content:"−"}.yt-perso p{color:var(--doux);margin:0 0 14px}
 .yt-perso .ligne-btn{margin-top:14px}
+#pubt{display:block;margin:8px 0 16px}

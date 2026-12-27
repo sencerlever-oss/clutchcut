@@ -151,6 +151,14 @@ function analyser(champ) {
   relier(v);
 }
 
+// sans compte : l'accueil et le guide se visitent librement, tout le reste demande d'abord le compte
+addEventListener('click', e => {
+  if (compte.connecte || e.target.closest?.('dialog:not(#tel-plus)')) return;
+  const b = e.target.closest?.('[data-p], #k-fin, #k-res button, #k-jg button');
+  if (!b || ['accueil', 'guide'].includes(b.dataset.p) || (b.closest('#k-jg') && e.target.closest('.v'))) return;
+  e.preventDefault(); e.stopImmediatePropagation(); document.getElementById('tel-plus')?.close(); compte.entrer();
+}, true);
+
 // « Analyser » et « Créer » relient d'abord le PC. Posé tout de suite : un clic pendant le chargement compte aussi
 const charge = new Promise(r => addEventListener('DOMContentLoaded', () => setTimeout(r)));
 const intercepte = (e, bouton, champ) => { if (pc) return; e.preventDefault(); e.stopImmediatePropagation(); Promise.all([pret, charge]).then(([ok]) => ok ? document.querySelector(bouton).click() : analyser(document.querySelector(champ))); };
@@ -167,12 +175,12 @@ addEventListener('DOMContentLoaded', async () => {
 @media(min-width:761px) and (max-width:900px){#app{grid-template-rows:auto minmax(0,1fr)!important}#barre{flex-wrap:wrap;height:auto!important;padding:10px 12px 0!important;row-gap:4px!important}#barre .hdroite{margin-left:auto}#barre nav{order:3;flex:1 0 100%;gap:2px!important}#barre nav button{flex:none;padding-inline:11px!important;font-size:14px!important}
 .page{overflow-x:hidden!important}#p-clips:not(.cache){display:block;overflow:auto}#p-clips>aside,#p-clips>.media{height:auto!important;max-height:none!important;overflow:visible!important}
 .cnx,.regs,.gd-s{grid-template-columns:minmax(0,1fr)!important}.cnx>*,.regs>*,.gd-s>*{min-width:0}}
-@media(max-width:480px){#barre .hdroite{gap:3px!important}#site-dl{padding:0 11px}}
+@media(max-width:480px){#barre .hdroite{gap:3px!important}#site-dl{padding:0 11px}#barre:has(.cc-entrer) #site-dl{display:none!important}}
 .site-legal{max-width:760px;margin:40px auto 0;font-size:12.5px;line-height:1.5;color:var(--doux);text-align:center}
 #site-dlg ol{margin:12px 0 0;padding-left:20px;color:var(--doux);line-height:1.55}#site-dlg ol b{color:var(--txt);font-weight:600}#site-dlg ol[hidden]{display:none}
 #site-barre{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:55;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:14px;background:var(--surf);color:var(--txt);box-shadow:0 0 0 1px var(--trait),0 18px 50px rgba(0,0,0,.35);max-width:calc(100vw - 32px)}`;
   document.head.append(css);
-  document.body.insertAdjacentHTML('beforeend', `<dialog id="site-dlg"><h2></h2><p></p><ol hidden></ol><div class="site-non"><b>Pas encore installé ?</b><p>Installe Rushvod une seule fois (Windows 10 et 11, 46 Mo), puis reviens ici.</p></div>
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="site-dlg"><h2></h2><p></p><ol hidden></ol><div class="site-non"><b>Pas encore installé ?</b><p>Installe Rushvod une seule fois (Windows 10 et 11, 49 Mo), puis reviens ici.</p></div>
 <div class="bas"><button type="button" class="site-go"></button><a class="site-tele" href="${SETUP}"><button type="button" class="sec">Télécharger</button></a><button type="button" class="sec site-b">Ouvrir dans un onglet</button><button type="button" class="sec site-x">Fermer</button></div></dialog>`);
   d = document.getElementById('site-dlg');
   $d('.site-go').onclick = () => suite && suite();
@@ -183,7 +191,7 @@ addEventListener('DOMContentLoaded', async () => {
   dl.href = SETUP; dl.innerHTML = '<button type="button" class="etatia" id="site-dl">' + (windows ? 'Installer l\'app' : 'Ouvrir sur mon PC') + '</button>';
   $('#etatia').after(dl);
   if (!windows) dl.onclick = e => { e.preventDefault(); relier(); };
-  $('.k-champ').insertAdjacentHTML('afterend', windows ? `<p class="site-note">Gratuit. Première fois ? <a href="${SETUP}">Installe l'app</a> (Windows 10 et 11, 46 Mo).</p>` : `<p class="site-note">Gratuit. Les clips se fabriquent sur ton PC Windows.</p>`);
+  $('.k-champ').insertAdjacentHTML('afterend', windows ? `<p class="site-note">Gratuit. Première fois ? <a href="${SETUP}">Installe l'app</a> (Windows 10 et 11, 49 Mo).</p>` : `<p class="site-note">Gratuit. Les clips se fabriquent sur ton PC Windows.</p>`);
   $('.k-fin').insertAdjacentHTML('afterend', '<p class="site-legal">Les images montrent des extraits de lives de Jetix, Oqald, Dralii et Hiro, montés à titre de démonstration. Ces streamers ne sont ni partenaires ni sponsors de Rushvod. Retrait sur simple demande. Les noms et logos des jeux appartiennent à leurs éditeurs.</p>');
 
   if (await pret) { if (vieille) window.fetch('/api/maj/chercher', {method: 'POST', body: '{}', headers: {'Content-Type': 'application/json'}}).then(() => window.majLire?.()).catch(() => {}); return; }  // app plus ancienne que le site : elle se met à jour. Relié : la page fonctionne comme dans l'app, sans rien de plus

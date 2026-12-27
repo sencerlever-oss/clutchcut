@@ -18,7 +18,7 @@ async function disque() {
   $('#st-etat').textContent = `VOD gardées : ${go(s.vod)}. Clips : ${go(s.clips)}.`;
 }
 const jour = ts => new Date(ts * 1000).toLocaleString('fr-FR', {weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'});
-const ETATS = {a_valider: () => 'À valider', programme: x => 'Prévu ' + jour(x.quand), envoi: () => 'Envoi en cours', publie: () => 'Publié', echec: x => 'Échec : ' + esc(x.message)};
+const ETATS = {a_valider: () => 'À valider', programme: x => (x.essais ? 'Nouvel essai ' : 'Prévu ') + jour(x.quand), attente: () => 'En attente : reconnecte YouTube, il partira tout seul', envoi: () => 'Envoi en cours', publie: () => 'Publié', echec: x => 'Échec : ' + esc(x.message)};
 function programme(r) {
   const p = r.prefs;
   $('#pg-mode').value = p.mode; $('#pg-heures').value = p.heures.join(', ');
