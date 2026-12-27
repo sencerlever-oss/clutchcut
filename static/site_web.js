@@ -58,6 +58,7 @@ window.fetch = async (u, o = {}) => {
     if (c !== '/api/config') demander();
     return new Promise(() => {});
   }
+  if (c === '/api/couvertures') { installerDemo(); throw Error('Installe Rushvod pour créer une couverture.'); }
   if (demo(u)) return vrai(demo(u));
   return new Response(JSON.stringify(VIDE[c] ?? {detail: 'Disponible une fois ton PC relié'}), {status: c in VIDE ? 200 : 404, headers: {'Content-Type': 'application/json'}});
 };
