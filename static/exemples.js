@@ -5,7 +5,6 @@ const BASE = window.EX_BASE || (window.CC_VERSION ? 'static/ex/' : 'https://senc
 const JEUX = [['cs2', 'Counter-Strike 2'], ['valorant', 'Valorant'], ['lol', 'League of Legends'], ['rocketleague', 'Rocket League'], ['fun', 'Clips fun'], ['mini', 'Mini-jeux']];
 const CLIPS = [
   ["cs2", "cs2-jl-1v4", "jL", "Il gagne un 1v4"],
-  ["cs2", "static/img/m-cs2", "Oqald", "Trois doublés à la suite"],
   ["cs2", "cs2-jl-3kills", "jL", "3 kills et le round est gagné"],
   ["cs2", "cs2-oqald-fini", "Oqald", "3 kills et il finit le round"],
   ["cs2", "cs2-oqald-gagne", "Oqald", "3 kills et son équipe gagne"],
@@ -14,12 +13,10 @@ const CLIPS = [
   ["valorant", "val-remake", "Remake", "Un ace à 12-12"],
   ["valorant", "val-s0m", "s0m", "Un ace en 18 secondes"],
   ["valorant", "val-eggster", "Eggster", "5 kills pour retourner le round"],
-  ["valorant", "static/img/m-val", "Jetix", "Deux doublés à la suite"],
   ["lol", "lol-ricadam", "Ricadam", "Un pentakill"],
   ["lol", "lol-jezu", "Jezu", "4 kills tout seul"],
   ["lol", "static/img/m-lol", "Hiro", "De 19 à 21 kills"],
   ["rocketleague", "rl-kaokor", "Kaokor", "De 2-4 à 5-4 en 49 secondes"],
-  ["rocketleague", "static/img/m-rl", "dralii", "Ses plus beaux buts"],
   ["fun", "fun-aunni-cafe", "Aunni", "34 ans contre 18 : même elo"],
   ["fun", "fun-aunni-grimaces", "Aunni", "Il ne sait pas pourquoi il a fait ça"],
   ["fun", "fun-aunni-smoke", "Aunni", "Personne ne sait à qui est la smoke"],

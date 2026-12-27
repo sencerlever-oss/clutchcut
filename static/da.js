@@ -59,7 +59,7 @@ addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.clip')
   g.animate([{transform:'none',opacity:1},{transform:`translate(${q.left+q.width/2-x-w/2}px,${q.top+q.height/2-y-h/2}px) scale(.15)`,opacity:.7}],{duration:750,delay:i*160,easing:'cubic-bezier(.77,0,.14,1)',fill:'both'}).finished.then(()=>g.remove())})},true);
 
 /* ---------- présentation ---------- */
-const JX=[['cs2','Counter-Strike 2','Kills, séries, clutchs','static/img/m-cs2.mp4?v=3'],['valorant','Valorant','Multi-kills et aces','static/img/m-val.mp4?v=3'],['rocketleague','Rocket League','Buts et arrêts (bêta)','static/img/m-rl.mp4?v=3'],['lol','League of Legends','Kills et teamfights (bêta)','static/img/m-lol.mp4?v=3']];
+const JX=[['cs2','Counter-Strike 2','Kills, séries, clutchs','static/img/m-cs2.mp4?v=4'],['valorant','Valorant','Multi-kills et aces','static/img/m-val.mp4?v=4'],['rocketleague','Rocket League','Buts et arrêts (bêta)','static/img/m-rl.mp4?v=4'],['lol','League of Legends','Kills et teamfights (bêta)','static/img/m-lol.mp4?v=4']];
 const video=(s,a='')=>`<video data-src="${s}" poster="${s.replace(/\.mp4.*/,'.jpg')}" muted loop playsinline preload="none" ${a}></video>`;
 $('#k-logos').innerHTML=JX.map(j=>`<span>${jlogo(j[0])}${j[1]}</span>`).join('');
 $('#k-jg').innerHTML=JX.map(j=>`<button type="button" data-j="${j[0]}"><span class="v k-eq">${j[3]?video(j[3]):jlogo(j[0])}</span><b>${j[1]}</b><small>${j[2]}</small></button>`).join('');
