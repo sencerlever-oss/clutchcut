@@ -9,7 +9,7 @@ const CLIPS = [
   ["cs2", "cs2-oqald-fini", "Oqald", "3 kills et il finit le round"],
   ["cs2", "cs2-oqald-gagne", "Oqald", "3 kills et son équipe gagne"],
   ["cs2", "cs2-oqald-dernier", "Oqald", "3 kills en fin de match"],
-  ["valorant", "val-tenz", "TenZ", "Un ace à 2 contre 5, avec 2 PV restants"],
+  ["valorant", "val-tenz", "TenZ", "Un ace à 1 contre 5, avec 2 PV restants"],
   ["valorant", "val-remake", "Remake", "Un ace à 12-12"],
   ["valorant", "val-s0m", "s0m", "Un ace pour passer à 11-5"],
   ["valorant", "val-eggster", "Eggster", "5 kills pour passer à 11-4"],
@@ -37,7 +37,7 @@ const afficher = () => {
   liste.innerHTML = dispo.filter(([j]) => !vu || j === vu).map(([j, n]) => `<section class="ex-s"><h2>${logo(j)}<span>${n}</span></h2><div class="ex-g">${CLIPS.filter(c => c[0] === j).map(carte).join('')}</div></section>`).join('');
 };
 choix.onclick = e => { const b = e.target.closest('button'); if (!b) return; vu = b.dataset.j; afficher(); choix.querySelector(`[data-j="${vu}"]`).focus({preventScroll: true}); };
-liste.onclick = e => { const b = e.target.closest('.ex-c'); if (b) { arreter(); loupe(lien(b.dataset.f) + '.mp4'); } };
+liste.onclick = e => { const b = e.target.closest('.ex-c'); if (b) { arreter(); loupe(lien(b.dataset.f) + '.mp4?v=2'); } };
 
 // aperçu : une seule vidéo à la fois, posée après un court arrêt de la souris et retirée dès qu'elle repart
 let sur = null, attente = 0;
@@ -47,7 +47,7 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(pref
     const b = e.target.closest('.ex-c'); if (b === sur) return;
     arreter(); if (!b) return; sur = b;
     attente = setTimeout(() => {
-      const v = Object.assign(document.createElement('video'), {muted: true, loop: true, playsInline: true, src: lien(b.dataset.f) + '.mp4'});
+      const v = Object.assign(document.createElement('video'), {muted: true, loop: true, playsInline: true, src: lien(b.dataset.f) + '.mp4?v=2'});
       v.onplaying = () => v.classList.add('la'); b.querySelector('.ex-v').append(v); v.play().catch(() => {});
     }, 140);
   });

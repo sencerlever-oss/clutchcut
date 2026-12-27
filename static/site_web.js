@@ -32,6 +32,17 @@ html.classList.add('site'); window.CC_PRET = pret;
 
 // ---------- ce que la page demande au « serveur » ----------
 const chemin = u => typeof u === 'string' && /^\/(api|clips)\//.test(u);
+// projet d'exemple : tout est sur le site (static/demo/), le Studio s'ouvre sans l'app. L'adresse sur le site, ou null.
+const demo = u => {
+  const [c, q] = u.split('?'), nom = n => encodeURIComponent(decodeURIComponent(n));
+  if (c === '/api/clips/demo') return 'static/demo/clips.json';
+  if (c === '/api/effets') return 'static/demo/effets.json';
+  if (c.startsWith('/clips/demo/')) return 'static/demo/' + c.slice(12);
+  if (c.startsWith('/api/son/')) return 'static/demo/sons/' + nom(c.slice(9)) + '.mp3';
+  if (c.startsWith('/api/police/')) return 'static/demo/fonts/' + nom(c.slice(12));
+  const f = (c === '/api/bande' || c === '/api/vignette') && new URLSearchParams(q).get('f');
+  return f && f.startsWith('demo/') ? 'static/demo/' + f.slice(5).replace(/mp4$/, 'jpg') : null;
+};
 window.fetch = async (u, o = {}) => {
   if (!chemin(u)) return vrai(u, o);
   const c = u.split('?')[0];
@@ -42,15 +53,21 @@ window.fetch = async (u, o = {}) => {
     if (r.status === 401) { garder(null); location.reload(); return new Promise(() => {}); }
     return r;
   }
-  if ((o.method || 'GET') !== 'GET') { if (c !== '/api/config') demander(); return new Promise(() => {}); }
+  if ((o.method || 'GET') !== 'GET') {
+    if (c === '/api/refaire') { installerDemo(); throw Error('Installe Rushvod pour exporter.'); }
+    if (c !== '/api/config') demander();
+    return new Promise(() => {});
+  }
+  if (demo(u)) return vrai(demo(u));
   return new Response(JSON.stringify(VIDE[c] ?? {detail: 'Disponible une fois ton PC relié'}), {status: c in VIDE ? 200 : 404, headers: {'Content-Type': 'application/json'}});
 };
 const ouvrirXhr = XMLHttpRequest.prototype.open;
 XMLHttpRequest.prototype.open = function (m, u, ...r) { const x = chemin(u); ouvrirXhr.call(this, m, x ? PC + u : u, ...r); if (x && cles) this.setRequestHeader('X-Clutchcut', cles.cle); };
 
 // ---------- images, vidéos, sons et polices du PC : mêmes adresses que dans l'app, complétées à la volée ----------
-const media = u => pc && chemin(u) ? PC + u + (u.includes('?') ? '&' : '?') + 'cc_l=' + cles.lecture : u;
-const dansHtml = t => !pc || typeof t !== 'string' || !/\/(api|clips)\//.test(t) ? t : t
+const media = u => pc && chemin(u) ? PC + u + (u.includes('?') ? '&' : '?') + 'cc_l=' + cles.lecture : !pc && chemin(u) && demo(u) || u;
+const dansHtml = t => typeof t !== 'string' || !/\/(api|clips)\//.test(t) ? t : !pc ? t
+  .replace(/\b(src|poster|href)=(["'])(\/(?:api|clips)\/[^"']*)\2/g, (_, a, q, u) => `${a}=${q}${media(u)}${q}`) : t
   .replace(/<a\b[^>]*>/g, a => /\sdownload\b/.test(a) ? a.replace(/href=(["'])(\/clips\/[^"']*)\1/, (_, q, u) => `href=${q}${media(u)}&telecharger=1${q}`) : a.replace(/href=(["'])(\/api\/[^"']*)\1/, (_, q, u) => `href=${q}${PC + u}${q}`))
   .replace(/<(img|video|audio)\b(?=[^>]*\/(?:api|clips)\/)/g, '<$1 crossorigin="anonymous"')
   .replace(/\b(src|poster)=(["'])(\/(?:api|clips)\/[^"']*)\2/g, (_, a, q, u) => `${a}=${q}${media(u)}${q}`)
@@ -59,7 +76,7 @@ const pose = (P, n, f) => { const d = Object.getOwnPropertyDescriptor(P, n); Obj
 pose(Element.prototype, 'innerHTML', dansHtml);
 const inserer = Element.prototype.insertAdjacentHTML;
 Element.prototype.insertAdjacentHTML = function (ou, t) { inserer.call(this, ou, dansHtml(t)); };
-const source = (v, e) => { if (!pc || !chemin(v)) return v; e.crossOrigin = 'anonymous'; return media(v); };
+const source = (v, e) => { if (!chemin(v)) return v; if (!pc) return media(v); e.crossOrigin = 'anonymous'; return media(v); };
 pose(HTMLImageElement.prototype, 'src', source); pose(HTMLMediaElement.prototype, 'src', source); pose(HTMLVideoElement.prototype, 'poster', media);
 window.Audio = class { constructor(u) { const a = document.createElement('audio'); if (u !== undefined) { a.preload = 'auto'; a.src = u; } return a; } };
 const Police = window.FontFace;
@@ -130,6 +147,7 @@ async function relier(v = '') {
   location.hash = lien ? 'vod=' + encodeURIComponent(lien) : ''; location.reload();
 }
 const demander = (v = '') => !compte.connecte ? compte.entrer() : fenetre('Relie ton PC pour continuer', 'Tes clips, tes clés et tes réglages restent sur ton PC. Le site s\'en sert pour travailler, sans rien envoyer ailleurs.', {bouton: 'Relier mon PC', action: () => relier(v), installer: true});
+const installerDemo = () => fenetre('Exporte tes propres clips', 'Tu viens d\'essayer le Studio avec un clip d\'exemple. Installe Rushvod, colle ta VOD, et tu exportes les tiens.', {installer: true});
 let verifie = false;
 async function perdu() {  // une seule demande ratée ne veut rien dire (PC chargé, sortie de veille) : on insiste avant d'alerter
   if (!d || d.open || verifie || window.CC_MAJ) return;
@@ -171,7 +189,7 @@ addEventListener('DOMContentLoaded', async () => {
 #site-dlg::backdrop{background:rgba(0,0,0,.6)}#site-dlg h2{margin:0 0 8px}#site-dlg p{margin:0;color:var(--doux);text-wrap:pretty}
 #site-dlg .site-non{margin-top:18px;padding-top:18px;border-top:1px solid var(--trait)}#site-dlg .site-non[hidden]{display:none}#site-dlg .site-non b{display:block;margin-bottom:4px}
 #site-dlg .bas{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#site-dlg .bas [hidden]{display:none}html:not(.pc) #etatia,html.pc #site-dl,html.pc .site-note{display:none!important}
-.site-note{margin:14px auto 0!important;max-width:none!important;text-align:center;font-size:14px!important;color:var(--doux)}.site-note a{color:var(--txt)}
+.site-note{margin:14px auto 0!important;max-width:none!important;text-align:center;font-size:14px!important;color:var(--doux)}.site-note a{color:var(--txt)}.site-note .site-demo{all:unset;background:none!important;cursor:pointer;color:var(--txt);text-decoration:underline;text-underline-offset:3px;padding:8px 4px}.site-note .site-demo:hover{background:none;transform:none}.site-note .site-demo:focus-visible{outline:2px solid var(--acc,#5b6cff);border-radius:6px}
 @media(min-width:761px) and (max-width:900px){#app{grid-template-rows:auto minmax(0,1fr)!important}#barre{flex-wrap:wrap;height:auto!important;padding:10px 12px 0!important;row-gap:4px!important}#barre .hdroite{margin-left:auto}#barre nav{order:3;flex:1 0 100%;gap:2px!important}#barre nav button{flex:none;padding-inline:11px!important;font-size:14px!important}
 .page{overflow-x:hidden!important}#p-clips:not(.cache){display:block;overflow:auto}#p-clips>aside,#p-clips>.media{height:auto!important;max-height:none!important;overflow:visible!important}
 .cnx,.regs,.gd-s{grid-template-columns:minmax(0,1fr)!important}.cnx>*,.regs>*,.gd-s>*{min-width:0}}
@@ -193,6 +211,19 @@ addEventListener('DOMContentLoaded', async () => {
   if (!windows) dl.onclick = e => { e.preventDefault(); relier(); };
   $('.k-champ').insertAdjacentHTML('afterend', windows ? `<p class="site-note">Gratuit. Première fois ? <a href="${SETUP}">Installe l'app</a> (Windows 10 et 11, 49 Mo).</p>` : `<p class="site-note">Gratuit. Les clips se fabriquent sur ton PC Windows.</p>`);
   $('.k-fin').insertAdjacentHTML('afterend', '<p class="site-legal">Les images montrent des extraits de lives de Jetix, Oqald, Dralii et Hiro, montés à titre de démonstration. Ces streamers ne sont ni partenaires ni sponsors de Rushvod. Retrait sur simple demande. Les noms et logos des jeux appartiennent à leurs éditeurs.</p>');
+
+  // projet d'exemple : à ouvrir et modifier avant d'installer quoi que ce soit
+  const essayer = async () => {
+    if (!compte.connecte) { try { sessionStorage.cc_demo = '1'; } catch (e) {} return compte.entrer(); }
+    if (typeof page === 'function') page('clips');
+    await window.voir('demo');
+  };
+  if (!await pret) {
+    $('.site-note').insertAdjacentHTML('beforeend', ' <button type="button" class="site-demo">Essayer la démo</button>');
+    $('.site-demo').onclick = () => essayer().catch(() => toast('La démo ne s\'ouvre pas, réessaie.', 1));
+    let reprend = false; try { reprend = compte.connecte && !!sessionStorage.cc_demo; if (compte.connecte) sessionStorage.removeItem('cc_demo'); if (reprend) sessionStorage.removeItem('cc_suite'); } catch (e) {}
+    if (reprend) setTimeout(() => essayer().catch(() => {}), 400);
+  }
 
   if (await pret) { if (vieille) window.fetch('/api/maj/chercher', {method: 'POST', body: '{}', headers: {'Content-Type': 'application/json'}}).then(() => window.majLire?.()).catch(() => {}); return; }  // app plus ancienne que le site : elle se met à jour. Relié : la page fonctionne comme dans l'app, sans rien de plus
 
