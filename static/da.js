@@ -156,6 +156,7 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="optdlg" aria-labelledb
 <div class="k-ligne"><span><b>Nombre de clips</b><small id="opt-nbt">Automatique</small></span><input type="range" id="opt-nb" min="0" max="30" value="0" aria-label="Nombre de clips"></div>
 <div class="k-ligne"><span><b>Analyser toute la VOD</b><small>Décoche pour ne prendre qu'un passage</small></span><input type="checkbox" class="k-int" id="opt-tout" checked></div>
 <div class="k-ligne" id="opt-plage" hidden><span><b>Passage</b><small>ex. 1:20:00</small></span><span>de <input type="text" id="opt-de" placeholder="0:00"> à <input type="text" id="opt-a" placeholder="fin"></span></div>
+<div class="k-ligne"><span><b>Match esport</b><small>Compétition officielle ou watchparty : les temps forts du match, sans joueur à suivre</small></span><input type="checkbox" class="k-int" data-o="esport" aria-label="Match esport"></div>
 <div class="k-ligne"><span><b>Anecdotes et explications</b><small>Plus long : on écoute le streamer</small></span><input type="checkbox" class="k-int" data-o="anecdotes"></div>
 <div class="k-ligne"><span><b>Compilations</b></span><input type="checkbox" class="k-int" data-o="compilations"></div>
 <div class="k-ligne"><span><b>Rocket League : réunir les buts</b><small>Sinon, un but = un clip</small></span><input type="checkbox" class="k-int" data-o="buts_compilation"></div>
