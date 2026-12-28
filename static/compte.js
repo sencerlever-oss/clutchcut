@@ -15,11 +15,13 @@ const garder = s => { S = s; try { sessionStorage.removeItem('cc_compte'); if (!
 const resteVoulu = () => { try { return localStorage.cc_reste !== '0'; } catch (e) { return true; } };
 S = lire();
 let porte = {mails: MAILS_PRETS, google: false, twitch: false, tiktok: ''}; try { porte = JSON.parse(localStorage.cc_porte || 'null') || porte; } catch (e) {}
+// « ?essai-tiktok » sur le site : bouton relié à la Sandbox de TikTok, pour filmer la vidéo de vérification (seuls ses comptes de test passent)
+let essai = false; try { if (SITE && new URLSearchParams(location.search).has('essai-tiktok')) sessionStorage.cc_essai = '1'; essai = SITE && sessionStorage.cc_essai === '1'; } catch (e) {}
 // Google et Twitch passent par Supabase ; TikTok par la fonction « compte-tiktok » (porte.tiktok = sa clé publique, vide tant qu'il n'accepte pas cette adresse)
 const TT_RETOUR = SITE ? 'https://sencerlever-oss.github.io/rushvod/' : 'http://127.0.0.1:8780/oauth/tiktok';
 const autres = () => ['google', 'twitch', 'tiktok'].filter(k => porte[k]);
 const ouverte = () => SITE || porte.mails || autres().length > 0;  // sur le site, le compte est obligatoire, quoi qu'il arrive
-const ttPret = SITE || location.origin === 'http://127.0.0.1:8780' ? net(U + '/functions/v1/compte-tiktok', {signal: AbortSignal.timeout?.(5000)}).then(r => r.ok ? r.json() : null).then(j => j && (SITE ? j.site : j.app) ? String(j.cle || '') : '').catch(() => porte.tiktok || '') : Promise.resolve('');
+const ttPret = SITE || location.origin === 'http://127.0.0.1:8780' ? net(U + '/functions/v1/compte-tiktok', {signal: AbortSignal.timeout?.(5000)}).then(r => r.ok ? r.json() : null).then(j => essai ? String(j?.essai || '') : j && (SITE ? j.site : j.app) ? String(j.cle || '') : '').catch(() => porte.tiktok || '') : Promise.resolve('');
 const pretes = Promise.all([net(U + '/auth/v1/settings', {headers: {apikey: CLE}, signal: AbortSignal.timeout?.(5000)}).then(r => r.ok ? r.json() : null), ttPret]).then(([j, tiktok]) => {
   if (!j) return;
   const avant = autres().join();
@@ -111,7 +113,7 @@ async function vers(par) {
 // TikTok : dans l'app, retour par /oauth/tiktok avec un secret gardé dans l'onglet (son empreinte s'écrit en hexadécimal chez TikTok) ; sur le site, retour direct sur la page
 async function versTiktok() {
   const v = b64(crypto.getRandomValues(new Uint8Array(48))), etat = 'compte-' + b64(crypto.getRandomValues(new Uint8Array(24)));
-  sessionStorage.cc_tiktok = JSON.stringify({v, etat});
+  sessionStorage.cc_tiktok = JSON.stringify({v, etat, essai});
   const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)))].map(o => o.toString(16).padStart(2, '0')).join('');
   location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({client_key: porte.tiktok, scope: 'user.info.basic', response_type: 'code', redirect_uri: TT_RETOUR, state: etat, ...(SITE ? {} : {code_challenge: h, code_challenge_method: 'S256'})});
 }
@@ -126,7 +128,7 @@ let code = null;
 { const q = new URLSearchParams(location.search); let v = ''; try { v = sessionStorage.cc_twitch || ''; } catch (e) {}
   if (v && (q.get('code') || q.get('error'))) { code = {auth_code: q.get('code') || '', code_verifier: v}; sessionStorage.removeItem('cc_twitch'); history.replaceState(null, '', location.pathname); }
   let tt = null; try { tt = JSON.parse(sessionStorage.cc_tiktok || 'null'); } catch (e) {}
-  if (tt && q.get('state') === tt.etat) { code = {tiktok: true, auth_code: q.get('code') || '', verifieur: tt.v}; sessionStorage.removeItem('cc_tiktok'); history.replaceState(null, '', location.pathname); } }
+  if (tt && q.get('state') === tt.etat) { code = {tiktok: true, auth_code: q.get('code') || '', verifieur: tt.v, essai: tt.essai}; sessionStorage.removeItem('cc_tiktok'); history.replaceState(null, '', location.pathname); } }
 if (/(^#|&)(access_token|error_code)=/.test(location.hash)) {
   retour = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
   history.replaceState(null, '', location.pathname);
@@ -263,7 +265,7 @@ addEventListener('DOMContentLoaded', () => setTimeout(async () => {
   document.getElementById('lang')?.addEventListener('click', () => setTimeout(puce));
   if (code) {
     ouvrir('connexion');
-    try { if (!code.auth_code) throw Error(); await entrer(await (code.tiktok ? demande('/functions/v1/compte-tiktok', {code: code.auth_code, verifieur: code.verifieur, retour: TT_RETOUR}) : demande('/auth/v1/token?grant_type=pkce', code))); } catch (e) { erreur(e.reseau ? e.message : 'La connexion n\'a pas été confirmée. Réessaie.'); }
+    try { if (!code.auth_code) throw Error(); await entrer(await (code.tiktok ? demande('/functions/v1/compte-tiktok', {code: code.auth_code, verifieur: code.verifieur, retour: TT_RETOUR, essai: code.essai}) : demande('/auth/v1/token?grant_type=pkce', code))); } catch (e) { erreur(e.reseau ? e.message : 'La connexion n\'a pas été confirmée. Réessaie.'); }
   }
   else if (retour?.error_code) ouvrir('connexion', {msg: 'Ce lien ne marche plus. Demandes-en un nouveau.'});
   else if (retour) {
