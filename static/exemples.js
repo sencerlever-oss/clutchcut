@@ -2,7 +2,7 @@
    Une ligne = [jeu, fichier, streamer, ce qu'on voit]. Survol : aperçu muet. Clic : en grand, avec le son. */
 (() => {
 const BASE = window.EX_BASE || (window.CC_VERSION ? 'static/ex/' : 'https://sencerlever-oss.github.io/rushvod/static/ex/');
-const JEUX = [['cs2', 'Counter-Strike 2'], ['valorant', 'Valorant'], ['lol', 'League of Legends'], ['rocketleague', 'Rocket League'], ['fun', 'Clips fun'], ['mini', 'Mini-jeux']];
+const JEUX = [['cs2', 'Counter-Strike 2'], ['valorant', 'Valorant'], ['lol', 'League of Legends'], ['rocketleague', 'Rocket League'], ['r6', 'Rainbow Six Siege'], ['echecs', 'Échecs'], ['fortnite', 'Fortnite'], ['apex', 'Apex Legends'], ['cod', 'Call of Duty'], ['overwatch', 'Overwatch'], ['rivals', 'Marvel Rivals'], ['minecraft', 'Minecraft'], ['gta', 'GTA'], ['fc', 'EA Sports FC'], ['dbd', 'Dead by Daylight'], ['rust', 'Rust'], ['fun', 'Clips fun'], ['mini', 'Mini-jeux']];
 const CLIPS = [
   ["cs2", "cs2-jl-1v4", "jL", "Il gagne un 1v4 à 10-9"],
   ["cs2", "cs2-jl-3kills", "jL", "Il gagne un 1v3 à 7-5"],
@@ -21,6 +21,18 @@ const CLIPS = [
   ["rocketleague", "rl-squishy", "SquishyMuffinz", "But 7 secondes après l'engagement"],
   ["rocketleague", "rl-coconut", "JamaicanCoconut", "Le 2-1 à 29 secondes de la fin, en Père Noël"],
   ["rocketleague", "rl-rezears", "Rezears", "Le but du 3-0, commenté en allemand"],
+  ["r6", "r6-1", "Jynxzi", "1 contre 3 au premier round"],
+  ["echecs", "echecs-1", "Jynxzi", "Il annule son coup et réfléchit à voix haute"],
+  ["fortnite", "fortnite-1", "Kai Cenat", "L'événement du jeu vécu en direct"],
+  ["apex", "apex-1", "ボドカさん", "Un passage nerveux dans la base"],
+  ["cod", "cod-1", "Aydan", "Il se fait abattre en demi-finale"],
+  ["overwatch", "overwatch-1", "CR_rion", "Il réagit à l'action du match"],
+  ["rivals", "rivals-1", "Ashlyne", "Un combat au bord du canyon"],
+  ["minecraft", "minecraft-1", "savoolii", "Fou rire au fond d'une grotte"],
+  ["gta", "gta-1", "しーあーるとっぴー", "Un hélicoptère contre un yacht"],
+  ["fc", "fc-1", "ligailive26", "L'action devant le but"],
+  ["dbd", "dbd-1", "Otzdarva", "La poursuite avec le tueur"],
+  ["rust", "rust-1", "するがモンキー", "Une rencontre dans la neige"],
   ["fun", "fun-aunni-cafe", "Aunni", "34 ans contre 18 : même elo"],
   ["fun", "fun-aunni-grimaces", "Aunni", "Il ne sait pas pourquoi il a fait ça"],
   ["fun", "fun-aunni-smoke", "Aunni", "Personne ne sait à qui est la smoke"],
@@ -35,10 +47,15 @@ const S = {fun: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 14a4 4 0 0 0 7 0M9 9.5
 const logo = j => S[j] ? `<svg viewBox="0 0 24 24" class="ex-ic" aria-hidden="true"><path d="${S[j]}"/></svg>` : jlogo(j);
 const choix = document.getElementById('ex-jeux'), liste = document.getElementById('ex-liste'), dispo = JEUX.filter(([j]) => CLIPS.some(c => c[0] === j));
 let vu = '';
-const carte = ([, f, qui, quoi]) => `<button type="button" class="ex-c" data-f="${f}"><span class="ex-v"><img src="${lien(f)}.jpg" alt="" loading="lazy" decoding="async" width="360" height="640"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></i></span><b translate="no">${qui}</b><small>${quoi}</small></button>`;
+// les jeux qui n'ont qu'un ou deux exemples sont réunis en une seule rangée, chaque clip portant le logo de son jeu
+const nb = j => CLIPS.filter(c => c[0] === j).length, nom = j => JEUX.find(x => x[0] === j)[1];
+const carte = ([j, f, qui, quoi], marque) => `<button type="button" class="ex-c" data-f="${f}"><span class="ex-v"><img src="${lien(f)}.jpg" alt="" loading="lazy" decoding="async" width="360" height="640">${marque ? `<em>${logo(j)}<span>${nom(j)}</span></em>` : ''}<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></i></span><b translate="yes">${quoi}</b><small>${qui}</small></button>`;
+const section = (tete, clips, marque) => `<section class="ex-s"><h2>${tete}</h2><div class="ex-g">${clips.map(c => carte(c, marque)).join('')}</div></section>`;
 const afficher = () => {
   choix.innerHTML = [['', 'Tous'], ...dispo].map(([j, n]) => `<button type="button" data-j="${j}" aria-pressed="${j === vu}">${j ? logo(j) : ''}<span>${n}</span></button>`).join('');
-  liste.innerHTML = dispo.filter(([j]) => !vu || j === vu).map(([j, n]) => `<section class="ex-s"><h2>${logo(j)}<span>${n}</span></h2><div class="ex-g">${CLIPS.filter(c => c[0] === j).map(carte).join('')}</div></section>`).join('');
+  const seul = ([j]) => nb(j) <= 2, grands = dispo.filter(x => (!vu && !seul(x)) || x[0] === vu), petits = vu ? [] : dispo.filter(seul);
+  liste.innerHTML = grands.map(([j, n]) => section(`${logo(j)}<span>${n}</span>`, CLIPS.filter(c => c[0] === j))).join('')
+    + (petits.length ? section('<span>D\'autres jeux</span>', petits.flatMap(([j]) => CLIPS.filter(c => c[0] === j)), true) : '');
 };
 choix.onclick = e => { const b = e.target.closest('button'); if (!b) return; vu = b.dataset.j; afficher(); choix.querySelector(`[data-j="${vu}"]`).focus({preventScroll: true}); };
 liste.onclick = e => { const b = e.target.closest('.ex-c'); if (b) { arreter(); loupe(lien(b.dataset.f) + '.mp4?v=4'); } };

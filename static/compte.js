@@ -115,7 +115,7 @@ async function versTiktok() {
   const v = b64(crypto.getRandomValues(new Uint8Array(48))), etat = 'compte-' + b64(crypto.getRandomValues(new Uint8Array(24)));
   sessionStorage.cc_tiktok = JSON.stringify({v, etat, essai});
   const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)))].map(o => o.toString(16).padStart(2, '0')).join('');
-  location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({client_key: porte.tiktok, scope: 'user.info.basic', response_type: 'code', redirect_uri: TT_RETOUR, state: etat, ...(SITE ? {} : {code_challenge: h, code_challenge_method: 'S256'}), ...(essai ? {disable_auto_auth: '1'} : {})});
+  location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({client_key: porte.tiktok, scope: 'user.info.basic', response_type: 'code', redirect_uri: TT_RETOUR, state: etat, ...(SITE ? {} : {code_challenge: h, code_challenge_method: 'S256'})});
 }
 async function sortir() {
   try { await demande('/auth/v1/logout?scope=local', null, {jeton: await jeton()}); } catch (e) {}
