@@ -14,11 +14,17 @@ const lire = () => { try { const s = JSON.parse(sessionStorage.cc_compte || loca
 const garder = s => { S = s; try { sessionStorage.removeItem('cc_compte'); if (!s || s.reste === false) localStorage.removeItem('cc_compte'); if (s) (s.reste === false ? sessionStorage : localStorage).cc_compte = JSON.stringify(s); } catch (e) {} };
 const resteVoulu = () => { try { return localStorage.cc_reste !== '0'; } catch (e) { return true; } };
 S = lire();
-let porte = {mails: MAILS_PRETS, twitch: false}; try { porte = JSON.parse(localStorage.cc_porte || 'null') || porte; } catch (e) {}
-const ouverte = () => SITE || porte.mails || porte.twitch;  // sur le site, le compte est obligatoire, quoi qu'il arrive
-const pretes = net(U + '/auth/v1/settings', {headers: {apikey: CLE}, signal: AbortSignal.timeout?.(5000)}).then(r => r.ok ? r.json() : null).then(j => {
+let porte = {mails: MAILS_PRETS, google: false, twitch: false, tiktok: ''}; try { porte = JSON.parse(localStorage.cc_porte || 'null') || porte; } catch (e) {}
+// Google et Twitch passent par Supabase ; TikTok par la fonction « compte-tiktok » (porte.tiktok = sa clé publique, vide tant qu'il n'accepte pas cette adresse)
+const TT_RETOUR = SITE ? 'https://sencerlever-oss.github.io/rushvod/' : 'http://127.0.0.1:8780/oauth/tiktok';
+const autres = () => ['google', 'twitch', 'tiktok'].filter(k => porte[k]);
+const ouverte = () => SITE || porte.mails || autres().length > 0;  // sur le site, le compte est obligatoire, quoi qu'il arrive
+const ttPret = SITE || location.origin === 'http://127.0.0.1:8780' ? net(U + '/functions/v1/compte-tiktok', {signal: AbortSignal.timeout?.(5000)}).then(r => r.ok ? r.json() : null).then(j => j && (SITE ? j.site : j.app) ? String(j.cle || '') : '').catch(() => porte.tiktok || '') : Promise.resolve('');
+const pretes = Promise.all([net(U + '/auth/v1/settings', {headers: {apikey: CLE}, signal: AbortSignal.timeout?.(5000)}).then(r => r.ok ? r.json() : null), ttPret]).then(([j, tiktok]) => {
   if (!j) return;
-  porte = {mails: MAILS_PRETS || (!!j.mailer_autoconfirm && !!j.external?.email && !j.disable_signup), twitch: !!j.external?.twitch};
+  const avant = autres().join();
+  porte = {mails: MAILS_PRETS || (!!j.mailer_autoconfirm && !!j.external?.email && !j.disable_signup), google: !!j.external?.google, twitch: !!j.external?.twitch, tiktok};
+  if (avant !== autres().join() && d?.open && ['connexion', 'inscription'].includes(ecran) && ![...d.querySelectorAll('input:not([type=checkbox])')].some(i => i.value)) aller(ecran);
   try { localStorage.cc_porte = JSON.stringify(porte); } catch (e) {}
 }).catch(() => {});
 
@@ -41,8 +47,8 @@ const EN = {'C\'est quoi Rushvod ?': 'What is Rushvod?', 'Confidentialité': 'Pr
   'Trop d\'essais. Attends quelques minutes.': 'Too many attempts. Wait a few minutes.', 'L\'e-mail n\'est pas parti. Réessaie plus tard.': 'The email was not sent. Try again later.', 'Ce pseudo est déjà pris.': 'This username is already taken.',
   'Pas de connexion internet. Réessaie.': 'No internet connection. Try again.', 'Ça n\'a pas marché. Réessaie dans un instant.': 'That did not work. Try again in a moment.', 'Ce lien ne marche plus. Demandes-en un nouveau.': 'This link no longer works. Ask for a new one.',
   'Ta session est terminée. Reconnecte-toi.': 'Your session has ended. Log in again.', 'Un instant…': 'One moment…',
-  'Rester connecté sur cet appareil': 'Stay logged in on this device', 'Continuer avec Twitch': 'Continue with Twitch', 'ou avec ton e-mail': 'or with your email', 'Connecte-toi avec ton compte Twitch.': 'Log in with your Twitch account.',
-  'Twitch n\'a pas confirmé la connexion. Réessaie.': 'Twitch did not confirm the login. Try again.', 'Tape ton pseudo pour confirmer': 'Type your username to confirm', 'Ce n\'est pas ton pseudo.': 'This is not your username.'};
+  'Rester connecté sur cet appareil': 'Stay logged in on this device', 'ou avec ton e-mail': 'or with your email', 'Connecte-toi avec ton compte Twitch.': 'Log in with your Twitch account.',
+  'La connexion n\'a pas été confirmée. Réessaie.': 'The login was not confirmed. Try again.', 'Continuer avec': 'Continue with', 'Continuer avec {0}': 'Continue with {0}', 'Tape ton pseudo pour confirmer': 'Type your username to confirm', 'Ce n\'est pas ton pseudo.': 'This is not your username.'};
 const langue = () => { try { return localStorage.cc_lang || ((navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en'); } catch (e) { return 'fr'; } };
 const T = (t, x) => ((langue() === 'en' && EN[t]) || t).replace('{0}', x || '');
 const e_ = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -60,8 +66,8 @@ async function demande(chemin, corps, {methode = 'POST', jeton = '', entetes = {
   if (!r.ok) { const x = new Refus(j?.error_code || j?.code, r.status); x.email = j?.email; throw x; }
   return j;
 }
-const session = j => ({access_token: j.access_token, refresh_token: j.refresh_token, fin: Date.now() + (j.expires_in || 3600) * 1000, id: j.user.id, email: j.user.email, sansMdp: !(j.user.app_metadata?.providers || ['email']).includes('email'), voulu: voulu(j.user.user_metadata || {})});
-const voulu = m => m.pseudo || String(m.nickname || m.slug || m.name || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20);  // Twitch : son nom de chaîne
+const session = j => ({access_token: j.access_token, refresh_token: j.refresh_token, fin: Date.now() + (j.expires_in || 3600) * 1000, id: j.user.id, email: j.user.app_metadata?.tiktok ? '' : j.user.email, sansMdp: !!j.user.app_metadata?.tiktok || !(j.user.app_metadata?.providers || ['email']).includes('email'), voulu: voulu(j.user.user_metadata || {})});
+const voulu = m => m.pseudo || String(m.nickname || m.slug || m.name || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20);  // Google, Twitch, TikTok : le nom affiché là-bas
 // un seul onglet à la fois renouvelle la session ; une panne de réseau ne déconnecte personne
 const seul = f => navigator.locks ? navigator.locks.request('cc_compte', f) : f();
 const jeton = () => seul(async () => {
@@ -93,12 +99,21 @@ function finir(s) {
   s.reste = resteVoulu();
   garder(s); location.reload();
 }
-// Twitch : le secret tiré ici ne quitte pas cet onglet, le code renvoyé par Supabase ne sert à rien sans lui
+// Google, Twitch : le secret tiré ici ne quitte pas cet onglet, le code renvoyé par Supabase ne sert à rien sans lui
 const b64 = o => btoa(String.fromCharCode(...new Uint8Array(o))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-async function versTwitch() {
+async function vers(par) {
+  if (vod) sessionStorage.cc_suite = vod;
+  if (par === 'tiktok') return versTiktok();
   const v = b64(crypto.getRandomValues(new Uint8Array(48))), h = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
-  sessionStorage.cc_twitch = v; if (vod) sessionStorage.cc_suite = vod;
-  location.href = U + '/auth/v1/authorize?' + new URLSearchParams({provider: 'twitch', redirect_to: location.origin + location.pathname, code_challenge: h, code_challenge_method: 's256'});
+  sessionStorage.cc_twitch = v;
+  location.href = U + '/auth/v1/authorize?' + new URLSearchParams({provider: par, redirect_to: location.origin + location.pathname, code_challenge: h, code_challenge_method: 's256', ...(par === 'google' ? {prompt: 'select_account'} : {})});
+}
+// TikTok : dans l'app, retour par /oauth/tiktok avec un secret gardé dans l'onglet (son empreinte s'écrit en hexadécimal chez TikTok) ; sur le site, retour direct sur la page
+async function versTiktok() {
+  const v = b64(crypto.getRandomValues(new Uint8Array(48))), etat = 'compte-' + b64(crypto.getRandomValues(new Uint8Array(24)));
+  sessionStorage.cc_tiktok = JSON.stringify({v, etat});
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)))].map(o => o.toString(16).padStart(2, '0')).join('');
+  location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({client_key: porte.tiktok, scope: 'user.info.basic', response_type: 'code', redirect_uri: TT_RETOUR, state: etat, ...(SITE ? {} : {code_challenge: h, code_challenge_method: 'S256'})});
 }
 async function sortir() {
   try { await demande('/auth/v1/logout?scope=local', null, {jeton: await jeton()}); } catch (e) {}
@@ -109,7 +124,9 @@ async function sortir() {
 let retour = null, attente = null, vod = '', souvenir = {email: '', qui: '', mdp: ''};
 let code = null;
 { const q = new URLSearchParams(location.search); let v = ''; try { v = sessionStorage.cc_twitch || ''; } catch (e) {}
-  if (v && (q.get('code') || q.get('error'))) { code = {auth_code: q.get('code') || '', code_verifier: v}; sessionStorage.removeItem('cc_twitch'); history.replaceState(null, '', location.pathname); } }
+  if (v && (q.get('code') || q.get('error'))) { code = {auth_code: q.get('code') || '', code_verifier: v}; sessionStorage.removeItem('cc_twitch'); history.replaceState(null, '', location.pathname); }
+  let tt = null; try { tt = JSON.parse(sessionStorage.cc_tiktok || 'null'); } catch (e) {}
+  if (tt && q.get('state') === tt.etat) { code = {tiktok: true, auth_code: q.get('code') || '', verifieur: tt.v}; sessionStorage.removeItem('cc_tiktok'); history.replaceState(null, '', location.pathname); } }
 if (/(^#|&)(access_token|error_code)=/.test(location.hash)) {
   retour = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
   history.replaceState(null, '', location.pathname);
@@ -125,14 +142,17 @@ const cMdp = (neuf, t = 'Mot de passe') => champ('mdp', t, 'password', neuf ? 'n
 const cPseudo = v => champ('pseudo', 'Pseudo', 'text', 'nickname', `minlength="3" maxlength="20" pattern="[A-Za-z0-9_\\-]{3,20}" spellcheck="false" value="${e_(v)}"`, '3 à 20 lettres, chiffres, tirets');
 const cReste = () => `<label class="cc-reste"><input type="checkbox" name="reste" value="1" ${resteVoulu() ? 'checked' : ''}><span>${T('Rester connecté sur cet appareil')}</span></label>`;
 const TW = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4.3 1 1 4.3v15.4h4.9V23l3.3-3.3h2.7L20 11.6V1zm14 9.7-3.3 3.3h-3.2l-2.9 2.8V14H5.2V2.7h13.1zM15.8 5.4v4.9h-1.6V5.4zm-4.5 0v4.9H9.7V5.4z"/></svg>';
-const cTwitch = (t = 'ou avec ton e-mail') => porte.twitch ? `<button type="button" class="cc-twitch" data-fait="twitch">${TW}${T('Continuer avec Twitch')}</button>${porte.mails ? `<p class="cc-ou"><span>${T(t)}</span></p>` : ''}` : '';
+const GO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const TK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>';
+const PAR = {google: ['Google', GO], twitch: ['Twitch', TW], tiktok: ['TikTok', TK]};
+const cAutres = (t = 'ou avec ton e-mail') => autres().length ? `${autres().length > 1 ? `<p class="cc-avec" id="cc-avec">${T('Continuer avec')}</p>` : ''}<div class="cc-autres">${autres().map((k, i, l) => `<button type="button" class="cc-par cc-${k}" data-par="${k}" aria-label="${T('Continuer avec {0}', PAR[k][0])}">${PAR[k][1]}<span translate="no">${l.length > 1 ? PAR[k][0] : T('Continuer avec {0}', PAR[k][0])}</span></button>`).join('')}</div>${porte.mails ? `<p class="cc-ou"><span>${T(t)}</span></p>` : ''}` : '';
 const lien = (vers, t) => `<button type="button" class="cc-lien" data-vers="${vers}">${T(t)}</button>`;
 const ECRANS = {
-  connexion: () => ({t: 'Content de te revoir', p: 'Retrouve tes projets sur ton PC.', c: cTwitch('ou avec ton pseudo ou ton e-mail') + cQui() + cMdp(0) + `<div class="cc-rang">${cReste()}${lien('oubli', 'Mot de passe oublié ?')}</div>`, b: 'Se connecter', bas: `${T('Pas encore de compte ?')} ${lien('inscription', 'Créer un compte')}`,
+  connexion: () => ({t: 'Content de te revoir', p: 'Retrouve tes projets sur ton PC.', c: cAutres('ou avec ton pseudo ou ton e-mail') + cQui() + cMdp(0) + `<div class="cc-rang">${cReste()}${lien('oubli', 'Mot de passe oublié ?')}</div>`, b: 'Se connecter', bas: `${T('Pas encore de compte ?')} ${lien('inscription', 'Créer un compte')}`,
     async f(v) { const mail = v.qui.includes('@'); if (mail) souvenir.email = v.qui;
       try { await entrer(await (mail ? demande('/auth/v1/token?grant_type=password', {email: v.qui, password: v.mdp}) : demande('/functions/v1/connexion', {pseudo: v.qui, password: v.mdp}))); }
       catch (e) { if (e.code !== 'email_not_confirmed') throw e; if (e.email) souvenir.email = e.email; aller('verifier'); } }}),
-  inscription: () => ({t: 'Crée ton compte', p: 'Il te faut juste un e-mail et un pseudo.', c: cTwitch() + cPseudo(souvenir.pseudo || '') + cMail() + cMdp(1) + cReste(), b: 'Créer mon compte', bas: `${T('Déjà un compte ?')} ${lien('connexion', 'Se connecter')}`, note: 'En ligne, on garde ton e-mail et ton pseudo. Tes VOD, tes clips et tes clés restent sur ton PC.',
+  inscription: () => ({t: 'Crée ton compte', p: 'Il te faut juste un e-mail et un pseudo.', c: cAutres() + cPseudo(souvenir.pseudo || '') + cMail() + cMdp(1) + cReste(), b: 'Créer mon compte', bas: `${T('Déjà un compte ?')} ${lien('connexion', 'Se connecter')}`, note: 'En ligne, on garde ton e-mail et ton pseudo. Tes VOD, tes clips et tes clés restent sur ton PC.',
     async f(v) {
       const j = await demande('/auth/v1/signup?redirect_to=' + encodeURIComponent(RETOUR), {email: v.email, password: v.mdp, data: {pseudo: v.pseudo}});
       if (j.access_token) return entrer(j);
@@ -165,7 +185,7 @@ function aller(nom, msg = '') {
   ecran = nom;
   const x = ECRANS[nom]();
   d.querySelector('form').innerHTML = `<h2 id="cc-t">${T(x.t)}</h2>${x.p ? `<p class="cc-p">${e_(T(x.p))}</p>` : ''}${x.c}<p class="cc-err" role="alert"></p><button class="cc-go${x.danger ? ' danger' : ''}">${T(x.b)}</button>${x.bas ? `<p class="cc-bas">${x.bas}</p>` : ''}${x.note ? `<p class="cc-note">${T(x.note)}</p>` : ''}${['connexion', 'inscription'].includes(ecran) ? `<p class="cc-legal"><a href="${RETOUR}presentation.html" target="_blank" rel="noopener">${T('C\'est quoi Rushvod ?')}</a><a href="${RETOUR}confidentialite.html" target="_blank" rel="noopener">${T('Confidentialité')}</a></p>` : ''}`;
-  d.classList.toggle('sans-mail', !porte.mails && porte.twitch && ['connexion', 'inscription'].includes(nom));
+  d.classList.toggle('sans-mail', !porte.mails && autres().length > 0 && ['connexion', 'inscription'].includes(nom));
   d.querySelector('.cc-x').hidden = !fermable;
   d.querySelector('.cc-sans').hidden = SITE || !!S || !['connexion', 'inscription'].includes(nom);
   if (msg) erreur(msg);
@@ -198,7 +218,7 @@ function creer() {
     const b = e.target.closest('button'); if (!b || occupe) return;
     if (b.dataset.vers) { const m = d.querySelector('[name=email]'); if (m) souvenir.email = m.value.trim(); const q = d.querySelector('[name=qui]')?.value.trim(); if (q) { souvenir.qui = q; if (q.includes('@')) souvenir.email = q; } aller(b.dataset.vers); }
     if (b.classList.contains('cc-voir')) { const i = b.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = T(on ? 'Masquer' : 'Afficher'); }
-    if (b.dataset.fait === 'twitch') { b.disabled = true; try { localStorage.cc_reste = d.querySelector('[name=reste]')?.checked === false ? '0' : '1'; await versTwitch(); } catch (x) { b.disabled = false; erreur('Ça n\'a pas marché. Réessaie dans un instant.'); } }
+    if (b.dataset.par) { b.disabled = true; try { localStorage.cc_reste = d.querySelector('[name=reste]')?.checked === false ? '0' : '1'; await vers(b.dataset.par); } catch (x) { b.disabled = false; erreur('Ça n\'a pas marché. Réessaie dans un instant.'); } }
     if (b.dataset.fait === 'renvoyer') { b.disabled = true; try { await demande('/auth/v1/resend?redirect_to=' + encodeURIComponent(RETOUR), {type: 'signup', email: souvenir.email}); erreur('E-mail renvoyé', 1); } catch (x) { erreur(x.message); } setTimeout(() => { b.disabled = false; }, 60000); }
   });
 }
@@ -220,7 +240,7 @@ function puce() {
   if (!S) { z.innerHTML = `<button type="button" class="cc-entrer sec">${T('Se connecter')}</button>`; z.firstChild.onclick = () => ouvrir(); }
   else {
     z.innerHTML = `<button type="button" class="cc-puce" aria-haspopup="true" aria-expanded="false" title="${T('Mon compte')}"><i>${e_(S.pseudo[0].toUpperCase())}</i><span translate="no">${e_(S.pseudo)}</span></button>
-<div class="cc-menu" hidden><p><b translate="no">${e_(S.pseudo)}</b><span translate="no">${e_(S.email)}</span></p><button type="button" data-c="renommer">${T('Changer de pseudo')}</button>${S.sansMdp ? '' : `<button type="button" data-c="mdp">${T('Changer de mot de passe')}</button>`}<button type="button" data-c="sortir">${T('Se déconnecter')}</button><button type="button" data-c="supprimer" class="cc-rouge">${T('Supprimer mon compte')}</button></div>`;
+<div class="cc-menu" hidden><p><b translate="no">${e_(S.pseudo)}</b><span translate="no">${e_(S.email || 'TikTok')}</span></p><button type="button" data-c="renommer">${T('Changer de pseudo')}</button>${S.sansMdp ? '' : `<button type="button" data-c="mdp">${T('Changer de mot de passe')}</button>`}<button type="button" data-c="sortir">${T('Se déconnecter')}</button><button type="button" data-c="supprimer" class="cc-rouge">${T('Supprimer mon compte')}</button></div>`;
     const b = z.querySelector('.cc-puce'), m = z.querySelector('.cc-menu'), voir = o => { m.hidden = !o; b.setAttribute('aria-expanded', o); };
     b.onclick = () => voir(m.hidden);
     z.onkeydown = e => { if (e.key === 'Escape' && !m.hidden) { voir(false); b.focus(); } };
@@ -243,7 +263,7 @@ addEventListener('DOMContentLoaded', () => setTimeout(async () => {
   document.getElementById('lang')?.addEventListener('click', () => setTimeout(puce));
   if (code) {
     ouvrir('connexion');
-    try { if (!code.auth_code) throw Error(); await entrer(await demande('/auth/v1/token?grant_type=pkce', code)); } catch (e) { erreur(e.reseau ? e.message : 'Twitch n\'a pas confirmé la connexion. Réessaie.'); }
+    try { if (!code.auth_code) throw Error(); await entrer(await (code.tiktok ? demande('/functions/v1/compte-tiktok', {code: code.auth_code, verifieur: code.verifieur, retour: TT_RETOUR}) : demande('/auth/v1/token?grant_type=pkce', code))); } catch (e) { erreur(e.reseau ? e.message : 'La connexion n\'a pas été confirmée. Réessaie.'); }
   }
   else if (retour?.error_code) ouvrir('connexion', {msg: 'Ce lien ne marche plus. Demandes-en un nouveau.'});
   else if (retour) {

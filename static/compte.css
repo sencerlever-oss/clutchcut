@@ -55,6 +55,9 @@ html[data-theme=light] #cc-porte .cc-go.danger{background:#a81c2c}html:not([data
 .cc-rang{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
 .cc-reste{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer;min-height:28px}
 #cc-porte .cc-reste input{appearance:auto;accent-color:var(--or);width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;cursor:pointer}
-#cc-porte .cc-twitch{min-height:50px;border-radius:12px;font-size:15.5px;gap:10px;background:#7a3cf0;color:#fff}#cc-porte .cc-twitch:hover{background:#6a2ee0}
+.cc-autres{display:flex;gap:8px}#cc-porte .cc-avec{margin:0 0 -6px;font-size:14px}
+#cc-porte .cc-par{flex:1 1 0;min-width:0;min-height:50px;padding-inline:8px;border-radius:12px;font-size:15px;gap:8px;color:#fff}#cc-porte .cc-par svg{flex:none}
+#cc-porte .cc-twitch{background:#7a3cf0}#cc-porte .cc-twitch:hover{background:#6a2ee0}#cc-porte .cc-tiktok{background:#000;border:1px solid #3a3a3a}#cc-porte .cc-tiktok:hover{background:#1f1f1f}
+#cc-porte .cc-google{background:#fff;color:#1f1f1f;border:1px solid #747775}#cc-porte .cc-google:hover{background:#eef1f5}
 #cc-porte .cc-ou{display:flex;align-items:center;gap:12px;font-size:13px}.cc-ou:before,.cc-ou:after{content:"";flex:1;height:1px;background:var(--trait)}
 #cc-porte.sans-mail form>:is(.cc-ch,.cc-rang,.cc-go,.cc-bas){display:none}
