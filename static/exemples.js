@@ -17,6 +17,10 @@ const CLIPS = [
   ["lol", "lol-jezu", "Jezu", "4 kills tout seul"],
   ["lol", "static/img/m-lol", "Hiro", "De 19 à 21 kills"],
   ["rocketleague", "rl-kaokor", "Kaokor", "Le but du 5-4 à 11 secondes de la fin"],
+  ["rocketleague", "rl-paache", "Paache", "Il se lève pour fêter son but"],
+  ["rocketleague", "rl-squishy", "SquishyMuffinz", "But 7 secondes après l'engagement"],
+  ["rocketleague", "rl-coconut", "JamaicanCoconut", "Le 2-1 à 29 secondes de la fin, en Père Noël"],
+  ["rocketleague", "rl-rezears", "Rezears", "Le but du 3-0, commenté en allemand"],
   ["fun", "fun-aunni-cafe", "Aunni", "34 ans contre 18 : même elo"],
   ["fun", "fun-aunni-grimaces", "Aunni", "Il ne sait pas pourquoi il a fait ça"],
   ["fun", "fun-aunni-smoke", "Aunni", "Personne ne sait à qui est la smoke"],
@@ -37,7 +41,7 @@ const afficher = () => {
   liste.innerHTML = dispo.filter(([j]) => !vu || j === vu).map(([j, n]) => `<section class="ex-s"><h2>${logo(j)}<span>${n}</span></h2><div class="ex-g">${CLIPS.filter(c => c[0] === j).map(carte).join('')}</div></section>`).join('');
 };
 choix.onclick = e => { const b = e.target.closest('button'); if (!b) return; vu = b.dataset.j; afficher(); choix.querySelector(`[data-j="${vu}"]`).focus({preventScroll: true}); };
-liste.onclick = e => { const b = e.target.closest('.ex-c'); if (b) { arreter(); loupe(lien(b.dataset.f) + '.mp4?v=2'); } };
+liste.onclick = e => { const b = e.target.closest('.ex-c'); if (b) { arreter(); loupe(lien(b.dataset.f) + '.mp4?v=3'); } };
 
 // aperçu : une seule vidéo à la fois, posée après un court arrêt de la souris et retirée dès qu'elle repart
 let sur = null, attente = 0;
@@ -47,7 +51,7 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(pref
     const b = e.target.closest('.ex-c'); if (b === sur) return;
     arreter(); if (!b) return; sur = b;
     attente = setTimeout(() => {
-      const v = Object.assign(document.createElement('video'), {muted: true, loop: true, playsInline: true, src: lien(b.dataset.f) + '.mp4?v=2'});
+      const v = Object.assign(document.createElement('video'), {muted: true, loop: true, playsInline: true, src: lien(b.dataset.f) + '.mp4?v=3'});
       v.onplaying = () => v.classList.add('la'); b.querySelector('.ex-v').append(v); v.play().catch(() => {});
     }, 140);
   });
