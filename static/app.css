@@ -823,3 +823,8 @@ input,select,textarea{border-radius:10px;background:var(--surf)}
 #pubtt input[type=checkbox]{width:20px;height:20px;min-width:0;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--or)}#pubtt small{display:block;font-weight:400;font-size:13px;color:var(--doux)}
 .tt-marques{display:grid;gap:4px;padding-left:30px}.tt-etiq{font-weight:600}.tt-accord{font-size:14px;color:var(--doux)}.tt-accord a{color:inherit;text-decoration:underline}
 @media(min-width:901px) and (max-width:1420px){#barre nav button{padding:0 7px!important}#barre nav{gap:0!important}}@media(min-width:901px) and (max-width:1200px){.hdroite a.rs{display:none}}
+
+/* 17 jeux dans le panneau : il défile, et ne déborde plus en fenêtre étroite */
+#p-clips>.bac{overflow-y:auto}
+#p-clips>.bac>*{flex-shrink:0}
+@media(max-width:900px){#p-clips{height:auto;grid-template-rows:auto auto}#p-clips>.bac{overflow:visible}}
