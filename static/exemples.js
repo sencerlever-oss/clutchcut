@@ -57,5 +57,6 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(pref
   });
   liste.addEventListener('pointerleave', arreter);
 }
+window.exemplesAff = () => liste.firstChild || afficher();
 const avant = page; page = p => { arreter(); avant(p); if (p === 'exemples' && !liste.firstChild) afficher(); };
 })();

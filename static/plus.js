@@ -5,6 +5,7 @@ const envoi = (u, corps, methode = 'POST') => api(u, {method: methode, body: cor
 const quand = ts => new Date(ts * 1000).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
 
 function chaines(liste) {
+  vus.veille = '';
   $('#vl-liste').innerHTML = liste.length ? liste.map(c => `<div class="vl-ligne${c.actif ? '' : ' off'}"><div><b>${esc(c.nom)}</b>
    <span class="doux">${esc(c.jeu === 'auto' ? 'Jeu repéré tout seul' : E.jeux?.[c.jeu] || c.jeu)}${/fun/.test(c.avec) ? ' + clips fun' : ''}${/jeux/.test(c.avec) ? ' + mini-jeux' : ''}, ${c.nb ? c.nb + ' clips par VOD' : 'nombre de clips automatique'}${c.publier ? ', publiés tout seuls' : ''}.
    ${c.actif ? 'Vérifiée à ' + quand(c.dernier_passage) : 'En pause'}${c.erreur ? '. Erreur : ' + esc(c.erreur) : ''}</span></div>
@@ -20,7 +21,7 @@ async function disque() {
 const jour = ts => new Date(ts * 1000).toLocaleString('fr-FR', {weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'});
 const ETATS = {a_valider: () => 'À valider', programme: x => (x.essais ? 'Nouvel essai ' : 'Prévu ') + jour(x.quand), attente: () => 'En attente : reconnecte YouTube, il partira tout seul', envoi: () => 'Envoi en cours', publie: () => 'Publié', echec: x => 'Échec : ' + esc(x.message)};
 function programme(r) {
-  const p = r.prefs;
+  const p = r.prefs; vus.programme = '';
   $('#pg-mode').value = p.mode; $('#pg-heures').value = p.heures.join(', ');
   $('#pg-notif').checked = p.notif; $('#pg-demarrage').checked = r.demarrage;
   $('#pg-essai').disabled = !p.notif;
@@ -43,10 +44,13 @@ $('#pg-notif').onchange = () => regle({notif: $('#pg-notif').checked});
 $('#pg-essai').onclick = () => occupe($('#pg-essai'), 'Envoi…', () => envoi('/api/programme/essai-notif'));
 $('#pg-demarrage').onchange = async () => { try { programme(await envoi('/api/demarrage', {actif: $('#pg-demarrage').checked})); } catch (e) { alert(e.message); } };
 
+// rien n'est redessiné si rien n'a changé : l'onglet s'ouvre sur ce qu'il montrait déjà
+const vus = {}, neuf = async (n, f) => { const j = await api('/api/' + n), c = JSON.stringify(j); if (vus[n] !== c) { f(j); vus[n] = c; } };
+window.autoAff = () => auto();
 async function auto() {
   $('#vl-jeu').innerHTML = '<option value="auto">Repéré tout seul</option>' + Object.entries(E.jeux || {}).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
   $('#vl-jeu').value = 'auto';
-  try { chaines(await api('/api/veille')); programme(await api('/api/programme')); await disque(); } catch (e) { $('#vl-etat').textContent = e.message; }
+  try { await Promise.all([neuf('veille', chaines), neuf('programme', programme), disque()]); } catch (e) { $('#vl-etat').textContent = e.message; }
 }
 const occupe = async (b, texte, f) => {
   const avant = b.textContent; b.disabled = true; b.textContent = texte;

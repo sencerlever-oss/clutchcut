@@ -2,10 +2,9 @@
 (() => {
 const ic = p => document.querySelector(`#barre nav [data-p=${p}] svg`)?.outerHTML || '', nom = p => document.querySelector(`#barre nav [data-p=${p}]`)?.textContent.trim() || p;
 const bouton = p => `<button type="button" data-p="${p}">${ic(p)}<span>${nom(p)}</span></button>`;
-const BAS = ['accueil', 'clips', 'stats', 'ia'], SUITE = ['exemples', 'histo', 'auto', 'reglages', 'guide', 'actus'];
+const SUITE = ['exemples', 'histo', 'auto', 'reglages', 'guide', 'actus'];
 const rs = [...document.querySelectorAll('#barre .rs')];
-document.body.insertAdjacentHTML('beforeend', `<nav id="tel-nav" aria-label="Menu">${BAS.map(bouton).join('')}<button type="button" id="tel-b" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Plus</span></button></nav>
-<dialog id="tel-plus" aria-label="Plus"><nav class="tel-l">${SUITE.map(bouton).join('')}</nav><div class="tel-bas"><button type="button" data-clic="#theme">Changer de thème</button><button type="button" data-clic="#lang" translate="no"></button></div><div class="tel-bas" id="tel-rs"></div></dialog>`);
+document.body.insertAdjacentHTML('beforeend', `<dialog id="tel-plus" aria-label="Plus"><nav class="tel-l">${SUITE.map(bouton).join('')}</nav><div class="tel-bas"><button type="button" data-clic="#theme">Changer de thème</button><button type="button" data-clic="#lang" translate="no"></button></div><div class="tel-bas" id="tel-rs"></div></dialog>`);
 const f = $('#tel-plus');
 rs.forEach(a => { const c = a.cloneNode(true); c.removeAttribute('id'); c.className = ''; c.addEventListener('click', e => { if (a.tagName !== 'A') { e.preventDefault(); a.click(); f.close(); } }); $('#tel-rs').append(c); });
 $('#tel-b').onclick = () => { f.querySelector('[data-clic="#lang"]').textContent = document.documentElement.lang === 'en' ? 'Français' : 'English'; f.showModal(); };

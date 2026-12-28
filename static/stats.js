@@ -16,7 +16,8 @@
   window.statsAff = async () => {
     const el = $('#stats');
     let d;
-    try { d = await api('/api/stats'); } catch (e) { el.innerHTML = '<p class="doux">Stats indisponibles : redémarre Rushvod.</p>'; return; }
+    try { d = await api('/api/stats'); } catch (e) { if (!el._c) el.innerHTML = '<p class="doux">Stats indisponibles : redémarre Rushvod.</p>'; return; }
+    const cle = JSON.stringify(d); if (el._c === cle) return; el._c = cle;
     const p = d.production, pubs = d.publications, avec = pubs.filter(x => x.vues != null);
     const vues = avec.reduce((t, x) => t + x.vues, 0);
     const parReseau = Object.entries(RESEAUX).map(([k, n]) => [n, avec.filter(x => x.reseau === k).reduce((t, x) => t + x.vues, 0)]);

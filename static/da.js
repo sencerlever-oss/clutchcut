@@ -29,25 +29,15 @@ const trait=()=>{const b=$('#barre nav button[data-p="'+PAGE+'"]'),t=$('.k-trait
 addEventListener('resize',trait);new MutationObserver(()=>setTimeout(trait,0)).observe(menu,{subtree:true,attributes:true,attributeFilter:['class'],characterData:true,childList:false});
 setTimeout(trait,400);document.fonts&&document.fonts.ready.then(trait);
 
-// ce que tu touches devient l'écran suivant : l'onglet cliqué devient le bandeau (ou l'écran) de la page
-const ARRIVE={accueil:'#k-large',clips:'#vclips'};
+// changement d'onglet : la page glisse de quelques pixels du côté où elle se trouve. Rien n'est figé, un nouveau clic passe tout de suite
 const clique=(sel='button,a')=>window.event&&window.event.type==='click'&&window.event.target.closest&&window.event.target.closest(sel);
-const page0=page;
-page=function(p){if(p===PAGE){page0(p);return trait()}
- const b=clique(),paires=PAGE==='accueil'&&p==='clips'?[['#k-large','#vclips'],['.k-champ','#champsource']]:[[b,()=>$(ARRIVE[p]||'#p-'+p+' .ptete')||$('#p-'+p+' h1')]];
- const maj=()=>{page0(p);trait();$$('.page,#p-clips').forEach(e=>e.classList.remove('vers-d','vers-g','entre'))};
- if(PAGE==='accueil'&&p==='clips')return morphs(paires,maj);
- return iris(b,maj)};
-// nouvelle page : elle s'ouvre en rond à partir de l'onglet touché
-function iris(depuis,maj){
- if(calme||enVol||document.hidden||innerWidth<=760||!document.startViewTransition)return maj();
- const h=document.documentElement,r=depuis&&depuis.getBoundingClientRect?depuis.getBoundingClientRect():null;
- h.style.setProperty('--ix',(r?r.left+r.width/2:innerWidth/2)+'px');h.style.setProperty('--iy',(r?r.top+r.height/2:0)+'px');
- enVol=true;h.classList.add('iris');
- vt=document.startViewTransition(maj);vt.finished.catch(()=>{}).finally(()=>{enVol=false;h.classList.remove('iris')})}
+const page0=page;let glisse=null;
+page=function(p){const de=ORDRE_P.indexOf(PAGE),vers=ORDRE_P.indexOf(p);page0(p);trait();if(de===vers)return;
+ glisse&&glisse.cancel();const e=$('#p-'+p);if(!e||!e.animate)return;
+ glisse=e.animate(calme?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translateX(${vers>de?22:-22}px)`},{opacity:1,transform:'none'}],{duration:calme?120:240,easing:'cubic-bezier(.22,1,.36,1)'})};
 const voir0=window.voir;
 // les données arrivent AVANT la transition : pendant qu'elle se prépare, l'écran est figé
-window.voir=async(d,m)=>{const e=clique('.job');m=m||await api('/api/clips/'+d);await morph(e,()=>voir0(d,m),'.mhead');if(m.clips.length)document.dispatchEvent(new Event('projet'))};
+window.voir=async(d,m)=>{const e=clique('.job');m=m||await window.dejaLu?.(d)||await api('/api/clips/'+d);await morph(e,()=>voir0(d,m),'.mhead');if(m.clips.length)document.dispatchEvent(new Event('projet'))};
 let dernier=null;
 if(window.editer){const ed=window.editer;window.editer=async(d,f,...r)=>{dernier=clique('.clip');const e=dernier&&dernier.querySelector('.ecran');if(window.preparerStudio&&!await preparerStudio())return;let q;await morph(e,()=>{q=ed(d,f,...r)},'#studio .scadre');return q}}
 // retour du studio : le téléphone redevient la carte du clip
@@ -80,6 +70,7 @@ const film=()=>{let n;try{n=localStorage.cc_lang}catch(e){}n=n||((navigator.lang
 film();addEventListener('click',e=>{if(e.target.closest?.('#lang'))setTimeout(film,50)});b.onclick=()=>{const v=b.querySelector('video');voulu=v.paused;voulu?v.play().catch(()=>{}):v.pause()}}
 /* démo : l'app repère le jeu, la cam et les kills (la zone s'éclaire) puis les place dans le clip vertical */
 {const cv=$('#k-large'),g=cv.getContext('2d'),v=$('#k-src'),et=$('#k-etape');
+const affiche=new Image();affiche.src='static/img/hero-affiche.jpg';let film=v;  // la première image de la vidéo, en attendant qu'elle arrive
 // s = zone dans la VOD, d = place dans le clip vertical ([x,y,largeur,hauteur] en fractions), t = instant de repérage (s)
 const ZONES=[
  {nom:'Jeu',t:.7,s:[.253,0,.494,1],d:[0,.36,1,.64],txt:'Le jeu est recadré sur le viseur, score compris.'},
@@ -91,12 +82,12 @@ const t0=performance.now();let vue=true,dit='';
 new IntersectionObserver(e=>{vue=e[0].isIntersecting;vue?v.play().catch(()=>{}):v.pause()}).observe(cv);
 const rond=(x,y,l,h,r)=>{g.beginPath();g.roundRect(x,y,l,h,r)};
 const image=(z,x,y,l,h)=>{ // remplit la boîte sans déformer (comme object-fit: cover)
- const W=v.videoWidth,H=v.videoHeight;let [sx,sy,sl,sh]=[z[0]*W,z[1]*H,z[2]*W,z[3]*H];
+ const W=film.videoWidth||film.naturalWidth,H=film.videoHeight||film.naturalHeight;let [sx,sy,sl,sh]=[z[0]*W,z[1]*H,z[2]*W,z[3]*H];
  if(sl/sh>l/h){const n=sh*l/h;sx+=(sl-n)/2;sl=n}else{const n=sl*h/l;sy+=(sh-n)/2;sh=n}
- g.drawImage(v,sx,sy,sl,sh,x,y,l,h)};
+ g.drawImage(film,sx,sy,sl,sh,x,y,l,h)};
 let dern=0,teintes={};const dessine=n=>{requestAnimationFrame(dessine);
- if(n-dern<15||PAGE!=='accueil'||document.hidden||!vue||enVol||v.readyState<2||document.querySelector('#cc-porte[open]:not(.petit)'))return;dern=n; // 60 images par seconde suffisent, même sur un écran 240 Hz
- if(v.currentTime>6.8||v.currentTime<2.1)v.currentTime=2.2; // après, la ligne du killfeed n'est plus la sienne
+ if(n-dern<15||PAGE!=='accueil'||document.hidden||!vue||enVol||(v.readyState<2&&!affiche.naturalWidth)||document.querySelector('#cc-porte[open]:not(.petit)'))return;dern=n; // 60 images par seconde suffisent, même sur un écran 240 Hz
+ film=v.readyState<2?affiche:v;if(film===v&&(v.currentTime>6.8||v.currentTime<2.1))v.currentTime=2.2; // après, la ligne du killfeed n'est plus la sienne
  const dpr=Math.min(2,devicePixelRatio||1),L=cv.clientWidth,Ht=cv.clientHeight;if(!L)return;
  if(cv.width!==Math.round(L*dpr)){cv.width=Math.round(L*dpr);cv.height=Math.round(Ht*dpr)}
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,L,Ht);
@@ -107,7 +98,7 @@ let dern=0,teintes={};const dessine=n=>{requestAnimationFrame(dessine);
  const fin=doux((t-(TOTAL-.6))/.6); // fondu avant de recommencer
  g.save();rond(0,y,w1,h,16);g.clip();image([0,0,1,1],0,y,w1,h);g.fillStyle=teintes.voile;g.fillRect(0,y,w1,h);
  ZONES.forEach(z=>{const q=doux((t-z.t)/.35)*(1-fin);if(!q)return;const [a,b,c,d]=z.s;g.globalAlpha=q;
-  g.drawImage(v,a*v.videoWidth,b*v.videoHeight,c*v.videoWidth,d*v.videoHeight,a*w1,y+b*h,c*w1,d*h);g.globalAlpha=1});
+  {const vw=film.videoWidth||film.naturalWidth,vh=film.videoHeight||film.naturalHeight;g.drawImage(film,a*vw,b*vh,c*vw,d*vh,a*w1,y+b*h,c*w1,d*h)}g.globalAlpha=1});
  g.restore();
  g.fillStyle=teintes.ecran;rond(x2,y2,w2,h2,18);g.fill();
  g.save();rond(x2,y2,w2,h2,18);g.clip();
@@ -267,6 +258,6 @@ function etats(){if(!E||!E.connexions)return;const C=E.connexions;$$('#p-ia .fou
   const ok=res?!!C[res]:!!(ia&&(C.ia_cles||[]).includes(ia));
   const e=ok?'Relié':'Connecter';if(b.dataset.etat!==e)b.dataset.etat=e;b.classList.toggle('relie',ok)})}
 new MutationObserver(etats).observe($('#p-ia'),{childList:true,subtree:true});
-const p1=page;page=function(p){p1(p);if(p==='ia')setTimeout(()=>{auto();etats()},60)};
+const p1=page;page=function(p){p1(p);if(p==='ia'){etats();setTimeout(()=>{auto();etats()},60)}};
 $$('nav button').forEach(b=>b.onclick=()=>page(b.dataset.p));
 })();

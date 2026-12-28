@@ -28,7 +28,7 @@ const plusVieux = (a, b) => { const n = v => String(v).split('.').map(Number), [
 const compte = window.CC_COMPTE;
 const pret = cles && windows && compte.connecte ? appel(8000).then(j => { pc = !!j?.autorise; html.classList.toggle('pc', pc); vieille = pc && plusVieux(j.version, window.CC_VERSION); if (j && !pc) garder(null); return pc; }) : Promise.resolve(false);
 
-html.classList.add('site'); window.CC_PRET = pret;
+window.CC_PRET = pret;
 
 // ---------- ce que la page demande au « serveur » ----------
 const chemin = u => typeof u === 'string' && /^\/(api|clips)\//.test(u);
@@ -185,20 +185,6 @@ addEventListener('click', e => { const b = e.target.closest?.('#k-go,#go'); if (
 addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'k-src-lien') intercepte(e, '#k-go', '#k-src-lien'); }, true);
 
 addEventListener('DOMContentLoaded', async () => {
-  const css = document.createElement('style');
-  css.textContent = `#site-dlg{width:min(480px,92vw);border:1px solid var(--trait);border-radius:18px;background:var(--surf);color:var(--txt);padding:26px}
-#site-dlg::backdrop{background:rgba(0,0,0,.6)}#site-dlg h2{margin:0 0 8px}#site-dlg p{margin:0;color:var(--doux);text-wrap:pretty}
-#site-dlg .site-non{margin-top:18px;padding-top:18px;border-top:1px solid var(--trait)}#site-dlg .site-non[hidden]{display:none}#site-dlg .site-non b{display:block;margin-bottom:4px}
-#site-dlg .bas{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#site-dlg .bas [hidden]{display:none}html:not(.pc) #etatia,html.pc #site-dl,html.pc .site-note{display:none!important}
-.site-note{margin:14px auto 0!important;max-width:none!important;text-align:center;font-size:14px!important;color:var(--doux)}.site-note a{color:var(--txt)}.site-note .site-demo{all:unset;background:none!important;cursor:pointer;color:var(--txt);text-decoration:underline;text-underline-offset:3px;padding:8px 4px}.site-note .site-demo:hover{background:none;transform:none}.site-note .site-demo:focus-visible{outline:2px solid var(--acc,#5b6cff);border-radius:6px}
-@media(min-width:761px) and (max-width:900px){#app{grid-template-rows:auto minmax(0,1fr)!important}#barre{flex-wrap:wrap;height:auto!important;padding:10px 12px 0!important;row-gap:4px!important}#barre .hdroite{margin-left:auto}#barre nav{order:3;flex:1 0 100%;gap:2px!important}#barre nav button{flex:none;padding-inline:11px!important;font-size:14px!important}
-.page{overflow-x:hidden!important}#p-clips:not(.cache){display:block;overflow:auto}#p-clips>aside,#p-clips>.media{height:auto!important;max-height:none!important;overflow:visible!important}
-.cnx,.regs,.gd-s{grid-template-columns:minmax(0,1fr)!important}.cnx>*,.regs>*,.gd-s>*{min-width:0}}
-@media(max-width:480px){#barre .hdroite{gap:3px!important}#site-dl{padding:0 11px}#barre:has(.cc-entrer) #site-dl{display:none!important}}
-.site-legal{max-width:760px;margin:40px auto 0;font-size:12.5px;line-height:1.5;color:var(--doux);text-align:center}
-#site-dlg ol{margin:12px 0 0;padding-left:20px;color:var(--doux);line-height:1.55}#site-dlg ol b{color:var(--txt);font-weight:600}#site-dlg ol[hidden]{display:none}
-#site-barre{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:55;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:14px;background:var(--surf);color:var(--txt);box-shadow:0 0 0 1px var(--trait),0 18px 50px rgba(0,0,0,.35);max-width:calc(100vw - 32px)}`;
-  document.head.append(css);
   document.body.insertAdjacentHTML('beforeend', `<dialog id="site-dlg"><h2></h2><p></p><ol hidden></ol><div class="site-non"><b>Pas encore installé ?</b><p>Installe Rushvod une seule fois (Windows 10 et 11, 49 Mo), puis reviens ici.</p></div>
 <div class="bas"><button type="button" class="site-go"></button><a class="site-tele" href="${SETUP}"><button type="button" class="sec">Télécharger</button></a><button type="button" class="sec site-b">Ouvrir dans un onglet</button><button type="button" class="sec site-x">Fermer</button></div></dialog>`);
   d = document.getElementById('site-dlg');
@@ -206,11 +192,11 @@ addEventListener('DOMContentLoaded', async () => {
   $d('.site-b').onclick = planB; $d('.site-x').onclick = () => d.close();
   d.onclose = () => { tour++; };
 
-  const dl = document.createElement('a');
-  dl.href = SETUP; dl.innerHTML = '<button type="button" class="etatia" id="site-dl">' + (windows ? 'Installer l\'app' : 'Ouvrir sur mon PC') + '</button>';
-  $('#etatia').after(dl);
-  if (!windows) dl.onclick = e => { e.preventDefault(); relier(); };
-  $('.k-champ').insertAdjacentHTML('afterend', windows ? `<p class="site-note">Gratuit. Première fois ? <a href="${SETUP}">Installe l'app</a> (Windows 10 et 11, 49 Mo).</p>` : `<p class="site-note">Gratuit. Les clips se fabriquent sur ton PC Windows.</p>`);
+  // déjà dans la page (site_web.py) : lien d'installation et note de l'accueil. Seul le texte change hors de Windows
+  if (!windows) {
+    $('#site-dl').textContent = 'Ouvrir sur mon PC'; $('#site-dl').parentNode.onclick = e => { e.preventDefault(); relier(); };
+    $('.site-note').firstChild.data = 'Gratuit. Les clips se fabriquent sur ton PC Windows. '; $('.site-note a').remove(); $('.site-note').childNodes[1].data = ' ';
+  }
   $('.k-fin').insertAdjacentHTML('afterend', '<p class="site-legal">Les images montrent des extraits de lives de Jetix, Oqald, Dralii et Hiro, montés à titre de démonstration. Ces streamers ne sont ni partenaires ni sponsors de Rushvod. Retrait sur simple demande. Les noms et logos des jeux appartiennent à leurs éditeurs.</p>');
 
   // projet d'exemple : à ouvrir et modifier avant d'installer quoi que ce soit
@@ -220,7 +206,6 @@ addEventListener('DOMContentLoaded', async () => {
     await window.voir('demo');
   };
   if (!await pret) {
-    $('.site-note').insertAdjacentHTML('beforeend', ' <button type="button" class="site-demo">Essayer la démo</button>');
     $('.site-demo').onclick = () => essayer().catch(() => toast('La démo ne s\'ouvre pas, réessaie.', 1));
     let reprend = false; try { reprend = compte.connecte && !!sessionStorage.cc_demo; if (compte.connecte) sessionStorage.removeItem('cc_demo'); if (reprend) sessionStorage.removeItem('cc_suite'); } catch (e) {}
     if (reprend) setTimeout(() => essayer().catch(() => {}), 400);

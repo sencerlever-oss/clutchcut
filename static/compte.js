@@ -253,12 +253,12 @@ function puce() {
 
 // déjà venu sur ce navigateur : on lui propose de se connecter, pas de créer un compte
 const premier = () => { try { return localStorage.cc_pc_de ? 'connexion' : 'inscription'; } catch (e) { return 'inscription'; } };
-window.CC_COMPTE = {ia: async corps => S ? demande('/functions/v1/ia', corps, {jeton: await jeton()}) : null, get connecte() { return !!S || !ouverte(); }, pret: pretes, ouvrir, entrer: o => ouvrir(premier(), o)};
+window.CC_COMPTE = {puce: () => puce(), ia: async corps => S ? demande('/functions/v1/ia', corps, {jeton: await jeton()}) : null, get connecte() { return !!S || !ouverte(); }, pret: pretes, ouvrir, entrer: o => ouvrir(premier(), o)};
 const sansCompte = () => { try { return !!localStorage.cc_sans_compte; } catch (e) { return true; } };
 const bienvenue = () => html.classList.contains('bv');  // la page de bienvenue passe d'abord, elle ouvre la connexion en partant
 if (!S && !SITE && !sansCompte() && !bienvenue()) html.classList.add('cc-attend');  // pas d'éclair de l'accueil avant l'écran de connexion
 addEventListener('DOMContentLoaded', () => setTimeout(async () => {
-  if (!S && !('cc_porte' in localStorage)) await pretes;  // première visite : on attend la réponse ; ensuite la dernière connue suffit
+  if (!S && !SITE && !('cc_porte' in localStorage)) await pretes;  // première visite dans l'app : on attend la réponse ; ensuite la dernière connue suffit
   puce();
   document.getElementById('lang')?.addEventListener('click', () => setTimeout(puce));
   if (code) {
