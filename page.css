@@ -5,7 +5,7 @@ body{margin:0;background:var(--fond);color:var(--txt);font:17px/1.6 Geist,system
 header,main,footer{max-width:760px;margin:auto;padding:0 20px}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
 header a{display:flex;align-items:center;min-height:44px;gap:10px;color:var(--txt);text-decoration:none}
-header .m{font-weight:800;font-size:20px;letter-spacing:-.04em}header img{width:34px;height:34px}
+header .m{font-weight:800;font-size:26px;line-height:1;letter-spacing:-.04em;gap:0;align-items:baseline;min-height:0;padding:9px 0}header svg{width:25.5px;height:25.5px;position:relative;top:2.1px;margin:0 -2.5px 0 -3.7px}header .clip{fill:var(--or)}header .reste{fill:var(--txt)}
 h1,h2{font-weight:800;letter-spacing:-.04em;line-height:1.05;text-wrap:balance}
 h1{font-size:clamp(36px,8vw,60px);margin:40px 0 14px}h2{font-size:24px;margin:44px 0 10px;letter-spacing:-.03em}
 .en{border-top:1px solid var(--trait);margin-top:72px;padding-top:24px}

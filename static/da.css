@@ -11,6 +11,8 @@ body{color:var(--txt)}
 .marque .mlogo path.clip{fill:var(--or)!important}.marque .mlogo path.reste{fill:var(--txt)!important}
 .marque:hover .mlogo path.clip,body.coupe .marque .mlogo path.clip{transform:translate(-2px,-3px)}
 @media(prefers-reduced-motion:reduce){.marque .mlogo path{transition:none}}
+/* le logo est le R de « Rushvod » : posé sur la ligne du texte, collé à « ushvod » */
+html .marque[aria-label]{display:flex;align-items:baseline;gap:0;--r:25.5px}html .marque[aria-label] .mlogo,html .marque[aria-label] .mlogo svg{display:block;width:var(--r);height:var(--r)}html .marque[aria-label] .mlogo{flex:none;position:relative;top:calc(var(--r)*.083);margin:0 calc(var(--r)*-.1) 0 calc(var(--r)*-.146)}html .marque[aria-label] .mot{font-size:26px}
 .marque .mot{font-weight:800;letter-spacing:-.04em}.marque .mot span{color:var(--txt)!important;background:none!important}
 
 /* petites formes du fond : des cadres verticaux, des équerres, des ronds, des lectures */
