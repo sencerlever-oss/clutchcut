@@ -36,7 +36,7 @@ const EN = {'C\'est quoi Rushvod ?': 'What is Rushvod?', 'Confidentialité': 'Pr
   'Changer de pseudo': 'Change username', 'Changer de mot de passe': 'Change password', 'Se déconnecter': 'Log out', 'Supprimer mon compte': 'Delete my account',
   'Supprimer ton compte ?': 'Delete your account?', 'Ton e-mail et ton pseudo seront effacés pour de bon. Les clips sur ton PC ne bougent pas.': 'Your email and username will be erased for good. The clips on your PC stay where they are.',
   'Mon compte': 'My account', 'Pseudo changé': 'Username changed', 'Mot de passe changé': 'Password changed',
-  'E-mail ou mot de passe incorrect.': 'Wrong email or password.', 'Clique d\'abord sur le lien reçu par e-mail.': 'Click the link in the email first.', 'Un compte existe déjà avec cet e-mail. Connecte-toi.': 'An account already uses this email. Log in.',
+  'Pseudo, e-mail ou mot de passe incorrect.': 'Wrong username, email or password.', 'Pseudo ou e-mail': 'Username or email', 'ou avec ton pseudo ou ton e-mail': 'or with your username or email', 'Clique d\'abord sur le lien reçu par e-mail.': 'Click the link in the email first.', 'Un compte existe déjà avec cet e-mail. Connecte-toi.': 'An account already uses this email. Log in.',
   'Ce mot de passe est trop simple. Choisis-en un plus long.': 'This password is too simple. Choose a longer one.', 'C\'est déjà ton mot de passe actuel.': 'This is already your current password.', 'Cet e-mail n\'est pas valable.': 'This email is not valid.',
   'Trop d\'essais. Attends quelques minutes.': 'Too many attempts. Wait a few minutes.', 'L\'e-mail n\'est pas parti. Réessaie plus tard.': 'The email was not sent. Try again later.', 'Ce pseudo est déjà pris.': 'This username is already taken.',
   'Pas de connexion internet. Réessaie.': 'No internet connection. Try again.', 'Ça n\'a pas marché. Réessaie dans un instant.': 'That did not work. Try again in a moment.', 'Ce lien ne marche plus. Demandes-en un nouveau.': 'This link no longer works. Ask for a new one.',
@@ -48,7 +48,7 @@ const T = (t, x) => ((langue() === 'en' && EN[t]) || t).replace('{0}', x || '');
 const e_ = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
 // ---------- échanges avec la base ----------
-const MSG = {invalid_credentials: 'E-mail ou mot de passe incorrect.', email_not_confirmed: 'Clique d\'abord sur le lien reçu par e-mail.', user_already_exists: 'Un compte existe déjà avec cet e-mail. Connecte-toi.', email_exists: 'Un compte existe déjà avec cet e-mail. Connecte-toi.',
+const MSG = {invalid_credentials: 'Pseudo, e-mail ou mot de passe incorrect.', email_not_confirmed: 'Clique d\'abord sur le lien reçu par e-mail.', user_already_exists: 'Un compte existe déjà avec cet e-mail. Connecte-toi.', email_exists: 'Un compte existe déjà avec cet e-mail. Connecte-toi.',
   weak_password: 'Ce mot de passe est trop simple. Choisis-en un plus long.', same_password: 'C\'est déjà ton mot de passe actuel.', email_address_invalid: 'Cet e-mail n\'est pas valable.', validation_failed: 'Cet e-mail n\'est pas valable.',
   over_request_rate_limit: 'Trop d\'essais. Attends quelques minutes.', over_email_send_rate_limit: 'L\'e-mail n\'est pas parti. Réessaie plus tard.', email_address_not_authorized: 'L\'e-mail n\'est pas parti. Réessaie plus tard.', 23505: 'Ce pseudo est déjà pris.'};
 class Refus extends Error { constructor(code, statut) { super(MSG[code] || (statut === 429 ? MSG.over_request_rate_limit : 'Ça n\'a pas marché. Réessaie dans un instant.')); this.code = String(code || ''); this.statut = statut; } }
@@ -57,7 +57,7 @@ async function demande(chemin, corps, {methode = 'POST', jeton = '', entetes = {
   try { r = await net(U + chemin, {method: methode, cache: 'no-store', signal: AbortSignal.timeout?.(20000), headers: {apikey: CLE, 'Content-Type': 'application/json', ...(jeton ? {Authorization: 'Bearer ' + jeton} : {}), ...entetes}, body: corps ? JSON.stringify(corps) : undefined}); }
   catch (e) { const x = Error('Pas de connexion internet. Réessaie.'); x.reseau = true; throw x; }
   try { j = await r.json(); } catch (e) {}
-  if (!r.ok) throw new Refus(j?.error_code || j?.code, r.status);
+  if (!r.ok) { const x = new Refus(j?.error_code || j?.code, r.status); x.email = j?.email; throw x; }
   return j;
 }
 const session = j => ({access_token: j.access_token, refresh_token: j.refresh_token, fin: Date.now() + (j.expires_in || 3600) * 1000, id: j.user.id, email: j.user.email, sansMdp: !(j.user.app_metadata?.providers || ['email']).includes('email'), voulu: voulu(j.user.user_metadata || {})});
@@ -106,7 +106,7 @@ async function sortir() {
 }
 
 // ---------- retour d'un lien reçu par e-mail ----------
-let retour = null, attente = null, vod = '', souvenir = {email: '', mdp: ''};
+let retour = null, attente = null, vod = '', souvenir = {email: '', qui: '', mdp: ''};
 let code = null;
 { const q = new URLSearchParams(location.search); let v = ''; try { v = sessionStorage.cc_twitch || ''; } catch (e) {}
   if (v && (q.get('code') || q.get('error'))) { code = {auth_code: q.get('code') || '', code_verifier: v}; sessionStorage.removeItem('cc_twitch'); history.replaceState(null, '', location.pathname); } }
@@ -119,15 +119,19 @@ if (/(^#|&)(access_token|error_code)=/.test(location.hash)) {
 let d = null, ecran = '', fermable = true, occupe = false;
 const champ = (nom, titre, type, auto, plus = '', aide = '') => `<label class="cc-ch"><span>${T(titre)}</span><span class="cc-in"><input name="${nom}" type="${type}" autocomplete="${auto}" required ${plus}>${type === 'password' ? `<button type="button" class="cc-voir">${T('Afficher')}</button>` : ''}</span>${aide ? `<small>${T(aide)}</small>` : ''}</label>`;
 const cMail = () => champ('email', 'E-mail', 'email', 'username', `maxlength="200" value="${e_(souvenir.email)}"`);
+// connexion : pseudo ou e-mail (un pseudo n'a jamais de @). Le pseudo passe par la fonction Supabase « connexion », qui seule connaît l'e-mail lié
+const cQui = () => champ('qui', 'Pseudo ou e-mail', 'text', 'username', `maxlength="200" autocapitalize="none" spellcheck="false" value="${e_(souvenir.qui || souvenir.email)}"`);
 const cMdp = (neuf, t = 'Mot de passe') => champ('mdp', t, 'password', neuf ? 'new-password' : 'current-password', neuf ? 'minlength="8" maxlength="72"' : 'maxlength="72"', neuf ? '8 caractères minimum' : '');
 const cPseudo = v => champ('pseudo', 'Pseudo', 'text', 'nickname', `minlength="3" maxlength="20" pattern="[A-Za-z0-9_\\-]{3,20}" spellcheck="false" value="${e_(v)}"`, '3 à 20 lettres, chiffres, tirets');
 const cReste = () => `<label class="cc-reste"><input type="checkbox" name="reste" value="1" ${resteVoulu() ? 'checked' : ''}><span>${T('Rester connecté sur cet appareil')}</span></label>`;
 const TW = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4.3 1 1 4.3v15.4h4.9V23l3.3-3.3h2.7L20 11.6V1zm14 9.7-3.3 3.3h-3.2l-2.9 2.8V14H5.2V2.7h13.1zM15.8 5.4v4.9h-1.6V5.4zm-4.5 0v4.9H9.7V5.4z"/></svg>';
-const cTwitch = () => porte.twitch ? `<button type="button" class="cc-twitch" data-fait="twitch">${TW}${T('Continuer avec Twitch')}</button>${porte.mails ? `<p class="cc-ou"><span>${T('ou avec ton e-mail')}</span></p>` : ''}` : '';
+const cTwitch = (t = 'ou avec ton e-mail') => porte.twitch ? `<button type="button" class="cc-twitch" data-fait="twitch">${TW}${T('Continuer avec Twitch')}</button>${porte.mails ? `<p class="cc-ou"><span>${T(t)}</span></p>` : ''}` : '';
 const lien = (vers, t) => `<button type="button" class="cc-lien" data-vers="${vers}">${T(t)}</button>`;
 const ECRANS = {
-  connexion: () => ({t: 'Content de te revoir', p: 'Retrouve tes projets sur ton PC.', c: cTwitch() + cMail() + cMdp(0) + `<div class="cc-rang">${cReste()}${lien('oubli', 'Mot de passe oublié ?')}</div>`, b: 'Se connecter', bas: `${T('Pas encore de compte ?')} ${lien('inscription', 'Créer un compte')}`,
-    async f(v) { try { await entrer(await demande('/auth/v1/token?grant_type=password', {email: v.email, password: v.mdp})); } catch (e) { if (e.code !== 'email_not_confirmed') throw e; aller('verifier'); } }}),
+  connexion: () => ({t: 'Content de te revoir', p: 'Retrouve tes projets sur ton PC.', c: cTwitch('ou avec ton pseudo ou ton e-mail') + cQui() + cMdp(0) + `<div class="cc-rang">${cReste()}${lien('oubli', 'Mot de passe oublié ?')}</div>`, b: 'Se connecter', bas: `${T('Pas encore de compte ?')} ${lien('inscription', 'Créer un compte')}`,
+    async f(v) { const mail = v.qui.includes('@'); if (mail) souvenir.email = v.qui;
+      try { await entrer(await (mail ? demande('/auth/v1/token?grant_type=password', {email: v.qui, password: v.mdp}) : demande('/functions/v1/connexion', {pseudo: v.qui, password: v.mdp}))); }
+      catch (e) { if (e.code !== 'email_not_confirmed') throw e; if (e.email) souvenir.email = e.email; aller('verifier'); } }}),
   inscription: () => ({t: 'Crée ton compte', p: 'Il te faut juste un e-mail et un pseudo.', c: cTwitch() + cPseudo(souvenir.pseudo || '') + cMail() + cMdp(1) + cReste(), b: 'Créer mon compte', bas: `${T('Déjà un compte ?')} ${lien('connexion', 'Se connecter')}`, note: 'En ligne, on garde ton e-mail et ton pseudo. Tes VOD, tes clips et tes clés restent sur ton PC.',
     async f(v) {
       const j = await demande('/auth/v1/signup?redirect_to=' + encodeURIComponent(RETOUR), {email: v.email, password: v.mdp, data: {pseudo: v.pseudo}});
@@ -172,6 +176,7 @@ async function valider(e) {
   if (occupe) return;
   const v = Object.fromEntries(new FormData(e.target)), b = e.target.querySelector('.cc-go'), nom = b.textContent, x = ECRANS[ecran]();
   if (v.email) { v.email = v.email.trim(); souvenir.email = v.email; }
+  if (v.qui) { v.qui = v.qui.trim(); souvenir.qui = v.qui; }
   if (v.pseudo && ecran === 'inscription') souvenir.pseudo = v.pseudo;
   if (v.mdp) souvenir.mdp = v.mdp;
   if (e.target.querySelector('[name=reste]')) try { localStorage.cc_reste = v.reste ? '1' : '0'; } catch (x) {}
@@ -191,7 +196,7 @@ function creer() {
   d.querySelector('.cc-sans').onclick = () => { try { localStorage.cc_sans_compte = '1'; } catch (e) {} fermable = true; d.close(); };
   d.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b || occupe) return;
-    if (b.dataset.vers) { const m = d.querySelector('[name=email]'); if (m) souvenir.email = m.value.trim(); aller(b.dataset.vers); }
+    if (b.dataset.vers) { const m = d.querySelector('[name=email]'); if (m) souvenir.email = m.value.trim(); const q = d.querySelector('[name=qui]')?.value.trim(); if (q) { souvenir.qui = q; if (q.includes('@')) souvenir.email = q; } aller(b.dataset.vers); }
     if (b.classList.contains('cc-voir')) { const i = b.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = T(on ? 'Masquer' : 'Afficher'); }
     if (b.dataset.fait === 'twitch') { b.disabled = true; try { localStorage.cc_reste = d.querySelector('[name=reste]')?.checked === false ? '0' : '1'; await versTwitch(); } catch (x) { b.disabled = false; erreur('Ça n\'a pas marché. Réessaie dans un instant.'); } }
     if (b.dataset.fait === 'renvoyer') { b.disabled = true; try { await demande('/auth/v1/resend?redirect_to=' + encodeURIComponent(RETOUR), {type: 'signup', email: souvenir.email}); erreur('E-mail renvoyé', 1); } catch (x) { erreur(x.message); } setTimeout(() => { b.disabled = false; }, 60000); }
