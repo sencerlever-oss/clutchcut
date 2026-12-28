@@ -41,7 +41,7 @@ const afficher = () => {
   liste.innerHTML = dispo.filter(([j]) => !vu || j === vu).map(([j, n]) => `<section class="ex-s"><h2>${logo(j)}<span>${n}</span></h2><div class="ex-g">${CLIPS.filter(c => c[0] === j).map(carte).join('')}</div></section>`).join('');
 };
 choix.onclick = e => { const b = e.target.closest('button'); if (!b) return; vu = b.dataset.j; afficher(); choix.querySelector(`[data-j="${vu}"]`).focus({preventScroll: true}); };
-liste.onclick = e => { const b = e.target.closest('.ex-c'); if (b) { arreter(); loupe(lien(b.dataset.f) + '.mp4?v=3'); } };
+liste.onclick = e => { const b = e.target.closest('.ex-c'); if (b) { arreter(); loupe(lien(b.dataset.f) + '.mp4?v=4'); } };
 
 // aperçu : une seule vidéo à la fois, posée après un court arrêt de la souris et retirée dès qu'elle repart
 let sur = null, attente = 0;
@@ -51,7 +51,7 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(pref
     const b = e.target.closest('.ex-c'); if (b === sur) return;
     arreter(); if (!b) return; sur = b;
     attente = setTimeout(() => {
-      const v = Object.assign(document.createElement('video'), {muted: true, loop: true, playsInline: true, src: lien(b.dataset.f) + '.mp4?v=3'});
+      const v = Object.assign(document.createElement('video'), {muted: true, loop: true, playsInline: true, src: lien(b.dataset.f) + '.mp4?v=4'});
       v.onplaying = () => v.classList.add('la'); b.querySelector('.ex-v').append(v); v.play().catch(() => {});
     }, 140);
   });
