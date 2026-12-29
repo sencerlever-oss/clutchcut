@@ -69,3 +69,5 @@ html[data-theme=light] #cc-porte .cc-go.danger{background:#a81c2c}html:not([data
 @media(min-width:901px) and (max-width:1799px){#barre nav button svg{display:none}}
 @media(min-width:901px) and (max-height:820px){.cc-gauche{padding-block:16px}#cc-porte form{padding:12px 0;gap:10px}#cc-porte h2{font-size:30px}#cc-porte .cc-p{margin-bottom:0}
   #cc-porte input{min-height:42px}#cc-porte .cc-voir{top:3px}#cc-porte .cc-go,#cc-porte .cc-par{min-height:42px}.cc-ch{gap:4px}#cc-porte .cc-note{padding-top:8px}}
+/* logos pleins : la regle generale svg{fill:none;stroke} les deformait */
+#cc-porte .cc-par svg{width:20px;height:20px;fill:currentColor;stroke:none}
