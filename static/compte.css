@@ -25,9 +25,10 @@ html.cc-attend body>*{visibility:hidden}
 .cc-sans{align-self:center;color:var(--doux)!important}
 #cc-porte .cc-go.danger{background:var(--rouge);color:#fff}
 /* trois vrais clips verticaux ; seul celui du milieu tourne */
-.cc-scene{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:clamp(14px,1.8vw,28px);background:var(--surf);border-left:1px solid var(--trait)}
-.cc-scene>*{flex:none;height:min(74vh,760px);aspect-ratio:9/16;object-fit:cover;border-radius:22px;background:var(--surf2)}
-.cc-scene>img{opacity:.42}.cc-scene>img:first-child{margin-top:-14vh}.cc-scene>img:last-child{margin-top:14vh}
+.cc-scene{position:relative;overflow:hidden;background:var(--surf);border-left:1px solid var(--trait)}
+.cc-scene>video{position:absolute;left:50%;top:50%;height:min(74vh,760px);aspect-ratio:9/16;object-fit:cover;border-radius:22px;background:var(--surf2);--k:0;opacity:0;
+  transform:translate(calc(-50% + var(--k) * (100% + clamp(14px,1.8vw,28px))),calc(-50% + var(--k) * 7vh));transition:transform .8s cubic-bezier(.65,0,.35,1),opacity .8s}
+.cc-scene>video[data-k="0"]{opacity:1}.cc-scene>video[data-k="1"],.cc-scene>video[data-k="-1"]{opacity:.42}
 /* déjà connecté : simple fenêtre */
 #cc-porte.petit{margin:auto;width:min(440px,92vw);height:fit-content;max-height:92dvh;border-radius:18px;border:1px solid var(--trait);background:var(--surf)}
 #cc-porte.petit[open]{display:block}#cc-porte.petit::backdrop{background:#0009}
@@ -56,7 +57,7 @@ html[data-theme=light] #cc-porte .cc-go.danger{background:#a81c2c}html:not([data
 .cc-reste{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer;min-height:28px}
 #cc-porte .cc-reste input{appearance:auto;accent-color:var(--or);width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;cursor:pointer}
 .cc-autres{display:flex;gap:8px}#cc-porte .cc-avec{margin:0 0 -6px;font-size:14px}
-#cc-porte .cc-par{flex:1 1 0;min-width:0;min-height:50px;padding-inline:8px;border-radius:12px;font-size:15px;font-weight:500;gap:9px;color:#fff}#cc-porte .cc-par svg{flex:none}
+#cc-porte .cc-par{flex:1 1 0;min-width:0;min-height:50px;padding-inline:8px;border-radius:12px;font-size:15px;font-weight:400;gap:9px;color:#fff}#cc-porte .cc-par svg{flex:none}
 #cc-porte .cc-twitch{background:#7a3cf0}#cc-porte .cc-twitch:hover{background:#6a2ee0}#cc-porte .cc-tiktok{background:#000;border:1px solid #3a3a3a}#cc-porte .cc-tiktok:hover{background:#1f1f1f}
 #cc-porte .cc-google{background:#fff;color:#1f1f1f;border:1px solid #747775}#cc-porte .cc-google:hover{background:#eef1f5}
 #cc-porte .cc-ou{display:flex;align-items:center;gap:12px;font-size:13px}.cc-ou:before,.cc-ou:after{content:"";flex:1;height:1px;background:var(--trait)}
