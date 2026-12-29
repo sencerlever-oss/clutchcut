@@ -62,3 +62,10 @@ html[data-theme=light] #cc-porte .cc-go.danger{background:#a81c2c}html:not([data
 #cc-porte .cc-google{background:#fff;color:#1f1f1f;border:1px solid #747775}#cc-porte .cc-google:hover{background:#eef1f5}
 #cc-porte .cc-ou{display:flex;align-items:center;gap:12px;font-size:13px}.cc-ou:before,.cc-ou:after{content:"";flex:1;height:1px;background:var(--trait)}
 #cc-porte.sans-mail form>:is(.cc-ch,.cc-rang,.cc-go,.cc-bas){display:none}
+
+/* toutes tailles d'écran : le menu garde sa place, la connexion tient sur les écrans bas */
+@media(min-width:761px) and (max-width:900px){#barre{flex-wrap:wrap;height:auto!important;padding:10px 12px 0!important;row-gap:4px!important}#barre .hdroite{margin-left:auto}
+  #barre nav{order:3;flex:1 0 100%;min-width:0;overflow-x:auto;scrollbar-width:none;gap:2px!important;padding-bottom:6px}#barre nav button{flex:none;padding-inline:11px!important;font-size:14px!important}}
+@media(min-width:901px) and (max-width:1799px){#barre nav button svg{display:none}}
+@media(min-width:901px) and (max-height:820px){.cc-gauche{padding-block:16px}#cc-porte form{padding:12px 0;gap:10px}#cc-porte h2{font-size:30px}#cc-porte .cc-p{margin-bottom:0}
+  #cc-porte input{min-height:42px}#cc-porte .cc-voir{top:3px}#cc-porte .cc-go,#cc-porte .cc-par{min-height:42px}.cc-ch{gap:4px}#cc-porte .cc-note{padding-top:8px}}
