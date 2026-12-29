@@ -143,9 +143,23 @@ const cQui = () => champ('qui', 'Pseudo ou e-mail', 'text', 'username', `maxleng
 const cMdp = (neuf, t = 'Mot de passe') => champ('mdp', t, 'password', neuf ? 'new-password' : 'current-password', neuf ? 'minlength="8" maxlength="72"' : 'maxlength="72"', neuf ? '8 caractères minimum' : '');
 const cPseudo = v => champ('pseudo', 'Pseudo', 'text', 'nickname', `minlength="3" maxlength="20" pattern="[A-Za-z0-9_\\-]{3,20}" spellcheck="false" value="${e_(v)}"`, '3 à 20 lettres, chiffres, tirets');
 const cReste = () => `<label class="cc-reste"><input type="checkbox" name="reste" value="1" ${resteVoulu() ? 'checked' : ''}><span>${T('Rester connecté sur cet appareil')}</span></label>`;
-const TW = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4.3 1 1 4.3v15.4h4.9V23l3.3-3.3h2.7L20 11.6V1zm14 9.7-3.3 3.3h-3.2l-2.9 2.8V14H5.2V2.7h13.1zM15.8 5.4v4.9h-1.6V5.4zm-4.5 0v4.9H9.7V5.4z"/></svg>';
+const TW = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M11.57 4.71h1.72v5.15h-1.72zm4.72 0H18v5.15h-1.71zM6 0 1.71 4.29v15.42h5.15V24l4.28-4.29h3.43L22.29 12V0zm14.57 11.14-3.43 3.43h-3.43l-3 3v-3H6.86V1.71h13.71z"/></svg>';
 const GO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-const TK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>';
+const TK = '<svg viewBox="-1 -1 26 26" width="19" height="19" aria-hidden="true"><path fill="#25F4EE" transform="translate(-.9 -.5)" d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/><path fill="#FE2C55" transform="translate(.9 .6)" d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/><path fill="#fff" transform="translate(0 0)" d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>';
+// à droite : un clip par jeu et un moment drôle, chacun son tour au milieu
+const CLIPS = ['val-s0m', 'cs2-jl-1v4', 'rl-rezears', 'lol-jezu', 'fun-oqald-philo'];
+let tour = 0, minuteur = 0;
+function montre(anime) {
+  const [g, v, dr] = d.querySelector('.cc-scene').children, n = CLIPS.length, src = i => 'static/ex/' + CLIPS[(i + n) % n];
+  g.src = src(tour - 1) + '.jpg'; dr.src = src(tour + 1) + '.jpg';
+  v.poster = src(tour) + '.jpg'; v.src = src(tour) + '.mp4';
+  if (anime) { v.animate([{opacity: 0}, {opacity: 1}], 260); v.play().catch(() => {}); }
+}
+function arreter() { clearInterval(minuteur); d.querySelector('video').pause(); }
+function tourner() {
+  arreter(); montre(true);
+  minuteur = setInterval(() => { if (!d.open) return arreter(); tour = (tour + 1) % CLIPS.length; montre(true); }, 6500);
+}
 const PAR = {google: ['Google', GO], twitch: ['Twitch', TW], tiktok: ['TikTok', TK]};
 const cAutres = (t = 'ou avec ton e-mail') => autres().length ? `${autres().length > 1 ? `<p class="cc-avec" id="cc-avec">${T('Continuer avec')}</p>` : ''}<div class="cc-autres">${autres().map((k, i, l) => `<button type="button" class="cc-par cc-${k}" data-par="${k}" aria-label="${T('Continuer avec {0}', PAR[k][0])}">${PAR[k][1]}<span translate="no">${l.length > 1 ? PAR[k][0] : T('Continuer avec {0}', PAR[k][0])}</span></button>`).join('')}</div>${porte.mails ? `<p class="cc-ou"><span>${T(t)}</span></p>` : ''}` : '';
 const lien = (vers, t) => `<button type="button" class="cc-lien" data-vers="${vers}">${T(t)}</button>`;
@@ -208,12 +222,12 @@ async function valider(e) {
 }
 function creer() {
   document.body.insertAdjacentHTML('beforeend', `<dialog id="cc-porte" aria-labelledby="cc-t"><div class="cc-gauche"><div class="cc-haut">${document.querySelector('#barre .marque')?.outerHTML || ''}<button type="button" class="cc-x sec">${T('Fermer')}</button></div><form></form><button type="button" class="cc-sans cc-lien">${T('Continuer sans compte')}</button></div>
-<div class="cc-scene" aria-hidden="true"><img src="static/img/m-val.jpg" alt=""><video src="static/img/m-cs2.mp4" poster="static/img/m-cs2.jpg" muted loop playsinline preload="none"></video><img src="static/img/m-rl.jpg" alt=""></div></dialog>`);
+<div class="cc-scene" aria-hidden="true"><img alt=""><video muted loop playsinline preload="none"></video><img alt=""></div></dialog>`);
   d = document.getElementById('cc-porte');
   d.querySelector('form').onsubmit = valider;
   d.oncancel = e => { if (!fermable) e.preventDefault(); };
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && !fermable) e.preventDefault(); });
-  d.onclose = () => { d.querySelector('video').pause(); d.querySelector('form').innerHTML = ''; souvenir.mdp = ''; attente = null; if (!fermable && !S) ouvrir(premier(), {fermable: false}); };  // le navigateur laisse passer un 2e Échap : on rouvre
+  d.onclose = () => { arreter(); d.querySelector('form').innerHTML = ''; souvenir.mdp = ''; attente = null; if (!fermable && !S) ouvrir(premier(), {fermable: false}); };  // le navigateur laisse passer un 2e Échap : on rouvre
   d.querySelector('.cc-x').onclick = () => d.close();
   d.querySelector('.cc-sans').onclick = () => { try { localStorage.cc_sans_compte = '1'; } catch (e) {} fermable = true; d.close(); };
   d.addEventListener('click', async e => {
@@ -230,7 +244,7 @@ function ouvrir(nom = 'connexion', o = {}) {
   d.classList.toggle('petit', !!S);  // déjà connecté (pseudo, mot de passe) : une simple fenêtre
   if (!d.open) d.showModal();
   aller(nom, o.msg);
-  if (!S && !matchMedia('(prefers-reduced-motion:reduce)').matches && innerWidth > 900) d.querySelector('video').play().catch(() => {});
+  if (!S && !matchMedia('(prefers-reduced-motion:reduce)').matches && innerWidth > 900) tourner(); else if (!S) montre(false);
 }
 
 // ---------- le coin « compte » de la barre ----------
