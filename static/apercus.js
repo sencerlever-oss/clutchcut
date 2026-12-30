@@ -126,3 +126,28 @@ window.voir = async (dos, ...r) => {
 const suivre = window.direct;
 window.direct = id => { document.getElementById('ap-frise')?.remove(); suivre(id); };
 })();
+
+/* ---------- Projets : les jeux repliés dans un seul bouton, pour laisser la place aux projets ---------- */
+(() => {
+const grille = document.getElementById('jeuxchips');
+if (!grille) return;
+const en = () => document.documentElement.lang === 'en';
+const b = document.createElement('button'); b.type = 'button'; b.id = 'ap-jeu'; b.translate = false; b.setAttribute('aria-controls', 'jeuxchips');
+grille.before(b);
+let choisi = '';
+const poser = ouvert => {
+  grille.classList.toggle('replie', !ouvert); b.setAttribute('aria-expanded', ouvert);
+  const on = grille.querySelector('button.on:not([data-j=fun]):not([data-j=jeux])');
+  const logo = on?.querySelector('svg,img,.rl')?.outerHTML || '', nom = on ? on.textContent.trim() : (en() ? 'Choose your game' : 'Choisis ton jeu');
+  const html = `${logo}<span><small>${en() ? 'Game' : 'Jeu'}</small>${nom}</span><em>${ouvert ? (en() ? 'Close' : 'Fermer') : (en() ? 'Change' : 'Changer')}</em>`;
+  if (b.innerHTML !== html) b.innerHTML = html;
+};
+b.onclick = () => poser(grille.classList.contains('replie'));
+new MutationObserver(() => {
+  const k = grille.querySelector('button.on:not([data-j=fun]):not([data-j=jeux])')?.dataset.j || '';
+  const change = choisi && k !== choisi; choisi = k;
+  poser(!grille.classList.contains('replie') && !change);  // un jeu choisi referme la liste
+}).observe(grille, {childList: true, subtree: true, attributes: true, attributeFilter: ['class'], characterData: true});
+choisi = grille.querySelector('button.on:not([data-j=fun]):not([data-j=jeux])')?.dataset.j || '';
+poser(false);
+})();

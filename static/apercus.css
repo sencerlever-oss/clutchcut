@@ -48,3 +48,20 @@
 .ap-bascule{align-self:center;margin:8px auto 0;display:block}
 .ap-bascule.on{border-color:var(--or)}
 @media (prefers-reduced-motion:reduce){.ap-fil li.neuf{animation:none}}
+
+/* Projets : colonne de gauche compacte, la liste des projets garde sa place et défile seule */
+#ap-jeu{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;width:100%;min-height:48px;padding:6px 14px;background:var(--surf);color:var(--txt);border-radius:12px;box-shadow:inset 0 0 0 1px var(--trait2)}
+#ap-jeu:hover{background:var(--surf2)}
+#ap-jeu svg.logo,#ap-jeu img.logo,#ap-jeu .rl{width:24px!important;height:24px!important;flex:none}
+#ap-jeu span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;font-weight:600}
+#ap-jeu small{font-size:11px;font-weight:400;color:var(--doux)}
+#ap-jeu em{font-style:normal;font-size:12.5px;color:var(--or)}
+.jeux.replie>button:not([data-j=fun]):not([data-j=jeux]){display:none}
+.jeux.replie .jeux-plus{display:none}
+#p-clips .nouveau{gap:10px}
+#p-clips .nouveau .depose{padding:10px 12px}
+#p-clips .nouveau .jeux button{min-height:40px}
+@media(min-width:901px){
+  #p-clips>.bac>.liste{flex:1 0 260px;min-height:260px;overflow:auto;overscroll-behavior:contain}
+  #p-clips>.bac>.liste .titre-bac{position:sticky;top:-14px;background:var(--surf);padding:6px 0;margin:0 8px 6px;z-index:1}
+}
