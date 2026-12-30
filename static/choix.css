@@ -1,0 +1,14 @@
+/* choix personnalisés (choix.js) */
+#choix{max-width:640px;margin:14px auto 0;text-align:center}
+#choix[hidden],.ch-puce[hidden]{display:none!important}
+#choix>b,#opt-el>b{display:block;font-size:13px;margin:10px 0 6px}
+.ch-l{display:flex;flex-wrap:wrap;gap:6px}
+#choix .ch-l{justify-content:center}
+#optdlg #opt-el{display:block}
+.ch-puce{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;margin:0;padding:6px 12px;border-radius:999px;border:1px solid var(--trait2,var(--trait));background:var(--surf);color:var(--doux);font:500 13px/1.2 inherit;font-family:inherit;box-shadow:none;cursor:pointer}
+#choix button.ch-puce,#optdlg .ch-puce{box-shadow:none;background:var(--surf);color:var(--doux)}
+.ch-puce input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.ch-puce:has(input:checked),#choix button.ch-puce[aria-pressed=true],#optdlg .ch-puce:has(input:checked){border-color:var(--or);background:color-mix(in srgb,var(--or) 16%,var(--surf));color:inherit}
+.ch-puce:has(input:checked)::before,#choix button.ch-puce[aria-pressed=true]::before{content:"✓";color:var(--or);font-weight:700}
+.ch-puce:has(input:focus-visible){outline:2px solid var(--or);outline-offset:2px}
+.ch-puce:has(input:disabled){opacity:.55;cursor:default}

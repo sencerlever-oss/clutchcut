@@ -1,7 +1,7 @@
-/* Frise de la VOD, kill feed pendant l'analyse, « pourquoi ce moment » et aperçu comme sur TikTok.
+/* Kill feed pendant l'analyse, « pourquoi ce moment » et aperçu comme sur TikTok.
    Tout vient des données déjà là (clips.json et suivi en direct) : rien n'est inventé. */
 (() => {
-const EN = {'La frise de ta VOD': 'Your VOD timeline', 'moments': 'moments', 'moment': 'moment', 'Voir le clip': 'Watch the clip', 'Modifier': 'Edit', 'Trouvé jusqu\'ici': 'Found so far',
+const EN = {'moments': 'moments', 'moment': 'moment', 'Voir le clip': 'Watch the clip', 'Modifier': 'Edit', 'Trouvé jusqu\'ici': 'Found so far',
   'Les moments arrivent ici dès que la détection est finie.': 'Moments show up here once detection is done.', 'Doublé': 'Double kill', 'Triplé': 'Triple kill', 'Quadruplé': 'Quad kill', 'Kill': 'Kill', 'But': 'Goal', 'buts': 'goals', 'kills': 'kills',
   'Moment fort': 'Highlight', 'Grosse réaction': 'Big reaction', 'Tu rigoles': 'You laugh', 'Tu rages': 'You rage', 'Clippé par les viewers': 'Clipped by viewers', 'Passages retenus': 'Parts kept',
   'Voir comme sur TikTok': 'Preview as on TikTok', 'Fermer': 'Close', 'Lire ou mettre en pause': 'Play or pause', 'Masquer l\'habillage': 'Hide the overlay',
@@ -13,37 +13,6 @@ const nom = (n, jeu) => { const j = String(jeu || '').toLowerCase(), rl = j.incl
   if (rl) return n > 1 ? `${n} ${T('buts')}` : T('But');
   return n >= 5 ? (lol ? 'Pentakill' : n === 5 ? 'Ace' : `${n} ${T('kills')}`) : n > 1 ? T(['', '', 'Doublé', 'Triplé', 'Quadruplé'][n]) : n ? T('Kill') : T('Moment fort'); };
 const morceaux = c => (c.parts && c.parts.length ? c.parts : [c]).filter(p => p.fin > p.debut);
-
-/* ---------- 1. frise ---------- */
-function frise(dossier, m) {
-  document.getElementById('ap-frise')?.remove();
-  const total = m.duree || 0, ici = document.getElementById('vclips');
-  if (!total || !ici || !(m.clips || []).length) return;
-  // les compilations reprennent les autres clips (et couvrent parfois toute la partie) : elles ne comptent que s'il n'y a qu'elles
-  const tous = m.clips.map((c, i) => ({c, i})), simples = tous.filter(x => !String(x.c.type).startsWith('compilation'));
-  const items = (simples.length ? simples : tous).flatMap(({c, i}) => morceaux(c).map(p => ({i, c, t: p.debut, fin: p.fin, n: (p.kills || []).length}))).sort((a, b) => a.t - b.t);
-  if (!items.length) return;
-  const N = 140, poids = Array(N).fill(0);
-  for (const k of m.kills || []) poids[Math.min(N - 1, Math.floor(k / total * N))] += 1;
-  for (const x of items) for (let b = Math.floor(x.t / total * N); b <= Math.min(N - 1, Math.floor(x.fin / total * N)); b++) poids[b] += .6;
-  const max = Math.max(1, ...poids);
-  const el = document.createElement('div'); el.id = 'ap-frise'; el.translate = false;
-  el.innerHTML = `<div class="ap-tete"><b>${T('La frise de ta VOD')}</b><span>${h(total)}, ${items.length} ${T(items.length > 1 ? 'moments' : 'moment')}</span></div>
-    <div class="ap-piste"><div class="ap-onde" aria-hidden="true">${poids.map(p => `<i${p ? ' class="f"' : ''} style="height:${p ? 30 + 70 * p / max : 8}%"></i>`).join('')}</div>
-    ${items.map((x, j) => `<button type="button" class="ap-rep" data-j="${j}" style="left:${(x.t / total * 100).toFixed(2)}%" aria-label="${nom(x.n, m.jeu)} ${h(x.t)}" title="${nom(x.n, m.jeu)} · ${h(x.t)}"></button>`).join('')}</div>
-    <div class="ap-choix"></div>`;
-  const choisir = j => {
-    const x = items[j], carte = ici.querySelectorAll('.clip')[x.i];
-    el.querySelectorAll('.ap-rep').forEach(b => b.classList.toggle('on', +b.dataset.j === j));
-    const image = carte?.querySelector('video')?.poster || '';
-    el.querySelector('.ap-choix').innerHTML = `${image ? `<img alt="" src="${image}">` : ''}<div><b>${nom(x.n, m.jeu)} · ${h(x.t)}</b><p>${esc((x.c.titre || '').replace(/\*/g, ''))}</p></div><button type="button" class="ap-voir">${T('Voir le clip')}</button><button type="button" class="sec ap-mod">${T('Modifier')}</button>`;
-    el.querySelector('.ap-voir').onclick = () => { if (!carte) return; carte.scrollIntoView({behavior: 'smooth', block: 'center'}); lireClip(carte.querySelector('.ecran')); };
-    el.querySelector('.ap-mod').onclick = () => editer(dossier, x.c.fichier);
-  };
-  el.querySelectorAll('.ap-rep').forEach(b => { b.onclick = () => choisir(+b.dataset.j); });
-  ici.before(el);
-  choisir(items.reduce((a, x, j) => x.n > items[a].n ? j : a, 0));  // le plus gros moment d'abord
-}
 
 /* ---------- 3. pourquoi ce moment ---------- */
 function courbe(c) {
@@ -121,10 +90,8 @@ const voirAvant = window.voir;
 window.voir = async (dos, ...r) => {
   await voirAvant(dos, ...r);
   if (!MAN || MAN._d !== dos) return;
-  frise(dos, MAN); pourquoi(MAN);
+  pourquoi(MAN);
 };
-const suivre = window.direct;
-window.direct = id => { document.getElementById('ap-frise')?.remove(); suivre(id); };
 })();
 
 /* ---------- Projets : les jeux repliés dans un seul bouton, pour laisser la place aux projets ---------- */

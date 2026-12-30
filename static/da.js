@@ -157,14 +157,14 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="optdlg" aria-labelledb
 <div class="k-bas"><button type="button" class="sec" id="opt-non">Annuler</button><button type="button" id="opt-ok">Lancer l'analyse</button></div></dialog>`);
 const D=$('#optdlg');let demande=null;
 const secondes=t=>String(t||'').trim().split(':').reduce((n,p)=>n*60+(+p||0),0);
-function ouvreOptions(d){demande=d;const cfg=(E&&E.config)||{},actif=!!(E&&E.options_ok);
+function ouvreOptions(d){window.choixAvant&&choixAvant();demande=d;const cfg=(E&&E.config)||{},actif=!!(E&&E.options_ok);
  $('#opt-src').textContent=d.lien||d.fichier.name;$$('[data-o]',D).forEach(i=>i.checked=!!cfg[i.dataset.o]);
  $('#opt-note').hidden=actif;$('#opt-nom').value='';$$('input',D).forEach(i=>i.disabled=!actif);
  $('#opt-ok').textContent='Lancer l\'analyse';$('#opt-ok').disabled=false;
  $('#opt-tout').checked=true;$('#opt-plage').hidden=true;$('#opt-de').value=$('#opt-a').value='';$('#opt-style').value='highlights';
  const auto=typeof jeuAuto!=='undefined'&&jeuAuto;
  $('#opt-jeu').innerHTML=(auto?'<option value="">Choisis le jeu</option>':'')+Object.entries(E.jeux).filter(([k])=>k!=='fun').map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
- Object.assign(M,{jeu:SEL.jeu!=='',fun:!!SEL.fun,jeux:!!SEL.jeux});passageAuto=false; $('#opt-jeut').textContent='';$('#opt-jeu').value=auto?'':SEL.jeu||(E.config.jeu!=='fun'&&E.jeux[E.config.jeu]?E.config.jeu:'autre');modesAff();window.stylesOptions&&stylesOptions();D.showModal();if(auto)jeuCherche(d)}
+ Object.assign(M,{jeu:SEL.jeu!=='',fun:!!SEL.fun,jeux:!!SEL.jeux});passageAuto=false; $('#opt-jeut').textContent='';$('#opt-jeu').value=auto?'':SEL.jeu||(E.config.jeu!=='fun'&&E.jeux[E.config.jeu]?E.config.jeu:'autre');modesAff();window.stylesOptions&&stylesOptions();window.choixApres&&choixApres();D.showModal();if(auto)jeuCherche(d)}
 /* jeu de la VOD : repéré par le serveur (plateforme, titre, images), toujours modifiable ici */
 let cherche=0,passageAuto=false;
 const M=window.optM={jeu:true,fun:false,jeux:false}; // types de clips cherchés dans cette VOD : un, deux ou les trois
