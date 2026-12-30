@@ -1,5 +1,5 @@
 /* Page « Exemples » : des clips finis, rangés par jeu. Les vidéos sont hébergées sur le site (static/ex/), jamais dans le zip de l'app.
-   Une ligne = [jeu, fichier, streamer, ce qu'on voit]. Scène « à la une » en arc, barre des jeux collante, rangées qui glissent. Survol : aperçu muet. Clic : en grand, avec le son. */
+   Une ligne = [jeu, fichier, streamer, ce qu'on voit]. Un lecteur : les jeux à gauche, un téléphone au milieu, les clips du jeu à droite. */
 (() => {
 const BASE = window.EX_BASE || (window.CC_VERSION ? 'static/ex/' : 'https://sencerlever-oss.github.io/rushvod/static/ex/');
 const JEUX = [['cs2', 'Counter-Strike 2'], ['valorant', 'Valorant'], ['lol', 'League of Legends'], ['rocketleague', 'Rocket League'], ['r6', 'Rainbow Six Siege'], ['echecs', 'Échecs'], ['fortnite', 'Fortnite'], ['apex', 'Apex Legends'], ['cod', 'Call of Duty'], ['overwatch', 'Overwatch'], ['rivals', 'Marvel Rivals'], ['minecraft', 'Minecraft'], ['gta', 'GTA'], ['fc', 'EA Sports FC'], ['dbd', 'Dead by Daylight'], ['rust', 'Rust'], ['fun', 'Clips fun'], ['mini', 'Mini-jeux']];
@@ -59,97 +59,90 @@ const dispo = JEUX.filter(([j]) => CLIPS.some(c => c[0] === j));
 const page_ = document.getElementById('p-exemples'), calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fin = matchMedia('(hover:hover) and (pointer:fine)').matches;
 document.getElementById('ex-jeux').remove(); document.getElementById('ex-liste').remove();
-page_.insertAdjacentHTML('beforeend', `<div id="xp-scene" role="group" aria-roledescription="carrousel" aria-label="Clips à la une">
-  <div id="xp-arc"></div>
-  <div id="xp-legende" aria-live="polite"></div>
-  <div id="xp-cmd"><button type="button" data-pas="-1" aria-label="Clip précédent">‹</button><button type="button" id="xp-pause" aria-label="Mettre en pause">❚❚</button><button type="button" data-pas="1" aria-label="Clip suivant">›</button></div>
-</div>
-<div id="xp-barre"><div id="xp-jeux" role="group" aria-label="Choisir un jeu"><span id="xp-pilule" aria-hidden="true"></span></div></div>
-<div id="xp-liste"></div>`);
-const scene = document.getElementById('xp-scene'), arc = document.getElementById('xp-arc'), legende = document.getElementById('xp-legende');
-const choix = document.getElementById('xp-jeux'), pilule = document.getElementById('xp-pilule'), liste = document.getElementById('xp-liste');
-const nb = j => CLIPS.filter(c => c[0] === j).length, nom = j => JEUX.find(x => x[0] === j)[1];
+/* ---------- le lecteur : jeux à gauche, téléphone au milieu, file du jeu à droite ---------- */
+page_.insertAdjacentHTML('beforeend', `<div id="xl">
+  <div id="xl-fond" aria-hidden="true"></div>
+  <nav id="xl-jeux" aria-label="Choisir un jeu"><span id="xl-curseur" aria-hidden="true"></span></nav>
+  <div id="xl-milieu">
+    <div id="xl-tel"><div id="xl-ecran"></div>
+      <button type="button" id="xl-son" aria-pressed="false">Activer le son</button>
+      <button type="button" id="xl-grand" aria-label="Voir en grand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <span id="xl-etat" aria-hidden="true"></span><span id="xl-temps" aria-hidden="true"><i></i></span></div>
+    <div id="xl-pas"><button type="button" data-pas="-1" aria-label="Clip précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-pas="1" aria-label="Clip suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  </div>
+  <div id="xl-infos"><div id="xl-titre" aria-live="polite"></div><div id="xl-file"></div></div>
+</div>`);
+const $x = i => document.getElementById('xl' + i);
+const boite = $x(''), fond = $x('-fond'), jeux = $x('-jeux'), curseur = $x('-curseur'), tel = $x('-tel'), ecran = $x('-ecran'), son = $x('-son'), etat = $x('-etat'), temps = $x('-temps').firstChild, titre = $x('-titre'), file = $x('-file');
+const nom = j => JEUX.find(x => x[0] === j)[1];
 const TEINTE = {cs2: '#e0a43a', valorant: '#ff4655', lol: '#c8aa6e', rocketleague: '#2b8cff', fortnite: '#a368ff', r6: '#8fa3b8', apex: '#da292a', echecs: '#7fa650'};
-const UNE = ['cs2-jl-1v4', 'val-tenz', 'rl-squishy', 'fortnite-1', 'lol-ricadam', 'cs2-oqald-gagne', 'echecs-1', 'apex-1', 'val-s0m'].map(f => CLIPS.find(c => c[1] === f)).filter(Boolean);
+const TOUS = dispo.flatMap(([j]) => CLIPS.filter(c => c[0] === j)); // l'ordre de lecture : jeu après jeu
 const image = f => lien(f) + '.jpg', film = f => lien(f) + '.mp4?v=4';
-const video = (src, dans) => { const v = Object.assign(document.createElement('video'), {muted: true, loop: true, playsInline: true, src}); v.onplaying = () => v.classList.add('la'); dans.append(v); v.play().catch(() => {}); };
-const retirer = dans => dans.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); });
+let ici = -1, jeu = '', arret = calme, muet = true, visible = false, film_ = null;
 
-/* ---------- à la une : l'arc ---------- */
-arc.innerHTML = UNE.map(([j, f, qui, quoi], i) => `<button type="button" class="xp-u" data-i="${i}" aria-label="${quoi}, ${qui}"><img src="${image(f)}" alt="" decoding="async"></button>`).join('');
-const cartes = [...arc.children];
-let ici = 0, pause = calme, survol = false, visible = false, minuteur = 0;
 const ouverte = () => !page_.classList.contains('cache') && visible && !document.hidden && !document.querySelector('#loupe[open]');
-const jouer = () => { cartes.forEach((c, i) => { if (i !== ici || !ouverte() || calme || pause) retirer(c); }); if (ouverte() && !calme && !pause && !cartes[ici].querySelector('video')) video(film(UNE[ici][1]), cartes[ici]); };
-const aller = i => {
-  const n = UNE.length; ici = (i + n) % n;
-  cartes.forEach((c, k) => {
-    let d = k - ici; if (d > n / 2) d -= n; if (d < -n / 2) d += n;
-    c.style.setProperty('--ed', d); c.style.setProperty('--ea', Math.abs(d));
-    c.classList.toggle('centre', !d); c.classList.toggle('loin', Math.abs(d) > 3); c.tabIndex = Math.abs(d) > 2 ? -1 : 0;
-  });
-  const [j, , qui, quoi] = UNE[ici];
-  scene.style.setProperty('--teinte', TEINTE[j] || 'var(--or)');
-  legende.innerHTML = `<span>${logo(j)}${nom(j)}</span><b translate="yes">${quoi}</b><small>${qui}</small>`;
-  jouer(); relancer();
+const jouer = () => { if (!film_) return; if (ouverte() && !arret) film_.play().catch(() => {}); else film_.pause(); tel.classList.toggle('arret', arret); };
+
+const poserCurseur = () => { const b = jeux.querySelector('[aria-current=true]'); if (!b) return; Object.assign(curseur.style, {width: b.offsetWidth + 'px', height: b.offsetHeight + 'px', transform: `translate(${b.offsetLeft}px,${b.offsetTop}px)`}); };
+const montrer = (cadre, el) => { const d = el.getBoundingClientRect(), c = cadre.getBoundingClientRect(), comme = calme ? 'auto' : 'smooth';
+  if (cadre.scrollHeight > cadre.clientHeight) cadre.scrollBy({top: d.top - c.top - (c.height - d.height) / 2, behavior: comme});
+  if (cadre.scrollWidth > cadre.clientWidth) cadre.scrollBy({left: d.left - c.left - (c.width - d.width) / 2, behavior: comme}); };
+
+const fileDe = j => {
+  file.innerHTML = CLIPS.filter(c => c[0] === j).map(([, f, qui, quoi], k) => `<button type="button" data-f="${f}" style="--k:${k}"><img src="${image(f)}" alt="" loading="lazy" decoding="async"><span><b translate="yes">${quoi}</b><small>${qui}</small></span><i></i></button>`).join('');
+  file.scrollTop = 0;
 };
-const relancer = () => { clearTimeout(minuteur); if (!pause && !calme) minuteur = setTimeout(() => (survol || !ouverte() ? relancer() : aller(ici + 1)), 6000); };
-arc.onclick = e => { const c = e.target.closest('.xp-u'); if (!c) return; const i = +c.dataset.i; if (i !== ici) return aller(i); retirer(c); loupe(film(UNE[i][1])); };
-scene.addEventListener('click', e => { const b = e.target.closest('[data-pas]'); if (b) aller(ici + +b.dataset.pas); });
-scene.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); aller(ici + (e.key === 'ArrowLeft' ? -1 : 1)); cartes[ici].focus({preventScroll: true}); } });
-const bp = document.getElementById('xp-pause');
-const poserPause = () => { bp.textContent = pause ? '▶' : '❚❚'; bp.setAttribute('aria-label', pause ? 'Reprendre' : 'Mettre en pause'); };
-bp.hidden = calme; bp.onclick = () => { pause = !pause; poserPause(); jouer(); relancer(); }; poserPause();
-arc.addEventListener('pointerenter', () => { survol = fin; }); arc.addEventListener('pointerleave', () => { survol = false; });
-let x0 = null; arc.addEventListener('pointerdown', e => { x0 = e.clientX; });
-addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 45) aller(ici + (d < 0 ? 1 : -1)); });
-new IntersectionObserver(es => { visible = es[0].isIntersecting; jouer(); }, {threshold: .25}).observe(scene);
+
+// le clip suivant glisse par-dessus l'ancien, comme quand on balaie sur TikTok
+const aller = (i, sens) => {
+  const n = TOUS.length; i = (i + n) % n; if (i === ici) return;
+  sens = sens || (i > ici ? 1 : -1);
+  const premier = ici < 0; ici = i;
+  const [j, f, qui, quoi] = TOUS[i];
+  const vue = document.createElement('div'); vue.className = 'xl-vue'; vue.style.backgroundImage = `url("${image(f)}")`;
+  const v = Object.assign(document.createElement('video'), {muted: muet, playsInline: true, preload: 'auto', src: film(f)});
+  v.onplaying = () => v.classList.add('la');
+  v.ontimeupdate = () => { if (v !== film_ || !v.duration) return; const p = v.currentTime / v.duration; temps.style.transform = `scaleX(${p})`; const l = file.querySelector('[aria-current=true] i'); if (l) l.style.transform = `scaleX(${p})`; };
+  v.onended = () => aller(ici + 1, 1);
+  vue.append(v); film_ = v; temps.style.transform = 'scaleX(0)';
+  const anciennes = [...ecran.children]; anciennes.forEach(a => a.querySelectorAll('video').forEach(x => x.pause()));
+  ecran.append(vue);
+  const oter = () => anciennes.forEach(a => { a.querySelectorAll('video').forEach(x => { x.removeAttribute('src'); x.load(); }); a.remove(); });
+  if (premier || calme) oter(); else {
+    const o = {duration: 460, easing: 'cubic-bezier(.32,.72,0,1)'};
+    anciennes.forEach(a => a.animate([{transform: 'none', filter: 'brightness(1)'}, {transform: `translateY(${-sens * 28}%) scale(.92)`, filter: 'brightness(.35)'}], {...o, fill: 'forwards'}));
+    vue.animate([{transform: `translateY(${sens * 101}%)`}, {transform: 'none'}], o); setTimeout(oter, o.duration + 40);
+  }
+
+  const halo = document.createElement('i'); halo.style.backgroundImage = `url("${image(f)}")`; fond.append(halo); while (fond.children.length > 2) fond.firstChild.remove();
+  boite.style.setProperty('--teinte', TEINTE[j] || 'var(--or)');
+  titre.innerHTML = `<span>${logo(j)}${nom(j)}</span><h2 translate="yes">${quoi}</h2><small>Clip de ${qui}</small>`;
+  if (j !== jeu) { jeu = j; fileDe(j); jeux.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.j === j)); poserCurseur(); montrer(jeux, jeux.querySelector('[aria-current=true]')); }
+  file.querySelectorAll('button').forEach(b => { const la = b.dataset.f === f; b.setAttribute('aria-current', la); if (la) montrer(file, b); else b.querySelector('i').style.transform = 'scaleX(0)'; });
+  jouer();
+};
+
+const poserSon = () => { son.textContent = muet ? 'Activer le son' : 'Couper le son'; son.setAttribute('aria-pressed', !muet); if (film_) film_.muted = muet; };
+son.onclick = () => { muet = !muet; arret = false; poserSon(); jouer(); };
+ecran.onclick = () => { if (glisse) return; arret = !arret; jouer(); etat.className = ''; void etat.offsetWidth; etat.className = arret ? 'pause' : 'lecture'; };
+$x('-grand').onclick = () => { loupe(film(TOUS[ici][1])); jouer(); };
+$x('-pas').onclick = e => { const b = e.target.closest('button'); if (b) aller(ici + +b.dataset.pas, +b.dataset.pas); };
+jeux.onclick = e => { const b = e.target.closest('button'); if (b) aller(TOUS.findIndex(c => c[0] === b.dataset.j)); };
+file.onclick = e => { const b = e.target.closest('button'); if (!b) return; arret = false; aller(TOUS.findIndex(c => c[1] === b.dataset.f)); jouer(); };
+boite.addEventListener('keydown', e => { const p = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0; if (p) { e.preventDefault(); aller(ici + p, p); } });
+let dernier = 0; // molette sur le téléphone : un cran, un clip
+tel.addEventListener('wheel', e => { if (Math.abs(e.deltaY) < 20) return; e.preventDefault(); if (Date.now() - dernier > 600) { const p = Math.sign(e.deltaY); aller(ici + p, p); } dernier = Date.now(); }, {passive: false});
+let x0 = null, glisse = false;
+ecran.addEventListener('pointerdown', e => { x0 = e.clientX; glisse = false; });
+ecran.addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 45) { glisse = true; const p = d < 0 ? 1 : -1; aller(ici + p, p); } });
+new IntersectionObserver(es => { visible = es[0].isIntersecting; jouer(); }, {threshold: .4}).observe(tel);
 document.addEventListener('visibilitychange', jouer);
 document.addEventListener('close', () => setTimeout(jouer), true);  // la loupe se referme
+addEventListener('resize', () => { if (!page_.classList.contains('cache')) poserCurseur(); });
+jeux.insertAdjacentHTML('beforeend', dispo.map(([j, n], k) => `<button type="button" data-j="${j}" style="--k:${k}">${logo(j)}<span translate="no">${n}</span></button>`).join(''));
+poserSon();
 
-/* ---------- barre des jeux et rangées ---------- */
-let vu = '';
-const carte = ([j, f, qui, quoi], k, marque) => `<button type="button" class="xp-c" data-f="${f}" style="--k:${k}"><span class="xp-v"><img src="${image(f)}" alt="" loading="lazy" decoding="async" width="360" height="640">${marque ? `<em>${logo(j)}<span>${nom(j)}</span></em>` : ''}<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></i></span><b translate="yes">${quoi}</b><small>${qui}</small></button>`;
-const section = (tete, clips, marque, seule) => `<section class="xp-s${seule ? ' seule' : ''}"><header><h2>${tete}</h2>${seule ? '' : '<span><button type="button" data-g="-1" aria-label="Faire défiler vers la gauche">‹</button><button type="button" data-g="1" aria-label="Faire défiler vers la droite">›</button></span>'}</header><div class="xp-r">${clips.map((c, k) => carte(c, k, marque)).join('')}</div></section>`;
-const entree = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vu'); entree.unobserve(e.target); } }), {threshold: .12});
-const fleches = () => liste.querySelectorAll('.xp-s:not(.seule)').forEach(s => { const r = s.querySelector('.xp-r'); s.querySelector('header>span').hidden = r.scrollWidth <= r.clientWidth + 4; });
-const poserPilule = () => { const b = choix.querySelector('[aria-pressed=true]'); if (b && b.offsetWidth) { pilule.style.width = b.offsetWidth + 'px'; pilule.style.transform = `translateX(${b.offsetLeft}px)`; } };
-const rangees = () => {
-  const seul = ([j]) => nb(j) <= 2, grands = dispo.filter(x => (!vu && !seul(x)) || x[0] === vu), petits = vu ? [] : dispo.filter(seul);
-  liste.innerHTML = grands.map(([j, n]) => section(`${logo(j)}<span>${n}</span>`, CLIPS.filter(c => c[0] === j), false, !!vu)).join('')
-    + (petits.length ? section('<span>D\'autres jeux</span>', petits.flatMap(([j]) => CLIPS.filter(c => c[0] === j)), true, false) : '');
-  liste.querySelectorAll('.xp-s').forEach(s => entree.observe(s)); fleches();
-};
-const afficher = () => {
-  if (!choix.querySelector('button')) choix.insertAdjacentHTML('beforeend', [['', 'Tous'], ...dispo].map(([j, n]) => `<button type="button" data-j="${j}" aria-pressed="${j === vu}">${j ? logo(j) : ''}<span>${n}</span></button>`).join(''));
-  rangees(); aller(ici); requestAnimationFrame(poserPilule);
-};
-choix.onclick = e => {
-  const b = e.target.closest('button'); if (!b) return; vu = b.dataset.j;
-  choix.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); poserPilule(); arreter(); rangees();
-  b.scrollIntoView({behavior: calme ? 'auto' : 'smooth', block: 'nearest', inline: 'center'});
-};
-liste.onclick = e => {
-  const g = e.target.closest('[data-g]'); if (g) { const r = g.closest('.xp-s').querySelector('.xp-r'); return r.scrollBy({left: +g.dataset.g * r.clientWidth * .8, behavior: calme ? 'auto' : 'smooth'}); }
-  const b = e.target.closest('.xp-c'); if (b) { arreter(); loupe(film(b.dataset.f)); }
-};
-addEventListener('resize', () => { if (!page_.classList.contains('cache')) { poserPilule(); fleches(); } });
-
-// survol : la carte s'incline sous la souris et son aperçu démarre (une seule vidéo à la fois)
-let sur = null, attente = 0;
-const arreter = () => { clearTimeout(attente); if (sur) { retirer(sur); sur.style.removeProperty('--rx'); sur.style.removeProperty('--ry'); } sur = null; };
-if (fin && !calme) {
-  liste.addEventListener('pointerover', e => {
-    const b = e.target.closest('.xp-c'); if (b === sur) return;
-    arreter(); if (!b) return; sur = b;
-    attente = setTimeout(() => video(film(b.dataset.f), b.querySelector('.xp-v')), 140);
-  });
-  liste.addEventListener('pointermove', e => {
-    if (!sur) return; const r = sur.querySelector('.xp-v').getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    sur.style.setProperty('--ry', (x * 12).toFixed(1) + 'deg'); sur.style.setProperty('--rx', (-y * 10).toFixed(1) + 'deg');
-  });
-  liste.addEventListener('pointerleave', arreter);
-}
-window.exemplesAff = () => liste.firstChild || afficher();
-const avant = page; page = p => { arreter(); avant(p); if (p !== 'exemples') { clearTimeout(minuteur); cartes.forEach(retirer); return; } if (!liste.firstChild) afficher(); else requestAnimationFrame(() => { poserPilule(); fleches(); relancer(); jouer(); }); };
+const afficher = () => { if (ici < 0) aller(0); else jouer(); requestAnimationFrame(poserCurseur); };
+window.exemplesAff = () => ici < 0 && afficher();
+const avant = page; page = p => { avant(p); if (p !== 'exemples') { if (film_) film_.pause(); return; } requestAnimationFrame(afficher); };
 })();
