@@ -23,6 +23,7 @@ const CLIPS = [
   ["rocketleague", "rl-rezears", "Rezears", "Le but du 3-0, commenté en allemand"],
   ["rocketleague", "rl-nixus", "Nixus", "Un but préparé en l'air"],
   ["rocketleague", "rl-westy", "Westy", "Le but et la réaction à deux"],
+  ["r6", "r6-double", "Jynxzi", "2 kills en prolongation pour passer à 2 contre 1"],
   ["r6", "r6-1", "ricci", "Clutch 1 contre 4, manche gagnée"],
   ["echecs", "echecs-1", "Blitzstream", "« Mais putain, je suis nul »"],
   ["echecs", "echecs-2", "Anna Cramling", "Elle avance sa dame, sourire aux lèvres"],
