@@ -1,0 +1,50 @@
+/* frise, kill feed, « pourquoi ce moment », aperçu TikTok (apercus.js) */
+#ap-frise{background:var(--surf);border:1px solid var(--trait);border-radius:14px;padding:16px 18px;margin:0 0 18px}
+.ap-tete{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ap-tete span{color:var(--doux)}
+.ap-piste{position:relative;height:84px;margin:10px 0 12px}
+.ap-onde{position:absolute;inset:18px 0 0;display:flex;align-items:center;gap:1px}
+.ap-onde i{flex:1;background:var(--trait2);border-radius:2px}
+.ap-onde i.f{background:var(--or)}
+#ap-frise .ap-rep{position:absolute;top:0;width:14px;height:14px;min-height:0;padding:0;border-radius:50%;transform:translateX(-50%);background:var(--surf);border:2px solid var(--or);box-shadow:none}
+#ap-frise .ap-rep::before{content:"";position:absolute;inset:-7px}
+#ap-frise .ap-rep.on{background:var(--or);transform:translateX(-50%) scale(1.25)}
+.ap-choix{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ap-choix img{width:44px;height:78px;object-fit:cover;border-radius:8px}
+.ap-choix>div{flex:1;min-width:150px}
+.ap-choix p{color:var(--doux);margin:2px 0 0}
+.ap-pq{display:flex;flex-direction:column;gap:8px;margin:6px 0}
+.ap-courbe{width:100%;height:30px;fill:none}
+#vclips .ap-courbe{width:100%;height:30px}
+.ap-courbe polyline{fill:none;stroke:var(--or);stroke-width:2;vector-effect:non-scaling-stroke}
+.ap-tags{display:flex;flex-wrap:wrap;gap:6px}
+.ap-tags span{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--surf2);border:1px solid var(--trait)}
+.ap-feed{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
+.ap-fil{flex:2;min-width:240px;background:#0a0b10;color:#eef0f8;border-radius:14px;padding:14px;min-height:96px;display:flex;justify-content:flex-end;align-items:flex-start}
+.ap-fil ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.ap-fil p{margin:auto;color:#9aa0b5}
+.ap-fil li{display:flex;gap:12px;align-items:center;border:2px solid #282c3b;border-radius:7px;padding:5px 12px;background:#14161f}
+.ap-fil li b{color:#fff;background:none;padding:0;margin:0;font-size:inherit;box-shadow:none;text-shadow:none}
+.ap-fil li em{font-style:normal;color:#9aa0b5;font-variant-numeric:tabular-nums}
+.ap-fil li.neuf{border-color:var(--or);animation:ap-arrive .25s cubic-bezier(.23,1,.32,1)}
+@keyframes ap-arrive{from{opacity:0;transform:translateX(16px)}}
+.ap-score{flex:1;min-width:190px;background:var(--surf);border:1px solid var(--trait);border-radius:14px;padding:12px 16px}
+.ap-score h3{margin:0 0 4px;font-size:15px}
+.ap-score div{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--trait)}
+#ap-dlg{border:1px solid var(--trait);border-radius:18px;background:var(--surf);color:var(--txt);padding:16px;width:min(360px,calc(100vw - 24px));text-align:center}
+#ap-dlg::backdrop{background:#000b}
+#ap-dlg p{color:var(--doux);font-size:13px;margin:10px 0}
+.ap-btns{display:flex;gap:8px;justify-content:center}
+.ap-tel{position:relative;margin:auto;aspect-ratio:9/16;height:min(560px,calc(100vh - 230px));max-width:100%;background:#000;border-radius:14px;overflow:hidden}
+.ap-tel video{width:100%;height:100%;object-fit:cover}
+.scadre{position:relative}
+.ap-ui{position:absolute;inset:0;pointer-events:none;color:#fff;text-align:left;z-index:5}
+.ap-ui[hidden]{display:none}
+.ap-ui>div{position:absolute;background:repeating-linear-gradient(45deg,#f5a52440 0 6px,#0006 6px 12px)}
+.ap-haut{left:0;right:0;top:0;height:7%}
+.ap-col{right:0;bottom:19%;width:15%;height:38%;display:flex;flex-direction:column;justify-content:space-around;align-items:center}
+.ap-col i{width:70%;aspect-ratio:1;border-radius:50%;background:#ffffffd9}
+.ap-leg{left:0;right:0;bottom:0;height:19%;padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 3px #000}
+.ap-bascule{align-self:center;margin:8px auto 0;display:block}
+.ap-bascule.on{border-color:var(--or)}
+@media (prefers-reduced-motion:reduce){.ap-fil li.neuf{animation:none}}
