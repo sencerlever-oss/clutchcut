@@ -24,17 +24,19 @@ const CLIPS = [
   ["rocketleague", "rl-nixus", "Nixus", "Un but préparé en l'air"],
   ["rocketleague", "rl-westy", "Westy", "Le but et la réaction à deux"],
   ["r6", "r6-1", "ricci", "Clutch 1 contre 4, manche gagnée"],
-  ["echecs", "echecs-1", "Jynxzi", "Le coup bloqué fait crier le streamer"],
-  ["echecs", "echecs-2", "Jynxzi", "Il hurle devant son échiquier"],
+  ["echecs", "echecs-1", "Blitzstream", "« Mais putain, je suis nul »"],
+  ["echecs", "echecs-2", "Anna Cramling", "Elle avance sa dame, sourire aux lèvres"],
   ["fortnite", "fortnite-victoire", "bewitching", "Victoire Royale après un dernier kill"],
   ["fortnite", "fortnite-triple", "bewitching", "3 kills d'affilée"],
   ["fortnite", "fortnite-1", "bewitching", "Victoire Royale dans la dernière zone"],
   ["fortnite", "fortnite-2", "peterbot", "Un duel de constructions"],
+  ["apex", "apex-kills", "monsoon", "5 kills dans la même partie"],
   ["apex", "apex-1", "immadness", "Il abat le meneur aux kills"],
   ["apex", "apex-2", "mande", "Combat sur les toits, un adversaire à terre"],
   ["cod", "cod-quad", "Shotzzy", "4 kills sur le point"],
   ["cod", "cod-double", "Shotzzy", "Un doublé sur le point"],
   ["warzone", "wz-triple", "joewo", "3 kills dans la même partie"],
+  ["overwatch", "overwatch-quadra", "KSG", "4 éliminations d'affilée, avec le triplé"],
   ["overwatch", "overwatch-1", "CR_rion", "Action du match : les kills s'enchaînent"],
   ["overwatch", "overwatch-2", "emongg", "Un combat sur le point, commenté en direct"],
   ["rivals", "rivals-1", "zazzastack", "Série de 5 K.O."],
@@ -80,7 +82,7 @@ const boite = $x(''), fond = $x('-fond'), jeux = $x('-jeux'), curseur = $x('-cur
 const nom = j => JEUX.find(x => x[0] === j)[1];
 const TEINTE = {cs2: '#e0a43a', valorant: '#ff4655', lol: '#c8aa6e', rocketleague: '#2b8cff', fortnite: '#a368ff', r6: '#8fa3b8', apex: '#da292a', echecs: '#7fa650', warzone: '#9bd65a'};
 const TOUS = dispo.flatMap(([j]) => CLIPS.filter(c => c[0] === j)); // l'ordre de lecture : jeu après jeu
-const image = f => lien(f) + '.jpg', film = f => lien(f) + '.mp4?v=7';
+const image = f => lien(f) + '.jpg', film = f => lien(f) + '.mp4?v=8';
 let ici = -1, jeu = '', arret = calme, muet = true, visible = false, film_ = null;
 
 const ouverte = () => !page_.classList.contains('cache') && visible && !document.hidden && !document.querySelector('#loupe[open]');
