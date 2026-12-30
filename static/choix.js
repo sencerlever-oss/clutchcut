@@ -20,7 +20,7 @@ const utiles = (racine, j) => {  // le rang FACEIT n'existe que sur CS2, Rocket 
 const champ = document.getElementById('k-src-lien');
 const P = document.createElement('div'); P.id = 'choix'; P.hidden = true; P.translate = false;
 P.setAttribute('role', 'group'); P.setAttribute('aria-label', T('Personnalise tes clips'));
-P.innerHTML = `<b>${T('Jeu')}</b><div class="ch-l">${JEUX.map(([k, t]) => `<button type="button" class="ch-puce" data-j="${k}">${T(t)}</button>`).join('')}</div>
+P.innerHTML = `<b>${T('Jeu')}</b><div class="ch-l">${JEUX.map(([k, t]) => `<button type="button" class="ch-puce" data-j="${k}">${k === 'auto' || typeof jlogo !== 'function' ? '' : jlogo(k)}${T(t)}</button>`).join('')}</div>
   <b>${T('Dans tes clips')}</b><div class="ch-l">${cases('data-el-accueil')}</div>`;
 champ.closest('.k-champ').after(P);
 const pose = () => {

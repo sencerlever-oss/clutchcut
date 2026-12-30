@@ -12,3 +12,4 @@
 .ch-puce:has(input:checked)::before,#choix button.ch-puce[aria-pressed=true]::before{content:"✓";color:var(--or);font-weight:700}
 .ch-puce:has(input:focus-visible){outline:2px solid var(--or);outline-offset:2px}
 .ch-puce:has(input:disabled){opacity:.55;cursor:default}
+#choix .ch-puce svg,#choix .ch-puce img{width:18px;height:18px;flex:none;object-fit:contain}
