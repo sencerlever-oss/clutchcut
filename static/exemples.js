@@ -26,6 +26,8 @@ const CLIPS = [
   ["r6", "r6-1", "ricci", "Clutch 1 contre 4, manche gagnée"],
   ["echecs", "echecs-1", "Jynxzi", "Le coup bloqué fait crier le streamer"],
   ["echecs", "echecs-2", "Jynxzi", "Il hurle devant son échiquier"],
+  ["fortnite", "fortnite-victoire", "bewitching", "Victoire Royale après un dernier kill"],
+  ["fortnite", "fortnite-triple", "bewitching", "3 kills d'affilée"],
   ["fortnite", "fortnite-1", "bewitching", "Victoire Royale dans la dernière zone"],
   ["fortnite", "fortnite-2", "peterbot", "Un duel de constructions"],
   ["apex", "apex-1", "immadness", "Il abat le meneur aux kills"],
