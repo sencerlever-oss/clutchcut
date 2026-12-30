@@ -48,11 +48,18 @@ function lancer() {
   let occupe = false;
   const fabriquer = async x => {
     occupe = x.vu = true;
-    try { const n = await charger(...x.id.split('/')); await rendu.compileAsync(n.objet, cam, scene); if (!places.includes(x)) return; x.g = new T.Group(); x.g.add(n.objet); x.demi = Math.max(...n.demi); x.g.visible = false; scene.add(x.g); x.ne = performance.now(); bouge = true; }
+    try { const id = x.id, n = await charger(...id.split('/')); if (x.id !== id) { x.vu = false; return; } await rendu.compileAsync(n.objet, cam, scene); if (!places.includes(x)) return; x.g = new T.Group(); x.g.add(n.objet); x.demi = Math.max(...n.demi); x.g.visible = false; scene.add(x.g); x.ne = performance.now(); bouge = true; }
     catch (e) { console.warn('Objet 3D absent :', x.id, e); } finally { occupe = false; }
   };
+  // accueil : l'objet du haut suit le jeu choisi (scene.js)
+  const suivreJeu = () => {
+    const [id, taille, gauche] = {cs2: ['akm/bleu', 1.12, -.7], valorant: ['spike', .5, -.97], rocketleague: ['octane', .55, -.98], lol: ['kazegiri', .7, -.95], autre: ['ballon', .55, -1]}[window.ccJeu] || [], x = places.find(p => p.sel === '.k-hero');
+    if (!id || !x || x.id === id) return;
+    if (x.g) scene.remove(x.g); x.id = id; x.t = taille; x.x = gauche; x.g = null; x.vu = false; bouge = true;
+  };
+  addEventListener('cc-jeu', suivreJeu);
   const image = t => {
-    alleger(t); if (t - avant < 32 || document.hidden || couvert()) return; avant = t;  // 30 images par seconde suffisent
+    suivreJeu(); alleger(t); if (t - avant < 32 || document.hidden || couvert()) return; avant = t;  // 30 images par seconde suffisent
     if (t > 8000 && typeof E !== 'undefined' && (E.jobs || []).some(j => j.etat == 'en cours')) return;  // un montage tourne : la carte graphique est pour lui, le fond se fige
     lisse += (defile - lisse) * .16; sx += (mx - sx) * .06; sy += (my - sy) * .06;
     if (fige && !bouge && Math.abs(defile - lisse) < .5) return; bouge = false;
