@@ -2,7 +2,7 @@
    Une ligne = [jeu, fichier, streamer, ce qu'on voit]. Un lecteur : les jeux à gauche, un téléphone au milieu, les clips du jeu à droite. */
 (() => {
 const BASE = window.EX_BASE || (window.CC_VERSION ? 'static/ex/' : 'https://sencerlever-oss.github.io/rushvod/static/ex/');
-const JEUX = [['cs2', 'Counter-Strike 2'], ['valorant', 'Valorant'], ['lol', 'League of Legends'], ['rocketleague', 'Rocket League'], ['r6', 'Rainbow Six Siege'], ['echecs', 'Échecs'], ['fortnite', 'Fortnite'], ['apex', 'Apex Legends'], ['cod', 'Call of Duty'], ['overwatch', 'Overwatch'], ['rivals', 'Marvel Rivals'], ['minecraft', 'Minecraft'], ['gta', 'GTA'], ['fc', 'EA Sports FC'], ['dbd', 'Dead by Daylight'], ['rust', 'Rust'], ['fun', 'Clips fun'], ['mini', 'Mini-jeux']];
+const JEUX = [['cs2', 'Counter-Strike 2'], ['valorant', 'Valorant'], ['lol', 'League of Legends'], ['rocketleague', 'Rocket League'], ['r6', 'Rainbow Six Siege'], ['echecs', 'Échecs'], ['fortnite', 'Fortnite'], ['apex', 'Apex Legends'], ['cod', 'Call of Duty'], ['warzone', 'Warzone'], ['overwatch', 'Overwatch'], ['rivals', 'Marvel Rivals'], ['minecraft', 'Minecraft'], ['gta', 'GTA'], ['fc', 'EA Sports FC'], ['dbd', 'Dead by Daylight'], ['rust', 'Rust'], ['fun', 'Clips fun'], ['mini', 'Mini-jeux']];
 const CLIPS = [
   ["cs2", "cs2-jl-1v4", "jL", "Il gagne un 1v4 à 10-9"],
   ["cs2", "cs2-jl-3kills", "jL", "Il gagne un 1v3 à 7-5"],
@@ -30,8 +30,8 @@ const CLIPS = [
   ["fortnite", "fortnite-2", "peterbot", "Un duel de constructions"],
   ["apex", "apex-1", "immadness", "Il abat le meneur aux kills"],
   ["apex", "apex-2", "mande", "Combat sur les toits, un adversaire à terre"],
-  ["cod", "cod-1", "joewo", "1 contre 4 dans la maison"],
-  ["cod", "cod-2", "swagg", "Au sniper sur les toits"],
+  ["warzone", "cod-1", "joewo", "1 contre 4 dans la maison"],
+  ["warzone", "cod-2", "swagg", "Au sniper sur les toits"],
   ["overwatch", "overwatch-1", "CR_rion", "Action du match : les kills s'enchaînent"],
   ["overwatch", "overwatch-2", "emongg", "Un combat sur le point, commenté en direct"],
   ["rivals", "rivals-1", "zazzastack", "Série de 5 K.O."],
@@ -75,7 +75,7 @@ page_.insertAdjacentHTML('beforeend', `<div id="xl">
 const $x = i => document.getElementById('xl' + i);
 const boite = $x(''), fond = $x('-fond'), jeux = $x('-jeux'), curseur = $x('-curseur'), tel = $x('-tel'), ecran = $x('-ecran'), son = $x('-son'), etat = $x('-etat'), temps = $x('-temps').firstChild, titre = $x('-titre'), file = $x('-file');
 const nom = j => JEUX.find(x => x[0] === j)[1];
-const TEINTE = {cs2: '#e0a43a', valorant: '#ff4655', lol: '#c8aa6e', rocketleague: '#2b8cff', fortnite: '#a368ff', r6: '#8fa3b8', apex: '#da292a', echecs: '#7fa650'};
+const TEINTE = {cs2: '#e0a43a', valorant: '#ff4655', lol: '#c8aa6e', rocketleague: '#2b8cff', fortnite: '#a368ff', r6: '#8fa3b8', apex: '#da292a', echecs: '#7fa650', warzone: '#9bd65a'};
 const TOUS = dispo.flatMap(([j]) => CLIPS.filter(c => c[0] === j)); // l'ordre de lecture : jeu après jeu
 const image = f => lien(f) + '.jpg', film = f => lien(f) + '.mp4?v=4';
 let ici = -1, jeu = '', arret = calme, muet = true, visible = false, film_ = null;
