@@ -31,7 +31,7 @@ const CLIPS = [
   ["fortnite", "fortnite-triple", "bewitching", "3 kills d'affilée"],
   ["fortnite", "fortnite-1", "bewitching", "Victoire Royale dans la dernière zone"],
   ["fortnite", "fortnite-2", "peterbot", "Un duel de constructions"],
-  ["apex", "apex-kills", "monsoon", "5 kills dans la même partie"],
+  ["apex", "apex-kills", "Genburten", "3 éliminations : toute l'équipe adverse"],
   ["apex", "apex-1", "immadness", "Il abat le meneur aux kills"],
   ["apex", "apex-2", "mande", "Combat sur les toits, un adversaire à terre"],
   ["cod", "cod-quad", "Shotzzy", "4 kills sur le point"],
@@ -83,7 +83,7 @@ const boite = $x(''), fond = $x('-fond'), jeux = $x('-jeux'), curseur = $x('-cur
 const nom = j => JEUX.find(x => x[0] === j)[1];
 const TEINTE = {cs2: '#e0a43a', valorant: '#ff4655', lol: '#c8aa6e', rocketleague: '#2b8cff', fortnite: '#a368ff', r6: '#8fa3b8', apex: '#da292a', echecs: '#7fa650', warzone: '#9bd65a'};
 const TOUS = dispo.flatMap(([j]) => CLIPS.filter(c => c[0] === j)); // l'ordre de lecture : jeu après jeu
-const image = f => lien(f) + '.jpg', film = f => lien(f) + '.mp4?v=11';
+const image = f => lien(f) + '.jpg', film = f => lien(f) + '.mp4?v=12';
 let ici = -1, jeu = '', arret = calme, muet = true, visible = false, film_ = null;
 
 const ouverte = () => !page_.classList.contains('cache') && visible && !document.hidden && !document.querySelector('#loupe[open]');
