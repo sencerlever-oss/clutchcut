@@ -30,8 +30,9 @@ const CLIPS = [
   ["fortnite", "fortnite-2", "peterbot", "Un duel de constructions"],
   ["apex", "apex-1", "immadness", "Il abat le meneur aux kills"],
   ["apex", "apex-2", "mande", "Combat sur les toits, un adversaire à terre"],
-  ["warzone", "cod-1", "joewo", "1 contre 4 dans la maison"],
-  ["warzone", "cod-2", "swagg", "Au sniper sur les toits"],
+  ["cod", "cod-quad", "Shotzzy", "4 kills sur le point"],
+  ["cod", "cod-double", "Shotzzy", "Un doublé sur le point"],
+  ["warzone", "wz-triple", "joewo", "3 kills dans la même partie"],
   ["overwatch", "overwatch-1", "CR_rion", "Action du match : les kills s'enchaînent"],
   ["overwatch", "overwatch-2", "emongg", "Un combat sur le point, commenté en direct"],
   ["rivals", "rivals-1", "zazzastack", "Série de 5 K.O."],
@@ -70,7 +71,7 @@ page_.insertAdjacentHTML('beforeend', `<div id="xl">
       <span id="xl-etat" aria-hidden="true"></span><span id="xl-temps" aria-hidden="true"><i></i></span></div>
     <div id="xl-pas"><button type="button" data-pas="-1" aria-label="Clip précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-pas="1" aria-label="Clip suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
   </div>
-  <div id="xl-infos"><div id="xl-titre" aria-live="polite"></div><div id="xl-file"></div></div>
+  <div id="xl-infos"><div id="xl-titre" aria-live="polite"></div><p id="xl-compte"></p><div id="xl-file"></div></div>
 </div>`);
 const $x = i => document.getElementById('xl' + i);
 const boite = $x(''), fond = $x('-fond'), jeux = $x('-jeux'), curseur = $x('-curseur'), tel = $x('-tel'), ecran = $x('-ecran'), son = $x('-son'), etat = $x('-etat'), temps = $x('-temps').firstChild, titre = $x('-titre'), file = $x('-file');
@@ -90,7 +91,7 @@ const montrer = (cadre, el) => { const d = el.getBoundingClientRect(), c = cadre
 
 const fileDe = j => {
   file.innerHTML = CLIPS.filter(c => c[0] === j).map(([, f, qui, quoi], k) => `<button type="button" data-f="${f}" style="--k:${k}"><img src="${image(f)}" alt="" loading="lazy" decoding="async"><span><b translate="yes">${quoi}</b><small>${qui}</small></span><i></i></button>`).join('');
-  file.scrollTop = 0;
+  file.scrollTop = file.scrollLeft = 0; const n = file.children.length; $x('-compte').textContent = `${n} clip${n > 1 ? 's' : ''} ${nom(j)}`;
 };
 
 // le clip suivant glisse par-dessus l'ancien, comme quand on balaie sur TikTok
@@ -139,7 +140,7 @@ new IntersectionObserver(es => { visible = es[0].isIntersecting; jouer(); }, {th
 document.addEventListener('visibilitychange', jouer);
 document.addEventListener('close', () => setTimeout(jouer), true);  // la loupe se referme
 addEventListener('resize', () => { if (!page_.classList.contains('cache')) poserCurseur(); });
-jeux.insertAdjacentHTML('beforeend', dispo.map(([j, n], k) => `<button type="button" data-j="${j}" style="--k:${k}">${logo(j)}<span translate="no">${n}</span></button>`).join(''));
+jeux.insertAdjacentHTML('beforeend', dispo.map(([j, n], k) => `<button type="button" data-j="${j}" style="--k:${k}">${logo(j)}<span translate="no">${n}</span><em>${CLIPS.filter(c => c[0] === j).length}</em></button>`).join(''));
 poserSon();
 
 const afficher = () => { if (ici < 0) aller(0); else jouer(); requestAnimationFrame(poserCurseur); };
