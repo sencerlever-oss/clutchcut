@@ -27,8 +27,8 @@ const CLIPS = [
   ["r6", "r6-1", "ricci", "Clutch 1 contre 4, manche gagnée"],
   ["echecs", "echecs-1", "Blitzstream", "« Mais putain, je suis nul »"],
   ["echecs", "echecs-2", "Anna Cramling", "Elle avance sa dame, sourire aux lèvres"],
-  ["fortnite", "fortnite-victoire", "Clix", "Victoire Royale en tournoi"],
-  ["fortnite", "fortnite-1", "Clix", "La victoire dans la tempête"],
+  ["fortnite", "fortnite-victoire", "Clix", "2 kills en fin de zone et Victoire Royale"],
+  ["fortnite", "fortnite-triple", "Clix", "Fin de zone gagnée en tournoi"],
   ["fortnite", "fortnite-2", "peterbot", "Un duel de constructions"],
   ["apex", "apex-kills", "Genburten", "3 éliminations : toute l'équipe adverse"],
   ["apex", "apex-1", "immadness", "Il abat le meneur aux kills"],
@@ -82,7 +82,7 @@ const boite = $x(''), fond = $x('-fond'), jeux = $x('-jeux'), curseur = $x('-cur
 const nom = j => JEUX.find(x => x[0] === j)[1];
 const TEINTE = {cs2: '#e0a43a', valorant: '#ff4655', lol: '#c8aa6e', rocketleague: '#2b8cff', fortnite: '#a368ff', r6: '#8fa3b8', apex: '#da292a', echecs: '#7fa650', warzone: '#9bd65a'};
 const TOUS = dispo.flatMap(([j]) => CLIPS.filter(c => c[0] === j)); // l'ordre de lecture : jeu après jeu
-const image = f => lien(f) + '.jpg', film = f => lien(f) + '.mp4?v=14';
+const image = f => lien(f) + '.jpg', film = f => lien(f) + '.mp4?v=15';
 let ici = -1, jeu = '', arret = calme, muet = true, visible = false, film_ = null;
 
 const ouverte = () => !page_.classList.contains('cache') && visible && !document.hidden && !document.querySelector('#loupe[open]');
