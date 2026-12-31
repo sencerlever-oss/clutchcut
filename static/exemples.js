@@ -6,9 +6,7 @@ const JEUX = [['cs2', 'Counter-Strike 2'], ['valorant', 'Valorant'], ['lol', 'Le
 const CLIPS = [
   ["cs2", "cs2-jl-1v4", "jL", "Il gagne un 1v4 à 10-9"],
   ["cs2", "cs2-jl-3kills", "jL", "Il gagne un 1v3 à 7-5"],
-  ["cs2", "cs2-oqald-fini", "Oqald", "Menés 5-1, il répond avec 3 kills"],
   ["cs2", "cs2-oqald-gagne", "Oqald", "3 kills à 4-4 pour passer devant"],
-  ["cs2", "cs2-oqald-dernier", "Oqald", "3 kills pour revenir à 12-12"],
   ["valorant", "val-tenz", "TenZ", "Un ace à 1 contre 5, avec 2 PV restants"],
   ["valorant", "val-remake", "Remake", "Un ace à 12-12"],
   ["valorant", "val-s0m", "s0m", "Un ace pour passer à 11-5"],
